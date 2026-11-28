@@ -17,6 +17,12 @@ export interface BroadcastOptions {
   onWire?: (photo: boolean) => void;
   onDone?: () => void;
   onFrame?: (s: Snapshot) => void;
+  /** A hoof hits the ground on screen: pan -1..1, gain 0..1. */
+  onStep?: (pan: number, gain: number) => void;
+  /** Title-screen mode: no gate, no graphics, the stretch run on a loop. */
+  demo?: boolean;
+  /** Seconds in the gate before the bell (time for the bugle). */
+  gateHold?: number;
 }
 
 export interface Snapshot {
@@ -163,6 +169,11 @@ export class Broadcast {
     this.camX = v.camX;
     this.span = v.span;
     this.rel = v.camX;
+    if (opt.demo) this.seek(this.demoStart(), false);
+  }
+
+  private demoStart() {
+    return Math.max(4, this.winT * 0.55);
   }
 
   resize() {
@@ -234,6 +245,11 @@ export class Broadcast {
   }
 
   private finish() {
+    if (this.opt.demo) {
+      this.parts = [];
+      this.seek(this.demoStart(), false);
+      return;
+    }
     this.phase = 'done';
     this.destroy();
     this.opt.onDone?.();
@@ -269,7 +285,7 @@ export class Broadcast {
     const k = 1 - Math.exp(-dt * 2.2);
     switch (this.phase) {
       case 'gate':
-        if (this.phaseT > GATE_HOLD) {
+        if (this.phaseT > (this.opt.gateHold ?? GATE_HOLD)) {
           this.go('race');
           this.opt.onBell?.();
         }
@@ -277,6 +293,10 @@ export class Broadcast {
       case 'race':
         this.clock += (this.targetClock() - this.clock) * k;
         this.t += dt * this.clock;
+        if (this.opt.demo && this.t >= this.winT - 0.3) {
+          this.finish();
+          break;
+        }
         if (this.t >= this.winT) {
           this.t = this.winT;
           if (!this.wireSent) {
@@ -633,7 +653,7 @@ export class Broadcast {
       c.fillRect(0, 0, W, H);
     }
     if (photo) this.photoOverlay(SX(this.D, 6));
-    if (this.phase === 'replay') this.badge('REPLAY', W * 0.05, H * 0.05);
+    if (this.phase === 'replay') this.badge('REPLAY', W * 0.03, H * 0.105);
   }
 
   private horse(i: number, dt: number, raceDt: number, ss: number, photo: boolean, turf: boolean, wet: boolean) {
@@ -648,8 +668,18 @@ export class Broadcast {
     // the stride: a readable rate on screen, slow in the replay
     const v = this.phase === 'gate' ? 0 : this.V[i];
     const rate = this.phase === 'replay' ? (v / 7) * 0.45 : Math.min(3.6, (v / 7) * Math.max(1, this.clock));
+    const before = this.gait[i];
     if (!photo) this.gait[i] = (this.gait[i] + rate * dt) % 1;
     const f = v < 0.5 ? 4 : Math.floor(this.gait[i] * FRAMES) % FRAMES;
+    // hoofbeats in step with the legs: hinds, then fores
+    if (this.opt.onStep && v > 3 && dt > 0 && !photo) {
+      const a = before;
+      const b = this.gait[i];
+      const gain = clamp(0.55 * Math.sqrt(18 / this.span), 0.25, 0.9) * (1 - 0.55 * depth(ln));
+      for (const ph of [0, 0.1, 0.38, 0.48]) {
+        if (a <= b ? ph > a && ph <= b : ph > a || ph <= b) this.opt.onStep((hx / W) * 2 - 1, gain);
+      }
+    }
     // shadow on the track
     const bodyX = hx - (NOSE_PX - 34) * k;
     c.fillStyle = `rgba(0,0,0,${s.shadow.alpha})`;
@@ -659,7 +689,7 @@ export class Broadcast {
     c.drawImage(this.strips[i], f * FW, 0, FW, FH, Math.round(hx - NOSE_PX * k), Math.round(gy - GROUND_PX * k), Math.round(FW * k), Math.round(FH * k));
     // kicked-up track behind the hind hooves
     if (v > 8 && raceDt > 0 && Math.random() < raceDt * (turf ? 9 : 16)) this.kick(this.X[i] - 2, ln, turf, wet);
-    if (!photo && this.phase !== 'gate') this.tag(i, hx - 20 * k, gy - 50 * k, k, d);
+    if (!photo && this.phase !== 'gate' && !this.opt.demo) this.tag(i, hx - 20 * k, gy - 50 * k, k, d);
   }
 
   private rail(ln: number, y: number, s: Scene, span: number, near: boolean) {
@@ -923,7 +953,7 @@ export class Broadcast {
     for (let y = 0; y < H; y += Math.max(2, this.dpr * 2)) c.fillRect(0, y, W, 1);
     c.fillStyle = 'rgba(255,255,255,0.95)';
     c.fillRect(wireX - this.dpr, 0, Math.max(2, this.dpr * 1.5), H);
-    this.badge('PHOTO', W * 0.05, H * 0.05);
+    this.badge('PHOTO', W * 0.03, H * 0.105);
     if (this.phaseT > 1.5) {
       const a = this.run.runs[0];
       const b = this.run.runs[1];
@@ -931,13 +961,13 @@ export class Broadcast {
       const fs = Math.round(H * 0.05);
       c.font = `800 ${fs}px "Barlow Condensed", sans-serif`;
       const w = c.measureText(text).width + fs * 1.2;
-      const y = H * 0.05 + fs * 1.9;
+      const y = H * 0.105 + fs * 1.9;
       c.fillStyle = 'rgba(8,12,10,0.78)';
-      c.fillRect(W * 0.05, y, w, fs * 1.5);
+      c.fillRect(W * 0.03, y, w, fs * 1.5);
       c.fillStyle = '#ffd23f';
       c.textAlign = 'left';
       c.textBaseline = 'middle';
-      c.fillText(text, W * 0.05 + fs * 0.6, y + fs * 0.76);
+      c.fillText(text, W * 0.03 + fs * 0.6, y + fs * 0.76);
     }
   }
 }
