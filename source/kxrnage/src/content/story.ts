@@ -9,25 +9,44 @@ export interface Beat {
   text: string;
 }
 
+/**
+ * The first night opens on what happened, then who Kaz is and what he owes, then the call. By the
+ * time the elevator dings, you should know what the cards are, why the dead want him, and what
+ * happens if he dies.
+ */
 export const NIGHT1_INTRO: Beat[] = [
+  {
+    scene: 'river',
+    caption: 'Under the Loop · April 13, 1992',
+    text: 'Nobody was hurt in the Flood. That’s what the papers said. The river broke into the old freight tunnels under the Loop and filled every basement downtown, and when the water went down, nobody was hurt.',
+  },
+  {
+    scene: 'river',
+    text: 'Nobody alive. Under Chicago there’s another Chicago: the old street level, buried when the city jacked itself up out of the mud in the 1850s. The dead live down there. The water let them out.',
+  },
   {
     scene: 'loop',
     caption: 'LaSalle Street · December 9, 1993 · 10:51 p.m.',
-    text: 'LaSalle Street runs like a canyon through the Loop. At the bottom of it stands the Board of Trade, forty-five floors of limestone, and on top of that stands Ceres, goddess of the harvest, with a sheaf of wheat in one hand and a bag of corn in the other and no face at all.',
+    text: 'Teddy Kaczmarek can see them. He has since he was six, the winter his grandmother taught him to read her cards at the kitchen table in Back of the Yards.',
+  },
+  {
+    scene: 'loop',
+    who: 'Grandma',
+    text: 'The dead can’t talk like us, Teddy. They talk in cards. A reader listens. A reader bargains. And when he has to, a reader binds them, and they go in his deck and they do what he says.',
   },
   {
     scene: 'office',
     caption: 'Halvorsen Pike & Co. · 14th floor',
-    text: 'Halvorsen Pike is a bucket shop on the fourteenth floor across the street. The cleaners have gone home. Teddy Kaczmarek has not.',
+    text: 'In 1987 Kaz used the gift once, to cover a trade that would have ruined him. He sold the only thing he owned that was worth anything: his own soul, as a future. It comes due on the first day of spring. He hasn’t touched the cards since.',
+  },
+  {
+    scene: 'office',
+    text: 'Now he sells pork belly futures to old men over the phone, on the fourteenth floor of a bucket shop across the street from the Board of Trade. The cleaners have gone home. Kaz hasn’t.',
   },
   {
     scene: 'office',
     who: 'Kaz',
     text: 'Mr. Breen. Teddy Kaczmarek, Halvorsen Pike. Sorry about the hour. I’m calling about your pork bellies.',
-  },
-  {
-    scene: 'office',
-    text: 'Walter Breen is seventy-eight and lives alone in Rogers Park, and since August Kaz has sold him eleven thousand dollars of pork belly futures he will never understand.',
   },
   {
     scene: 'office',
@@ -37,25 +56,25 @@ export const NIGHT1_INTRO: Beat[] = [
   {
     scene: 'office',
     caption: '10:58 p.m.',
-    text: 'At 10:58 the line goes quiet. Then it goes wet. Something on the other end of it breathes through water, slowly, like it’s learning how.',
+    text: 'At 10:58 the line goes quiet. Then it goes wet. Something on the other end breathes through water, slowly, like it’s learning how. Then it says his name.',
   },
   {
     scene: 'office',
-    text: 'In the desk drawer, under the Rolodex, are his grandmother’s cards. He hasn’t touched them since 1987. There is a new one on top of the deck. It says MR. BREEN, and the man in the picture is holding a telephone.',
+    text: 'In the desk drawer, under the Rolodex, is his grandmother’s deck. There’s a new card on top. It says MR. BREEN, and the old man in the picture is holding a telephone. When the dead die near a reader, they go into his deck. She called it raising.',
+  },
+  {
+    scene: 'office',
+    text: 'Down the hall, the elevator dings. It’s coming up from the sub-basement, which flooded in April and never really dried. Every dead thing in the building just smelled a reader.',
   },
   {
     scene: 'office',
     who: 'Kaz',
-    text: 'No. No, no. I sold that. I sold all of that.',
-  },
-  {
-    scene: 'office',
-    text: 'Down the hall, the elevator dings. It’s coming up from the sub-basement. Nobody is in the sub-basement. The sub-basement flooded in April and never really dried.',
+    text: 'Okay. Okay, Grandma. I’m listening. Tell me what to do.',
   },
   {
     scene: 'loop',
     caption: 'Night 1 · Last Train Home',
-    text: 'Get home, Kaz. Back of the Yards is eight miles south and seven hours from dawn, and the dead are coming up through every basement in between.',
+    text: 'Home is Back of the Yards: eight miles south and seven hours from dawn. If he dies tonight, he doesn’t stay dead. Nobody does anymore. His card goes to whoever’s holding the deck.',
   },
 ];
 

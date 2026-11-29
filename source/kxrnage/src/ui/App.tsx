@@ -7,12 +7,13 @@ import { City } from './City';
 import { Fight } from './Fight';
 import { DeadScreen, DeckView, DinerScreen, EventScreen, MapScreen, PickScreen, RewardScreen, ShopScreen } from './Night';
 import { Channel, Story } from './Story';
-import { load, save, wipe, type Save } from './store';
+import { StopNote } from './Coach';
+import { INTRO_VERSION, load, save, wipe, type Save } from './store';
 import { setSfxVolume, sfx, unlock } from '../audio/sfx';
 import { music } from '../audio/music';
 import './app.css';
 
-type Screen = { s: 'title' } | { s: 'intro' } | { s: 'night' } | { s: 'dawn' } | { s: 'channel' } | { s: 'how' } | { s: 'settings' };
+type Screen = { s: 'title' } | { s: 'intro'; replay?: boolean } | { s: 'night' } | { s: 'dawn' } | { s: 'channel' } | { s: 'how' } | { s: 'settings' };
 
 export function App() {
   const [sv, setSv] = useState<Save>(load);
@@ -78,7 +79,19 @@ export function App() {
     }
     persist({ run: r });
     runRef.current = r;
-    setScreen(sv.seenIntro ? { s: 'night' } : { s: 'intro' });
+    setScreen((sv.introV ?? 0) >= INTRO_VERSION ? { s: 'night' } : { s: 'intro' });
+  };
+
+  // Grandma's notes: each one once
+  const tips = sv.tips ?? [];
+  const seeTip = (id: string) => {
+    setSv((s) => {
+      const have = s.tips ?? [];
+      if (have.includes(id)) return s;
+      const n = { ...s, tips: [...have, id] };
+      save(n);
+      return n;
+    });
   };
 
   // ------------------------------------------------------------ screens
@@ -88,8 +101,8 @@ export function App() {
       <Story
         beats={NIGHT1_INTRO}
         onDone={() => {
-          persist({ seenIntro: true });
-          setScreen({ s: 'night' });
+          persist({ seenIntro: true, introV: INTRO_VERSION });
+          setScreen(screen.replay ? { s: 'title' } : { s: 'night' });
         }}
       />
     );
@@ -113,22 +126,47 @@ export function App() {
     let body: React.ReactNode = null;
     switch (run.phase) {
       case 'map':
-        body = <MapScreen run={run} onChange={changed} onDeck={() => setDeck(true)} />;
+        body = (
+          <>
+            <MapScreen run={run} onChange={changed} onDeck={() => setDeck(true)} />
+            <StopNote id="map" seen={tips} onSeen={seeTip} />
+          </>
+        );
         break;
       case 'fight':
-        body = <Fight key={`${run.path.length}-${run.stats.fights}`} run={run} onChange={changed} fast={sv.settings.fast} tip={!sv.seenTip} onTip={() => persist({ seenTip: true })} />;
+        body = <Fight key={`${run.path.length}-${run.stats.fights}`} run={run} onChange={changed} fast={sv.settings.fast} seen={tips} onSeen={seeTip} />;
         break;
       case 'reward':
-        body = <RewardScreen run={run} onChange={changed} />;
+        body = (
+          <>
+            <RewardScreen run={run} onChange={changed} />
+            <StopNote id="reward" seen={tips} onSeen={seeTip} />
+          </>
+        );
         break;
       case 'shop':
-        body = <ShopScreen run={run} onChange={changed} />;
+        body = (
+          <>
+            <ShopScreen run={run} onChange={changed} />
+            <StopNote id="shop" seen={tips} onSeen={seeTip} />
+          </>
+        );
         break;
       case 'diner':
-        body = <DinerScreen run={run} onChange={changed} />;
+        body = (
+          <>
+            <DinerScreen run={run} onChange={changed} />
+            <StopNote id="diner" seen={tips} onSeen={seeTip} />
+          </>
+        );
         break;
       case 'event':
-        body = <EventScreen run={run} onChange={changed} />;
+        body = (
+          <>
+            <EventScreen run={run} onChange={changed} />
+            <StopNote id="event" seen={tips} onSeen={seeTip} />
+          </>
+        );
         break;
       case 'pick':
         body = <PickScreen run={run} onChange={changed} />;
@@ -165,7 +203,7 @@ export function App() {
     );
   }
 
-  if (screen.s === 'how') return <HowTo onBack={() => go({ s: 'title' })} />;
+  if (screen.s === 'how') return <HowTo onBack={() => go({ s: 'title' })} notesRead={tips.length} onResetNotes={() => persist({ tips: [] })} />;
   if (screen.s === 'settings') return <Settings sv={sv} persist={persist} onBack={() => go({ s: 'title' })} />;
 
   // ------------------------------------------------------------ title
@@ -183,7 +221,6 @@ export function App() {
           KXRNAGE
         </h1>
         <div className="title-rule" />
-        <p className="tagline">The dead are coming up through the basements.</p>
       </div>
       <nav className="title-menu">
         {run?.phase === 'dawn' && (
@@ -202,6 +239,11 @@ export function App() {
           <span>{resumable ? 'Start the night over' : 'Night 1 · Last Train Home'}</span>
           <small>{sv.nights > 0 ? `Survived ${sv.nights} time${sv.nights > 1 ? 's' : ''}` : 'Teddy “Kaz” Kaczmarek, the broker'}</small>
         </button>
+        {(sv.introV ?? 0) >= INTRO_VERSION && (
+          <button className="item" onClick={() => go({ s: 'intro', replay: true })}>
+            <span>The story so far</span>
+          </button>
+        )}
         <button className="item" onClick={() => go({ s: 'how' })}>
           <span>How to play</span>
         </button>
@@ -216,7 +258,7 @@ export function App() {
   );
 }
 
-function HowTo({ onBack }: { onBack: () => void }) {
+function HowTo({ onBack, notesRead, onResetNotes }: { onBack: () => void; notesRead: number; onResetNotes: () => void }) {
   return (
     <div className="screen page">
       <City theme="loop" seed={5} className="bg-city dim" still />
@@ -224,19 +266,24 @@ function HowTo({ onBack }: { onBack: () => void }) {
         <div className="kicker">How to play</div>
         <h1>Reading the dead</h1>
         <p>
-          A night is a run from dusk to dawn across the city. Pick your way stop by stop on the map: fights, a botánica to buy cards, a diner to rest, payphones and séances. At the end of the line something is waiting. If your <b>Nerve</b> runs
-          out, the night is over.
+          <b>Chicago, winter 1993.</b> Since the Flood the dead have been coming up through the basements. Teddy “Kaz” Kaczmarek can see them, and he can do what his grandmother taught him: read them. The dead can’t talk like us. They talk in
+          cards, so a reader answers in cards, and whatever he puts down goes into his deck. Get Kaz home to Back of the Yards by dawn.
         </p>
         <p>
-          <b>The table</b> has three lanes. Each lane has a front and a back space on each side. Play the dead from your hand into your spaces, and rites for their effect. Cards cost <b>Breath</b>: 2 on your first turn, one more each turn, up to
-          5.
+          <b>A night</b> is a run across the city, stop by stop down the transit map: fights, a botánica to buy cards, a diner to rest, payphones and séances. At the end of the line something is waiting. If your <b>Nerve</b> runs out, the
+          night is over, and your card belongs to whatever beat you.
+        </p>
+        <p>
+          <b>The table</b> has three lanes. Each lane has a front and a back space on each side; theirs is the top half. Play the dead from your hand into your spaces, and rites for their effect. Cards cost <b>Breath</b>, the white dots: 2 on
+          your first turn, one more each turn, up to 5.
         </p>
         <p>
           <b>Strikes:</b> when you end your turn, each of your front units strikes the enemy front unit in its lane. If that space is empty, it hits the reader. A strike that kills carries the leftover damage through to the reader. Back units
           wait, and step up when the front falls.
         </p>
         <p>
-          <b>Tells:</b> the other reader decides a turn ahead. Red outlines show the spaces they’ll fill next turn, and a notice says when a rite is coming. Cards that let you <i>see their hand</i> show exactly what.
+          <b>Tells:</b> the other reader decides a turn ahead. Red outlines show the spaces they’ll fill next turn, and a notice says when a rite is coming. The end of your Nerve bar flashes to show what ending your turn right now would cost
+          you, and if it would kill you, the End turn button says so.
         </p>
         <p>
           <b>Corpses</b> pile up in the lane where something dies. Cards with <b>Feed</b> eat them. Both readers can.
@@ -247,7 +294,20 @@ function HowTo({ onBack }: { onBack: () => void }) {
         <p>
           <b>Kaz</b> is a broker: <b>$</b> buys things at the botánica, and some of his cards cost money instead of Breath. He makes a dollar every time an enemy goes down.
         </p>
-        <p className="muted">Tap a card in your hand to pick it up, then tap where it goes. Tap a unit on the table to read it. On a keyboard, E or Space ends your turn.</p>
+        <p className="muted">
+          On a computer, hover over any card to read it big, click a card and then where it goes, right-click to zoom, E or Space to end your turn, Esc to put a card back. On a phone, tap a card and then where it goes; tap a card on the table
+          to read it.
+        </p>
+        <p className="muted">
+          Grandma left notes for the first time each thing comes up.{' '}
+          {notesRead > 0 ? (
+            <button className="link" onClick={onResetNotes}>
+              Show her notes again
+            </button>
+          ) : (
+            'You’ll see them as you play.'
+          )}
+        </p>
         <button className="btn primary" onClick={onBack}>
           Back
         </button>

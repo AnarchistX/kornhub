@@ -152,8 +152,8 @@
   min-height: 0;
   overflow: hidden;
   font-family: 'IM Fell English', Georgia, serif;
-  font-size: 5.3cqw;
-  line-height: 1.18;
+  font-size: 5.8cqw;
+  line-height: 1.16;
   text-align: center;
   padding: 0 2cqw;
   display: flex;
@@ -164,6 +164,13 @@
 .kc-text p {
   margin: 0;
 }
+/* a few cards have a lot to say: they get the smaller type */
+.kc-text.dense {
+  font-size: 5.3cqw;
+}
+.kc-text.dense .kc-flavor {
+  font-size: 4.3cqw;
+}
 .kc-kw b {
   font-weight: normal;
   font-family: 'IM Fell English SC', Georgia, serif;
@@ -171,7 +178,7 @@
 }
 .kc-flavor {
   font-style: italic;
-  font-size: 4.4cqw;
+  font-size: 4.6cqw;
   opacity: 0.78;
   margin-top: 0.6cqw !important;
 }

@@ -232,13 +232,6 @@ button:disabled {
   margin: 14px 0 12px;
   background: linear-gradient(90deg, var(--red), transparent);
 }
-.tagline {
-  margin: 0;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 18px;
-  color: var(--bone2);
-}
 .title-menu {
   position: relative;
   z-index: 2;
@@ -1559,40 +1552,6 @@ g.stop.k-boss .disc {
   color: var(--amber);
 }
 
-/* the first-fight tip */
-.tip {
-  position: absolute;
-  z-index: 35;
-  left: 12px;
-  right: 12px;
-  top: 22%;
-  max-width: 440px;
-  margin: 0 auto;
-  background: rgba(8, 6, 10, 0.95);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--red);
-  padding: 14px 16px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  animation: slideup 0.25s ease-out;
-}
-.tip ul {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  font-family: var(--serif);
-  font-size: 16px;
-  line-height: 1.35;
-  color: var(--bone2);
-}
-.tip b {
-  color: var(--bone);
-  font-weight: normal;
-}
-
 /* wide screens: the opponent on the left, you and a log on the right */
 .side-foe,
 .side-me {
@@ -1953,7 +1912,7 @@ g.stop.k-boss .disc {
     padding: 40px 64px 54px;
   }
   .hand {
-    --cw: min(150px, 11vw);
+    --cw: min(176px, 12.5vw);
   }
   .fight-city {
     height: 70%;
@@ -1990,7 +1949,7 @@ g.stop.k-boss .disc {
     top: 0;
   }
   .hand-card:hover:not(.sel) .kcard {
-    transform: translateX(-50%) translateY(-46%) scale(1.12);
+    transform: translateX(-50%) translateY(-24%);
   }
   .hand-card.sel .kcard {
     transform: translateX(calc(-50% + var(--shift, 0px))) translateY(-52%) scale(1.12);
@@ -2005,4 +1964,469 @@ html[data-reduced='1'] *::before,
 html[data-reduced='1'] *::after {
   animation-duration: 0.01s !important;
   transition-duration: 0.01s !important;
+}
+
+/* ---------------------------------------------------------------- Grandma's notes */
+.spot {
+  position: fixed;
+  inset: 0;
+  z-index: 36;
+  pointer-events: none;
+}
+.spot.dim {
+  pointer-events: auto;
+}
+.spot-shade {
+  fill: rgba(5, 4, 6, 0.74);
+}
+.spot-ring {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 2;
+  animation: ring 1.4s ease-in-out infinite;
+}
+@keyframes ring {
+  50% {
+    stroke-opacity: 0.35;
+  }
+}
+.gnote {
+  position: fixed;
+  z-index: 37;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: min(460px, calc(100vw - 24px));
+  pointer-events: none;
+}
+.gnote.at-top {
+  top: max(56px, 10vh);
+}
+.gnote.at-bottom {
+  bottom: 26vh;
+}
+.gnote.at-middle {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.gnote.at-floor {
+  bottom: calc(12px + var(--safe-b));
+}
+.gnote-card {
+  pointer-events: auto;
+  position: relative;
+  color: #1d1712;
+  background:
+    linear-gradient(180deg, transparent 0 30px, rgba(200, 22, 31, 0.5) 30px 31px, transparent 31px),
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(60, 90, 150, 0.22) 25px 26px),
+    #efe6cf;
+  background-position: 0 0, 0 11px, 0 0;
+  padding: 8px 18px 16px;
+  box-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.2),
+    0 18px 40px rgba(0, 0, 0, 0.7);
+  transform: rotate(-0.7deg);
+  animation: note 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gnote-card::before {
+  /* a strip of tape */
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 84px;
+  height: 18px;
+  transform: translateX(-50%) rotate(2deg);
+  background: rgba(235, 224, 198, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+@keyframes note {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(-3deg);
+  }
+}
+.gnote-kicker {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 22px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8f0f16;
+}
+.gnote-skip {
+  font: inherit;
+  letter-spacing: 0.08em;
+  color: rgba(29, 23, 18, 0.55);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.gnote-card p {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 26px;
+}
+.gnote-ok {
+  align-self: flex-end;
+}
+.gnote-do {
+  align-self: flex-end;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: #8f0f16;
+  animation: blink 1.6s ease-in-out infinite;
+}
+.gnote-do:empty {
+  display: none;
+}
+.stop-note {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(5, 4, 6, 0.66);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  animation: fade 0.25s;
+}
+.stop-note .gnote {
+  position: relative;
+  inset: auto;
+  transform: none;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- dread */
+.dread-edge {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s;
+  background: radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(140, 6, 14, 0.38) 78%, rgba(120, 0, 8, 0.75) 100%);
+}
+.fight.dread .dread-edge {
+  opacity: 1;
+  animation: heartbeat 1.35s ease-in-out infinite;
+}
+.fight.lethal .dread-edge {
+  animation-duration: 0.9s;
+  background: radial-gradient(ellipse at 50% 50%, transparent 42%, rgba(160, 6, 14, 0.45) 72%, rgba(140, 0, 8, 0.9) 100%);
+}
+@keyframes heartbeat {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  8% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 0.6;
+  }
+  30% {
+    opacity: 0.92;
+  }
+}
+.fight.dread .fight-city {
+  filter: saturate(0.55) brightness(0.8);
+  transition: filter 1s;
+}
+.nerve .bar {
+  position: relative;
+}
+.nerve .bar .loss {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  background: #fff;
+  animation: loss 0.9s ease-in-out infinite;
+}
+@keyframes loss {
+  50% {
+    background: rgba(255, 255, 255, 0.15);
+  }
+}
+.loss-n {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #ff8f8f;
+  white-space: nowrap;
+}
+.end-wrap {
+  position: relative;
+  display: flex;
+}
+.end-warn {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  right: 0;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  pointer-events: none;
+}
+.end-warn.lethal {
+  background: var(--red);
+  color: #fff;
+  animation: blink 0.9s ease-in-out infinite;
+}
+.end-warn.win {
+  background: var(--amber);
+  color: #17120f;
+}
+.side-forecast {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--serif);
+  font-size: 15px;
+  color: #ff8f8f;
+}
+.side-forecast .lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bone3);
+}
+.side-forecast.lethal span:last-child {
+  color: #fff;
+  background: var(--red);
+  padding: 1px 6px;
+  align-self: flex-start;
+  animation: blink 0.9s ease-in-out infinite;
+}
+.side-forecast.win span:last-child {
+  color: var(--amber);
+}
+
+/* ---------------------------------------------------------------- their voices */
+.voice {
+  position: absolute;
+  z-index: 32;
+  left: 50%;
+  top: 15%;
+  transform: translateX(-50%);
+  width: min(92%, 560px);
+  text-align: center;
+  pointer-events: none;
+  padding: 10px 16px 12px;
+  background: linear-gradient(90deg, transparent, rgba(5, 4, 6, 0.9) 18%, rgba(5, 4, 6, 0.9) 82%, transparent);
+  animation: voice 0.6s ease-out;
+}
+.voice .who {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.voice p {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(18px, 4.6vw, 24px);
+  line-height: 1.25;
+  color: var(--bone);
+  text-shadow: 0 0 12px rgba(200, 22, 31, 0.55);
+}
+@keyframes voice {
+  from {
+    opacity: 0;
+    letter-spacing: 0.08em;
+    filter: blur(3px);
+  }
+}
+
+/* ---------------------------------------------------------------- the title card before a fight */
+.splash {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  display: grid;
+  place-items: center;
+  padding: calc(16px + var(--safe-t)) 16px calc(16px + var(--safe-b));
+  background: radial-gradient(ellipse at 50% 40%, rgba(40, 6, 10, 0.86), rgba(5, 4, 6, 0.97) 70%);
+  animation: fade 0.4s;
+  cursor: pointer;
+}
+.splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 540px;
+  text-align: center;
+}
+.splash-kicker {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.splash-portrait {
+  width: min(320px, 64vw);
+  aspect-ratio: 100 / 80;
+  border: 2px solid var(--bone);
+  box-shadow:
+    0 0 0 5px rgba(200, 22, 31, 0.45),
+    0 0 60px rgba(200, 22, 31, 0.35);
+  overflow: hidden;
+  animation: loom 6s ease-out forwards;
+}
+.splash-portrait svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes loom {
+  from {
+    transform: scale(0.94);
+    filter: brightness(0.4);
+  }
+  30% {
+    filter: brightness(1);
+  }
+  to {
+    transform: scale(1.02);
+  }
+}
+.splash-name {
+  margin: 4px 0 0;
+  font-weight: 600;
+  font-size: clamp(30px, 7.4vw, 58px);
+  line-height: 0.95;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 var(--red2);
+  animation: slideup 0.5s ease-out;
+}
+.splash-intro {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(17px, 4.4vw, 21px);
+  line-height: 1.35;
+  color: var(--bone2);
+}
+.splash-stats {
+  display: flex;
+  gap: 18px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bone3);
+}
+.splash-stats b {
+  font-family: var(--cond);
+  font-size: 20px;
+  color: var(--bone);
+  margin-right: 4px;
+}
+.splash .btn {
+  margin-top: 6px;
+  min-width: 180px;
+}
+.splash.t-boss .splash-portrait {
+  box-shadow:
+    0 0 0 6px rgba(200, 22, 31, 0.7),
+    0 0 90px rgba(200, 22, 31, 0.6);
+}
+.splash.t-boss .splash-name {
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------- a card under the mouse, big */
+.hover-card {
+  position: fixed;
+  z-index: 44;
+  pointer-events: none;
+  animation: pop 0.12s ease-out;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.hover-card .kcard {
+  width: 100%;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.8);
+}
+.hover-notes {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: rgba(8, 6, 10, 0.95);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--red);
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--bone2);
+}
+.hover-notes p {
+  margin: 0 0 4px;
+}
+.hover-notes p:last-child {
+  margin: 0;
+}
+.hover-notes b {
+  font-family: var(--cond);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bone);
+  margin-right: 4px;
+}
+
+/* ---------------------------------------------------------------- your card, in their hand */
+.held {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 2px;
+}
+.held-card {
+  width: min(210px, 50vw);
+  transform: rotate(-4deg);
+  animation: held 1.2s ease-out;
+  filter: drop-shadow(0 0 22px rgba(200, 22, 31, 0.55));
+}
+@keyframes held {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) rotate(-14deg) scale(1.1);
+    filter: brightness(3) drop-shadow(0 0 40px rgba(200, 22, 31, 1));
+  }
+}
+.held-by {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.link {
+  font: inherit;
+  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

@@ -306,6 +306,22 @@ add({
   art: { motif: 'rat', red: 'eyes', bg: 'grid' },
 });
 add({
+  // you, as the dead see you: what's left when your Nerve runs out
+  id: 'kaz',
+  name: 'Teddy Kaczmarek',
+  suit: 'pentacles',
+  kind: 'dead',
+  cost: 3,
+  power: 3,
+  hold: 5,
+  text: 'Whoever holds this card makes $1 whenever one of theirs goes down.',
+  rarity: 'token',
+  token: true,
+  raise: false,
+  flavor: 'Broker. Reader. Somebody else’s now.',
+  art: { motif: 'kaz', red: 'cig', bg: 'rays' },
+});
+add({
   id: 'rat',
   name: 'Rat',
   suit: 'swords',

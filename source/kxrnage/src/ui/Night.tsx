@@ -580,6 +580,12 @@ export function DeadScreen({ run, onAgain, onTitle }: { run: Run; onAgain: () =>
       <City theme={node ? themeFor(node.place.name) : 'loop'} seed={4} className="bg-city dim red" still />
       <div className="stop-panel center">
         <div className="kicker">Night 1 · {clockAt(run, node?.row ?? 0)}</div>
+        <div className="held">
+          <div className="held-card">
+            <CardFace def="kaz" />
+          </div>
+          <div className="held-by">Held by {fd ? fd.name : 'the dark'}</div>
+        </div>
         <h1 className="big">Kaz didn’t make it home.</h1>
         <p className="story">
           {node?.place.name}

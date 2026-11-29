@@ -75,7 +75,7 @@ function burst(dur: number, peak: number, filter: BiquadFilterType, freq: number
   s.stop(t + dur + 0.05);
 }
 
-export type Sfx = 'tap' | 'place' | 'rite' | 'strike' | 'hit' | 'hurt' | 'death' | 'cash' | 'turn' | 'end' | 'win' | 'lose' | 'raise' | 'buy' | 'page' | 'travel' | 'tv';
+export type Sfx = 'tap' | 'place' | 'rite' | 'strike' | 'hit' | 'hurt' | 'death' | 'cash' | 'turn' | 'end' | 'win' | 'lose' | 'raise' | 'buy' | 'page' | 'travel' | 'tv' | 'heart' | 'whisper' | 'note' | 'title';
 
 export function sfx(name: Sfx) {
   if (!audio() || volume <= 0) return;
@@ -144,6 +144,29 @@ export function sfx(name: Sfx) {
       break;
     case 'tv':
       burst(0.5, 0.08, 'highpass', 4000);
+      break;
+    case 'heart':
+      // lub-dub, felt more than heard
+      tone(52, 0.16, 0.42, 'sine', 0, 38);
+      tone(47, 0.2, 0.3, 'sine', 0.2, 34);
+      break;
+    case 'whisper':
+      // breath through water
+      burst(1.1, 0.05, 'bandpass', 900, 0, 6, 420);
+      burst(0.8, 0.035, 'bandpass', 2600, 0.15, 8, 1300);
+      tone(73, 1.2, 0.05, 'triangle', 0, 55);
+      break;
+    case 'note':
+      // an index card slid out of the box
+      burst(0.18, 0.09, 'bandpass', 3200, 0, 0.8, 1400);
+      tone(880, 0.5, 0.025, 'sine', 0.05);
+      break;
+    case 'title':
+      // the title card: a low bell under a door slam
+      tone(73.4, 2.4, 0.2, 'sine', 0, 69);
+      tone(110, 2, 0.08, 'triangle', 0.01);
+      tone(155.6, 1.6, 0.05, 'sine', 0.02);
+      burst(0.25, 0.18, 'lowpass', 500);
       break;
   }
 }

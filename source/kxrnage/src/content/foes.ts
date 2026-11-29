@@ -14,6 +14,8 @@ export interface Foe {
   cash: [number, number];
   portrait: string; // art motif
   intro: string;
+  /** What the dead say: when the fight starts, when they're losing, when you are. */
+  lines: { start: string; hurt: string; low: string };
   start?: (c: Ctx) => void;
   endTurn?: (c: Ctx) => void;
 }
@@ -38,6 +40,7 @@ add({
   cash: [12, 16],
   portrait: 'drowned',
   intro: 'The sub-basement flooded in April. The water went down. They didn’t.',
+  lines: { start: 'Is it dark where you are? It’s dark down here.', hurt: 'The water’s in the walls, Teddy. It’s in all the walls.', low: 'Stay. It gets warm down here, after a while.' },
 });
 add({
   id: 'lower-wacker',
@@ -49,6 +52,7 @@ add({
   cash: [14, 18],
   portrait: 'eye',
   intro: 'The street under the street. The city keeps things down here.',
+  lines: { start: 'Nobody comes down here on purpose.', hurt: 'We were here before the street was.', low: 'Lie down. The street will cover you. It covered us.' },
 });
 add({
   id: 'bond-pit',
@@ -60,6 +64,7 @@ add({
   cash: [16, 20],
   portrait: 'trader',
   intro: 'The bell rang at 2:00. Some of them never heard it.',
+  lines: { start: 'BUY. BUY. BUY.', hurt: 'Margin call. MARGIN CALL.', low: 'Your position is being closed, Mr. Kaczmarek.' },
 });
 add({
   id: 'maxwell',
@@ -71,6 +76,7 @@ add({
   cash: [14, 18],
   portrait: 'hotdog',
   intro: 'Everything’s for sale on Maxwell Street. Tonight the stalls are selling back.',
+  lines: { start: 'Everything’s for sale. You too.', hurt: 'No refunds! No refunds!', low: 'Two for a dollar. Two of you.' },
 });
 add({
   id: 'platform',
@@ -82,6 +88,7 @@ add({
   cash: [14, 18],
   portrait: 'burned',
   intro: 'The last train left at 1:12. The platform isn’t empty.',
+  lines: { start: 'Mind the gap.', hurt: 'The third rail is the one that sings.', low: 'Last train. Last train. Last train.' },
 });
 add({
   id: 'bridgeport',
@@ -93,6 +100,7 @@ add({
   cash: [16, 20],
   portrait: 'fedora',
   intro: 'Five mayors came from Bridgeport. So did the men who buried what the mayors didn’t want found.',
+  lines: { start: 'You’re not from this parish.', hurt: 'We bury our own. We’ll bury you.', low: 'Nobody saw anything. Nobody ever does.' },
 });
 add({
   id: 'river',
@@ -104,6 +112,7 @@ add({
   cash: [14, 18],
   portrait: 'hand',
   intro: 'In 1900 the city turned the river around. Things put in it come back.',
+  lines: { start: 'The river runs backwards. So will you.', hurt: 'Down. Down. Down.', low: 'Hold your breath. It helps, at first.' },
 });
 
 // ---------------------------------------------------------------- rival
@@ -134,6 +143,7 @@ add({
   cash: [30, 36],
   portrait: 'captain',
   intro: 'Fifty-first Ward. He’s been registering the dead since Truman. He’d like a word about your vote.',
+  lines: { start: 'Mr. Kaczmarek. You’re not registered.', hurt: 'The Ward remembers its friends. You’re not one.', low: 'Sign here. Everyone signs, eventually. Even you.' },
 });
 
 // ---------------------------------------------------------------- boss
@@ -150,6 +160,7 @@ add({
   cash: [0, 0],
   portrait: 'butcher',
   intro: 'The Union Stock Yards closed in 1971. Nobody told the kill floor.',
+  lines: { start: 'HOG BUTCHER FOR THE WORLD.', hurt: 'Every part of the pig, Teddy. Every part but the squeal.', low: 'Your grandmother bought chops from me. Thick ones.' },
   start: (c) => {
     for (let l = 0; l < 3; l++) c.addCorpses(l, 1);
   },

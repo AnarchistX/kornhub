@@ -338,7 +338,7 @@ export function turnBreath(f: Fight, side: Side, turn: number): number {
   return Math.max(0, Math.min(MAX_BREATH, 1 + turn) + bonus - f.r[side].debt);
 }
 
-function startTurn(f: Fight, side: Side) {
+export function startTurn(f: Fight, side: Side) {
   f.side = side;
   const r = f.r[side];
   r.turns++;

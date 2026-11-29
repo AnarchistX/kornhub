@@ -63,6 +63,26 @@ export const MOTIFS: Record<string, M> = {
       </g>
     );
   },
+  kaz: (red) => {
+    // Teddy Kaczmarek: overcoat, loosened tie, a hand of his grandmother's cards, a cigarette
+    const [l] = hands(50, 1, 'hold');
+    return (
+      <g>
+        <Ground w={24} />
+        <Figure coat="coat" head="hair" arms="hold" red={red} />
+        <path d="M 49.2 35 L 50.8 35 L 52.2 45 L 50 47.5 L 48.4 44.5 Z" fill={red === 'tie' ? RED : PAPER} stroke={INK} strokeWidth="0.6" transform="rotate(8 50 35)" />
+        {[-24, -8, 8].map((r, i) => (
+          <g key={i} transform={`rotate(${r} ${l[0]} ${l[1] + 4})`}>
+            <rect x={l[0] - 3.2} y={l[1] - 9} width="6.4" height="10" rx="0.6" fill={PAPER} stroke={INK} strokeWidth="0.7" />
+            <path d={`M ${l[0] - 1.6} ${l[1] - 7} h 3.2 M ${l[0]} ${l[1] - 6} v 4`} stroke={i === 2 && red !== 'cig' ? RED : INK} strokeWidth="0.6" />
+          </g>
+        ))}
+        <path d="M 53.5 24.4 L 60 23.2" stroke={PAPER} strokeWidth="1.3" strokeLinecap="round" />
+        <circle cx="60.4" cy="23.1" r="0.9" fill={red === 'cig' ? RED : INK} />
+        <path d="M 61 21.6 q 1.6 -2.2 0 -4.2 q -1.6 -2 0.4 -4.4" fill="none" stroke={INK} strokeWidth="0.45" opacity="0.7" />
+      </g>
+    );
+  },
   oldman: (red) => (
     <g>
       <Ground w={22} />

@@ -1,0 +1,114 @@
+// Grandma's notes: the tutorial, written in pencil on index cards in the bottom of her deck box.
+// Each one turns up the first time it's needed. Two of them, early in the first fight, wait for
+// you to actually do the thing.
+
+export type Focus = 'table' | 'hand' | 'end' | 'tells' | 'corpses' | 'cash' | 'nerve' | 'breath' | 'foe';
+
+export interface Tip {
+  id: string;
+  text: string;
+  /** 'read' waits for "Got it"; 'do' stays up until you've done it (and holds everything else back). */
+  mode: 'read' | 'do';
+  /** What it points at: those parts of the screen stay lit while the rest goes dark. */
+  focus?: Focus | Focus[];
+}
+
+export const TIPS: Record<string, Tip> = {
+  // the first fight, in order
+  intro: {
+    id: 'intro',
+    mode: 'read',
+    text: 'Teddy. If you’re reading this, they found you. Don’t run, they’re faster than you. The dead can’t talk like us, they talk in cards. So you answer in cards.',
+  },
+  table: {
+    id: 'table',
+    mode: 'read',
+    focus: 'table',
+    text: 'This is the table. Three lanes. Theirs is the top half, yours is the bottom. Every lane has a front space and a back space. The front does the fighting.',
+  },
+  place: {
+    id: 'place',
+    mode: 'do',
+    focus: ['hand', 'breath'],
+    text: 'Your cards cost Breath: the white dots by your Nerve. You get a little more every turn. Put one of your dead in a front space: tap the card, then tap the space.',
+  },
+  end: {
+    id: 'end',
+    mode: 'do',
+    focus: 'end',
+    text: 'Now end your turn. Your front row strikes straight ahead. If nothing is standing in front of them, they hit the reader across the table.',
+  },
+  tells: {
+    id: 'tells',
+    mode: 'read',
+    focus: 'tells',
+    text: 'See the red outlines on their side? That’s where their dead are coming next turn. The dead are honest that way. Put something in front of them, or kill what’s there first.',
+  },
+  threat: {
+    id: 'threat',
+    mode: 'read',
+    focus: 'nerve',
+    text: 'See the end of your Nerve flashing? That’s what they’ll take if you end your turn right now. The dead don’t bluff. Put something in their way, or kill it first.',
+  },
+  // as things come up
+  rite: {
+    id: 'rite',
+    mode: 'read',
+    focus: 'hand',
+    text: 'Not every card is one of the dead. Some are rites: they do one thing and they’re gone. Tap one, then tap what you want it on.',
+  },
+  corpse: {
+    id: 'corpse',
+    mode: 'read',
+    focus: 'corpses',
+    text: 'When something dies it leaves a corpse in its lane: the little skulls. Some cards eat corpses. It says Feed on them. Nothing goes to waste, Teddy. That’s the first rule.',
+  },
+  raise: {
+    id: 'raise',
+    mode: 'read',
+    text: 'When you put one of them down, it doesn’t leave. After the fight you can raise one of them into your deck, and then it fights for you. That’s what a reader is.',
+  },
+  cash: {
+    id: 'cash',
+    mode: 'read',
+    focus: 'cash',
+    text: 'You always could count money. Every one of theirs that goes down pays you a dollar, and some of your cards cost dollars, not Breath. Spend it here or spend it at the botánica. Not both.',
+  },
+  restless: {
+    id: 'restless',
+    mode: 'read',
+    text: 'Some of the dead are Restless. The first time they die, they get back up. Mr. Breen never did know when to hang up.',
+  },
+  nerve: {
+    id: 'nerve',
+    mode: 'read',
+    focus: 'nerve',
+    text: 'Nerve is your hold on yourself. It doesn’t come back on its own. When it’s gone, so are you, and your card goes to whoever’s holding the deck. Eat something. Sit somewhere warm.',
+  },
+  // the rest of the night
+  map: {
+    id: 'map',
+    mode: 'read',
+    text: 'Home is at the bottom of the map. Every stop costs time, and dawn is at the end of the line, and something is waiting there. Fights make you stronger. A diner puts your Nerve back. A botánica sells what you need. Choose.',
+  },
+  reward: {
+    id: 'reward',
+    mode: 'read',
+    text: 'Pick one to raise. It goes in your deck for the rest of the night. Take the ones that hurt you. They’ll hurt them too.',
+  },
+  shop: {
+    id: 'shop',
+    mode: 'read',
+    text: 'A botánica. Candles, oils, saints, dirt. Buy what you’ll use. And if a card in your deck is dead weight, pay to burn it. A thin deck finds what it needs.',
+  },
+  diner: {
+    id: 'diner',
+    mode: 'read',
+    text: 'Eat something. Or sit with one of your cards and think about it a while, and it’ll come back stronger. You can’t do both. You never could.',
+  },
+  event: {
+    id: 'event',
+    mode: 'read',
+    text: 'Not everything out at night wants to kill you. Some of it just wants to talk. Listen. Then be careful what you say yes to.',
+  },
+};

@@ -3,6 +3,9 @@ import type { Run } from '../engine/run';
 
 const KEY = 'kxrnage.v1';
 
+/** Bump when the opening scene is rewritten, so everyone sees the new one once. */
+export const INTRO_VERSION = 2;
+
 export interface Settings {
   music: number;
   sfx: number;
@@ -16,7 +19,9 @@ export interface Save {
   run: Run | null;
   settings: Settings;
   seenIntro: boolean;
-  seenTip?: boolean; // the first-fight tip
+  introV?: number; // which version of the opening you've seen (it was rewritten, so it plays again)
+  seenTip?: boolean; // the old first-fight tip (no longer used)
+  tips?: string[]; // Grandma's notes you've read
   nights: number; // first nights survived
   deaths: number;
   best: number | null; // fewest minutes to dawn

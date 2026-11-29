@@ -3,7 +3,7 @@
 // leaves the table best. The opponent makes its plan a turn early, so you can see its tells;
 // the same code plays your side in the balance simulator.
 import { card } from '../content/cards';
-import { choices, costOf, endTurnOnly, other, play, power, strikeTarget, turnBreath, type Choice } from './fight';
+import { choices, costOf, endTurnOnly, other, play, power, startTurn, strikeTarget, turnBreath, type Choice } from './fight';
 import type { Fight, PlanStep, Side } from './types';
 
 export function clone(f: Fight): Fight {
@@ -131,4 +131,25 @@ export function executePlan(f: Fight) {
     }
     if (ch) play(f, 1, c.iid, ch);
   }
+}
+
+/**
+ * What ending your turn right now would do. Their next turn is already decided and on show as
+ * tells, so this is arithmetic, not a peek: your strikes land, they play what they showed, their
+ * strikes land.
+ */
+export function forecast(f: Fight): { me: number; them: number; lethal: boolean; win: boolean } {
+  const g = clone(f);
+  const me = g.r[0].nerve;
+  const them = g.r[1].nerve;
+  endTurnOnly(g, 0);
+  const themAfter = Math.max(0, g.r[1].nerve);
+  const win = g.over === 'won';
+  if (!g.over) {
+    g.turn++;
+    startTurn(g, 1);
+    executePlan(g);
+    if (!g.over) endTurnOnly(g, 1);
+  }
+  return { me: Math.max(0, me - Math.max(0, g.r[0].nerve)), them: Math.max(0, them - themAfter), lethal: g.over === 'lost', win };
 }

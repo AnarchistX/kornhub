@@ -134,7 +134,7 @@ export const CardFace = memo(function CardFace({ def, up, raised, compact, power
           )}
         </div>
         {!compact && (
-          <div className="kc-text">
+          <div className={`kc-text${(text?.length ?? 0) + (d.flavor?.length ?? 0) + 12 * (kws.length + ((d.feed ?? 0) > 0 ? 1 : 0)) >= 120 ? ' dense' : ''}`}>
             {kws.map((k) => (
               <p key={k} className="kc-kw">
                 <b>{KW_TEXT[k][0]}</b>

@@ -122,6 +122,30 @@ strike, death and raise sounds.
   séances, the rival, the boss, the dawn scene and the late-night channel. Saves after every step.
 - Balance (scripts/night.ts, a bot that only looks one play ahead): it wins about 4 nights in 10,
   reaches the boss about 9 times in 10, and beats the boss about half the time it gets there.
-- A one-time tip explains the table on the first fight; How to Play has the full rules.
+- Teaching is Grandma's notes (src/content/tips.ts): index cards in her hand that turn up the
+  first time each thing matters. The first fight is guided: the table, then "put one of your dead
+  in a front space" and "end your turn" hold back everything else until you do them. After that,
+  at most one new note a turn (the tells and what they'll cost you come together). The other
+  stops get a note on the first visit. They can be skipped, and brought back from How to Play.
+- The opening scene explains the world before the first fight: the Flood, the buried city, what a
+  reader is, the 1987 deal, raising, and what dying means. It was rewritten once, so a save keeps
+  the version it has seen (`introV`) and plays a newer one again. "The story so far" replays it.
+
+## Dread (round 2)
+
+- Every fight opens on a title card: where you are, the time, who's waiting, their Nerve.
+- The dead talk: a line when the fight starts, one when they're losing, one when you are.
+- The forecast: the opponent's turn is already decided, so the game works out what ending your
+  turn now would do (ai.ts `forecast`) and shows it. The end of each Nerve bar flashes what it's
+  about to lose, the side panel says it in words, and End turn warns "This kills you".
+- At a third of your Nerve, or when ending the turn would kill you, the edges of the screen go
+  red and pulse with a heartbeat you can hear.
+- Dying shows your own card, Teddy Kaczmarek, held by whatever beat you.
+
+## Reading cards
+
+- Bigger hand on a desktop, and hovering any card (in the hand or on the table) shows it full size
+  beside where it is, with every keyword spelled out. A card with a lot of text uses smaller type
+  so nothing is cut off.
 - Dev server only: `?nerve=999` (big Nerve), `?autoplay` (the bot plays your turns), `?channel`
   (the late-night channel), `?sheet` (every card on one page).

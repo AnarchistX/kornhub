@@ -8,10 +8,13 @@ import { canPlay, choices, costOf, endTurn, isRevealed, play, view, type Choice 
 import type { FightEvent, Inst, Side, UnitView, View } from '../engine/types';
 import { finishFight, nodeById, type Run } from '../engine/run';
 import { themeFor } from '../art/city';
-import { bestPlay } from '../engine/ai';
+import { bestPlay, forecast } from '../engine/ai';
+import { TIPS, type Tip } from '../content/tips';
 import { CardFace, Engraving, KW_TEXT } from './CardFace';
 import { City } from './City';
+import { ALL_TIPS, Coach } from './Coach';
 import { sfx } from '../audio/sfx';
+import { clockAt } from '../engine/run';
 
 const DUR: Partial<Record<FightEvent['t'], number>> = {
   turn: 650,
@@ -36,6 +39,22 @@ const DUR: Partial<Record<FightEvent['t'], number>> = {
   leave: 300,
 };
 
+/** A card under the mouse on a desktop, shown big beside where it is. */
+interface Hover {
+  def: string;
+  up?: boolean;
+  raised?: boolean;
+  power?: number;
+  hold?: number;
+  maxHold?: number;
+  from: 'hand' | 'table';
+  x: number; // the card's centre and top, on screen
+  y: number;
+  w: number;
+}
+
+const canHover = () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)').matches;
+
 interface Anim {
   striking?: number;
   hit?: number | 'r0' | 'r1';
@@ -49,11 +68,16 @@ interface Anim {
   shown?: string; // the card the opponent just played, held up for a moment
 }
 
-export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange: () => void; fast: boolean; tip?: boolean; onTip?: () => void }) {
+export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChange: () => void; fast: boolean; seen: string[]; onSeen: (id: string) => void }) {
   const f = run.fight!;
   const fd = foeDef(f.foe);
   const node = run.at ? nodeById(run, run.at) : null;
   const [shown, setShown] = useState<View>(() => view(f));
+  // a fresh fight opens on a title card for whatever's waiting; a resumed one doesn't
+  const [splash, setSplash] = useState(() => f.turn === 0 && !f.lanes.some((l) => l.units.some((s) => s.some(Boolean))));
+  const [hover, setHover] = useState<Hover | null>(null);
+  const [voice, setVoice] = useState<{ key: number; text: string } | null>(null);
+  const voiceUp = !!voice;
   const [anim, setAnim] = useState<Anim>({});
   const [busy, setBusy] = useState(false);
   const [sel, setSel] = useState<number | null>(null);
@@ -217,17 +241,61 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
   const options: Choice[] = useMemo(() => (sel !== null && !busy && !f.over ? choices(f, 0, sel) : []), [sel, busy, f, shown]); // eslint-disable-line react-hooks/exhaustive-deps
   const selDef = sel !== null ? f.r[0].hand.find((h) => h.iid === sel) : undefined;
 
+  // ------------------------------------------------------------ Grandma's notes (the tutorial)
+  const startCash = useRef(f.cash);
+  const [done, setDone] = useState<string[]>([]);
+  const has = (id: string) => seen.includes(id) || done.includes(id);
+  const noteTurn = useRef(-1); // the turn her last "as it comes up" note was read
+  const markSeen = (id: string) => {
+    setDone((d) => [...d, id]);
+    onSeen(id);
+    if (!['intro', 'table', 'place', 'end', 'tells'].includes(id)) noteTurn.current = f.r[0].turns;
+  };
+  // what ending the turn now would cost (their plan is public, so this is just arithmetic)
+  const fc = useMemo(() => (!busy && !f.over && f.side === 0 ? forecast(f) : null), [busy, f, shown]); // eslint-disable-line react-hooks/exhaustive-deps
+  const canPlaceDead = f.r[0].hand.some((h) => card(h.def).kind === 'dead' && canPlay(f, 0, h.iid) && choices(f, 0, h.iid).some((o) => o.rank === 0 && o.uid === undefined));
+  const pendingTip: Tip | null = (() => {
+    if (busy || splash || ended || f.over || f.side !== 0) return null;
+    if (!has('intro')) return TIPS.intro;
+    if (!has('table')) return TIPS.table;
+    if (!has('place') && canPlaceDead) return TIPS.place;
+    if (!has('end') && (has('place') || !canPlaceDead)) return TIPS.end;
+    if (!has('tells') && f.r[0].turns >= 2 && f.plan.some((p) => !p.rite)) return TIPS.tells;
+    if (f.r[0].turns <= noteTurn.current) return null;
+    if (!has('threat') && has('end') && fc && fc.me > 0) return TIPS.threat;
+    if (!has('rite') && f.r[0].hand.some((h) => card(h.def).kind === 'rite' && canPlay(f, 0, h.iid))) return TIPS.rite;
+    if (!has('corpse') && f.lanes.some((l) => l.corpses > 0)) return TIPS.corpse;
+    if (!has('raise') && f.killed.length > 0) return TIPS.raise;
+    if (!has('cash') && f.cash !== startCash.current) return TIPS.cash;
+    if (!has('restless') && f.lanes.some((l) => l.units.some((s) => s.some((u) => u?.risen)))) return TIPS.restless;
+    if (!has('nerve') && f.r[0].nerve < f.r[0].maxNerve * 0.5) return TIPS.nerve;
+    return null;
+  })();
+  // while one of the dead is talking, her note waits; while a note waits to be read, the table
+  // waits too; the two "do" notes only allow what they ask
+  const activeTip = voiceUp ? null : pendingTip;
+  const blocked = !!pendingTip && (pendingTip.mode === 'read' || voiceUp);
+  const onlyDead = activeTip?.id === 'place';
+  const onlyEnd = activeTip?.id === 'end';
+  const skipNotes = () => {
+    setDone(ALL_TIPS);
+    for (const id of ALL_TIPS) if (!seen.includes(id)) onSeen(id);
+  };
+
   const tryPlay = (ch: Choice) => {
     if (sel === null) return;
+    const playedDead = card(f.r[0].hand.find((h) => h.iid === sel)?.def ?? 'runner').kind === 'dead';
     const events = play(f, 0, sel, ch);
     if (!events.length) return;
     setSel(null);
+    if (onlyDead && playedDead) markSeen('place');
     push(events);
   };
 
   const [selShift, setSelShift] = useState(0);
   const onHand = (c: Inst, el?: HTMLElement) => {
-    if (busy || f.over) return;
+    if (busy || f.over || blocked || onlyEnd) return;
+    if (onlyDead && card(c.def).kind !== 'dead') return;
     sfx('tap');
     if (sel === c.iid) {
       // a rite with nothing to aim at plays on a second tap
@@ -248,7 +316,8 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
   };
 
   const onSpace = (lane: number, _side: Side, rank: 0 | 1, u: UnitView | null) => {
-    if (busy) return;
+    if (busy || blocked) return;
+    if (onlyDead && sel !== null && rank !== 0) return;
     if (sel !== null) {
       const ch = options.find((o) => (u ? o.uid === u.uid : o.lane === lane && o.rank === rank && o.uid === undefined));
       if (ch) return tryPlay(ch);
@@ -260,17 +329,70 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
   };
 
   const end = () => {
-    if (busy || f.over) return;
+    if (busy || f.over || blocked || onlyDead || splash) return;
     setSel(null);
     sfx('end');
+    if (onlyEnd) markSeen('end');
     push(endTurn(f));
   };
+
+  // ------------------------------------------------------------ dread: the title card, their voices, your heartbeat
+  const lowNerve = shown.nerve[0] <= shown.maxNerve[0] * 0.35 && !ended;
+  const said = useRef<{ hurt?: boolean; low?: boolean }>({});
+  const speak = (text: string) => {
+    const key = Date.now();
+    sfx('whisper');
+    setVoice({ key, text });
+    setTimeout(() => setVoice((v) => (v && v.key === key ? null : v)), Math.min(5200, 1800 + text.length * 45) * speed);
+  };
+  const faceThem = () => {
+    if (!splash) return;
+    setSplash(false);
+    sfx('tap');
+    setTimeout(() => speak(fd.lines.start), 250);
+  };
+  useEffect(() => {
+    if (splash) sfx('title');
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const dread = !ended && (lowNerve || !!fc?.lethal);
+  useEffect(() => {
+    if (busy || ended || splash) return;
+    if (!said.current.hurt && shown.nerve[1] <= shown.maxNerve[1] * 0.5 && shown.nerve[1] > 0) {
+      said.current.hurt = true;
+      speak(fd.lines.hurt);
+    } else if (!said.current.low && lowNerve) {
+      said.current.low = true;
+      speak(fd.lines.low);
+    }
+  }, [busy, ended, splash, shown, lowNerve, fd.lines]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lethal = !ended && !!fc?.lethal;
+  useEffect(() => {
+    if (!dread) return;
+    sfx('heart');
+    const id = setInterval(() => sfx('heart'), lethal ? 900 : 1350);
+    return () => clearInterval(id);
+  }, [dread, lethal]);
 
   // keys on a desktop: space or E ends the turn, Esc lets go of a card
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      if (splash) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          faceThem();
+        }
+        return;
+      }
+      if (activeTip?.mode === 'read') {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          markSeen(activeTip.id);
+        }
+        return;
+      }
       if (e.key === 'Escape') setSel(null);
-      if ((e.key === 'e' || e.key === 'E' || e.key === ' ') && !e.repeat) {
+      if (e.key === 'e' || e.key === 'E' || e.key === ' ') {
         e.preventDefault();
         end();
       }
@@ -283,6 +405,9 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
   useEffect(() => {
     if (!import.meta.env.DEV || !new URLSearchParams(location.search).has('autoplay')) return;
     if (busy || f.over || f.side !== 0) return;
+    if (splash) return faceThem();
+    if (activeTip?.mode === 'read') return markSeen(activeTip.id);
+    if (activeTip?.id === 'place' || activeTip?.id === 'end') markSeen(activeTip.id);
     const id = setTimeout(() => {
       const b = bestPlay(f, 0);
       if (b) push(play(f, 0, b.iid, b.ch));
@@ -299,7 +424,7 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
 
   const space = (lane: number, side: Side, rank: 0 | 1) => {
     const u = shown.lanes[lane].units[side][rank];
-    const isTarget = sel !== null && options.some((o) => (u ? o.uid === u.uid : o.lane === lane && o.rank === rank && o.uid === undefined && side === 0));
+    const isTarget = sel !== null && !(onlyDead && rank !== 0) && options.some((o) => (u ? o.uid === u.uid : o.lane === lane && o.rank === rank && o.uid === undefined && side === 0));
     const laneTarget = sel !== null && options.some((o) => o.lane === lane && o.uid === undefined && o.rank === undefined);
     const tell = side === 1 && !u ? tells.find((p) => !p.rite && p.lane === lane && p.rank === rank) : undefined;
     const cls = [
@@ -320,7 +445,13 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
       .filter(Boolean)
       .join(' ');
     return (
-      <div key={`${lane}-${side}-${rank}`} className={cls} onClick={() => onSpace(lane, side, rank, u)}>
+      <div
+        key={`${lane}-${side}-${rank}`}
+        className={cls}
+        onClick={() => onSpace(lane, side, rank, u)}
+        onMouseEnter={u ? (e) => hoverOn({ def: u.def, up: u.up, raised: u.raised, power: u.power, hold: u.hold, maxHold: u.maxHold, from: 'table' }, e.currentTarget) : undefined}
+        onMouseLeave={u ? hoverOff : undefined}
+      >
         {u && <CardFace def={u.def} up={u.up} raised={u.raised} compact power={u.power} hold={u.hold} maxHold={u.maxHold} />}
         {u && u.marked && <span className="badge mark" title="Marked: takes double damage" />}
         {u && u.drowned && <span className="badge drown" title="Drowned: can’t strike next turn" />}
@@ -334,15 +465,26 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
     );
   };
 
+  const hoverOn = (h: Omit<Hover, 'x' | 'y' | 'w'>, el: HTMLElement) => {
+    if (!canHover()) return;
+    const r = (el.querySelector('.kcard') ?? el).getBoundingClientRect();
+    setHover({ ...h, x: r.left + r.width / 2, y: r.top, w: r.width });
+  };
+  const hoverOff = () => setHover(null);
+  useEffect(() => setHover(null), [busy, activeTip?.id]);
+
   const nerveBar = (side: Side) => {
     const n = Math.max(0, shown.nerve[side]);
     const m = shown.maxNerve[side];
+    const loss = Math.min(n, fc && !splash ? (side === 0 ? fc.me : fc.them) : 0);
     return (
-      <div className={`nerve${anim.hit === (side ? 'r1' : 'r0') ? ' hit' : ''}`}>
+      <div className={`nerve${anim.hit === (side ? 'r1' : 'r0') ? ' hit' : ''}${loss > 0 ? ' losing' : ''}`}>
         <span className="n">{n}</span>
         <span className="bar">
           <i style={{ width: `${(n / m) * 100}%` }} />
+          {loss > 0 && <b className="loss" style={{ left: `${((n - loss) / m) * 100}%`, width: `${(loss / m) * 100}%` }} />}
         </span>
+        {loss > 0 && <span className="loss-n" title="What ending your turn now would do">−{loss}</span>}
         {anim.float && anim.float.at === (side ? 'r1' : 'r0') && (
           <span key={anim.float.key} className={`float ${anim.float.kind}`}>
             {anim.float.text}
@@ -353,7 +495,8 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
   };
 
   return (
-    <div className={`fight${sel !== null ? ' selecting' : ''}`}>
+    <div className={`fight${sel !== null ? ' selecting' : ''}${dread ? ' dread' : ''}${lethal ? ' lethal' : ''}`}>
+      <div className="dread-edge" aria-hidden />
       <City theme={themeFor(node?.place.name ?? '')} seed={run.path.length + 3} className="fight-city" />
       <div className="fight-shade" />
 
@@ -407,14 +550,20 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
         </div>
       </aside>
       <aside className="side-me">
-        <div className="side-row big">
+        <div className="side-row big nerve-row">
           <span className="lbl">Nerve</span>
           <span>
             {Math.max(0, shown.nerve[0])}
             <small>/{shown.maxNerve[0]}</small>
           </span>
         </div>
-        <div className="side-row big">
+        {fc && !splash && (
+          <div className={`side-forecast${fc.lethal ? ' lethal' : fc.win ? ' win' : ''}`}>
+            <span className="lbl">If you end your turn now</span>
+            <span>{fc.lethal ? 'They kill you.' : fc.win ? 'They go down.' : `You lose ${fc.me}. They lose ${fc.them}.`}</span>
+          </div>
+        )}
+        <div className="side-row big cash-row">
           <span className="lbl">Cash</span>
           <span className="amber">${shown.cash}</span>
         </div>
@@ -491,14 +640,17 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
             <span title="Deck">{shown.deck[0]}</span>
             <span title="Discard">{shown.discard[0]}</span>
           </div>
-          <button className={`end${anyPlayable ? '' : ' ready'}`} disabled={!canEnd} onClick={end}>
-            End turn
-          </button>
+          <div className="end-wrap">
+            {fc && !splash && (fc.lethal || fc.win) && <span className={`end-warn${fc.lethal ? ' lethal' : ' win'}`}>{fc.lethal ? 'This kills you' : 'This finishes them'}</span>}
+            <button className={`end${anyPlayable || onlyDead ? '' : ' ready'}`} disabled={!canEnd || blocked || onlyDead} onClick={end}>
+              End turn
+            </button>
+          </div>
         </div>
         <div className={`hand n${shown.hand.length}`}>
           {shown.hand.map((c, i) => {
             const k = costOf(f, 0, c);
-            const ok = !busy && !f.over && canPlay(f, 0, c.iid);
+            const ok = !busy && !f.over && canPlay(f, 0, c.iid) && !onlyEnd && !(onlyDead && card(c.def).kind !== 'dead');
             const mid = (shown.hand.length - 1) / 2;
             return (
               <button
@@ -506,6 +658,8 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
                 className={`hand-card${sel === c.iid ? ' sel' : ''}${ok ? ' ok' : ''}`}
                 style={{ ['--i' as string]: String(i - mid), ['--n' as string]: String(shown.hand.length), ['--shift' as string]: sel === c.iid ? `${selShift}px` : '0px' }}
                 onClick={(e) => onHand(c, e.currentTarget)}
+                onMouseEnter={(e) => hoverOn({ def: c.def, up: c.up, raised: c.raised, from: 'hand' }, e.currentTarget)}
+                onMouseLeave={hoverOff}
                 onContextMenu={(e) => {
                   e.preventDefault();
                   setZoom({ def: c.def, up: c.up, raised: c.raised });
@@ -573,26 +727,44 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
         </div>
       )}
 
-      {tip && !ended && (
-        <div className="tip">
-          <div className="kicker">How a fight works</div>
-          <ul>
-            <li>
-              <b>Tap a card, then tap where it goes.</b> The dead go into your spaces at the bottom; rites go on a target.
-            </li>
-            <li>
-              <b>End your turn</b> and your front row strikes straight ahead. If nothing’s in front of it, it hits the other reader.
-            </li>
-            <li>
-              <b>Red outlines are tells:</b> where they’ll put their dead next turn.
-            </li>
-            <li>
-              <b>Breath</b> (the dots) pays for cards, a little more each turn. Bring their Nerve to nothing.
-            </li>
-          </ul>
-          <button className="btn primary" onClick={onTip}>
-            Got it
-          </button>
+      {hover && !zoom && activeTip?.mode !== 'read' && !splash && !(hover.from === 'hand' && sel !== null) && <HoverCard h={hover} />}
+
+      {voice && (
+        <div className="voice" key={voice.key}>
+          <span className="who">{fd.name}</span>
+          <p>“{voice.text}”</p>
+        </div>
+      )}
+
+      <Coach tip={activeTip} hidden={!!zoom || (activeTip?.mode === 'do' && sel !== null)} onGot={markSeen} onSkip={skipNotes} />
+
+      {splash && (
+        <div className={`splash t-${fd.tier}`} onClick={faceThem}>
+          <div className="splash-inner">
+            <div className="splash-kicker">
+              {fd.tier === 'boss' ? 'At the end of the line' : fd.tier === 'elite' ? 'A rival reader' : node?.place.name}
+              {node ? ` · ${clockAt(run, node.row)}` : ''}
+            </div>
+            <div className="splash-portrait">
+              <Engraving d={{ ...card('runner'), art: { motif: fd.portrait, bg: 'rays', red: fd.tier === 'boss' ? 'eyes' : undefined } }} />
+            </div>
+            <h2 className="splash-name">{fd.name}</h2>
+            <p className="splash-intro">{fd.intro}</p>
+            <div className="splash-stats">
+              <span>
+                <b>{fd.nerve}</b> Nerve
+              </span>
+              <span>
+                <b>{fd.deck.length}</b> cards
+              </span>
+              <span>
+                <b>{f.r[0].nerve}</b> yours
+              </span>
+            </div>
+            <button className="btn primary" onClick={faceThem} autoFocus>
+              {fd.tier === 'boss' ? 'Face it' : 'Face them'}
+            </button>
+          </div>
         </div>
       )}
 
@@ -618,6 +790,34 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
           >
             {ended === 'won' ? 'Continue' : 'It’s over'}
           </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The card under the mouse, big enough to read, with its keywords spelled out. */
+function HoverCard({ h }: { h: Hover }) {
+  const d = card(h.def);
+  const W = 260;
+  const notes = [...(d.kw ?? []).map((k) => [KW_TEXT[k][0], KW_TEXT[k][1]] as const), ...((d.feed ?? 0) > 0 ? [[`Feed ${d.feed}`, 'Eats that many corpses from the lane it’s played into.'] as const] : [])];
+  // from the hand: above the card; from the table: beside it, on whichever side has room
+  const style: React.CSSProperties =
+    h.from === 'hand'
+      ? { left: Math.max(12, Math.min(innerWidth - W - 12, h.x - W / 2)), bottom: innerHeight - h.y + h.w * 1.4 * 0.24 + 14, width: W }
+      : h.x < innerWidth / 2
+        ? { left: h.x + h.w / 2 + 16, top: Math.max(12, Math.min(innerHeight - W * 1.4 - 12, h.y - 40)), width: W }
+        : { left: h.x - h.w / 2 - 16 - W, top: Math.max(12, Math.min(innerHeight - W * 1.4 - 12, h.y - 40)), width: W };
+  return (
+    <div className={`hover-card from-${h.from}`} style={style} aria-hidden>
+      <CardFace def={h.def} up={h.up} raised={h.raised} power={h.power} hold={h.hold} maxHold={h.maxHold} />
+      {notes.length > 0 && (
+        <div className="hover-notes">
+          {notes.map(([k, t]) => (
+            <p key={k}>
+              <b>{k}</b> {t}
+            </p>
+          ))}
         </div>
       )}
     </div>
