@@ -8,15 +8,17 @@
   position: relative;
   aspect-ratio: 5 / 7;
   width: 100%;
-  border-radius: 4.5cqw;
+  /* the card's own corners and shadow can't use cqw (that would measure the container it sits
+     in, not itself), so they're in percentages and pixels */
+  border-radius: 5% / 3.6%;
   background-color: var(--bone);
   background-image:
     radial-gradient(120% 90% at 50% 45%, rgba(0, 0, 0, 0) 55%, rgba(70, 40, 15, 0.28) 100%),
     var(--kx-paper, none);
   color: var(--ink);
   box-shadow:
-    0 0.4cqw 0 rgba(0, 0, 0, 0.25),
-    0 3cqw 8cqw rgba(0, 0, 0, 0.45);
+    0 1px 0 rgba(0, 0, 0, 0.25),
+    0 4px 14px rgba(0, 0, 0, 0.45);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;

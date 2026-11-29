@@ -62,17 +62,56 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
   const running = useRef(false);
   const floatKey = useRef(1);
   const [ended, setEnded] = useState<'won' | 'lost' | null>(f.over);
+  const [log, setLog] = useState<{ key: number; text: string }[]>([]);
+  const logKey = useRef(1);
 
   const speed = fast ? 0.5 : 1;
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms * speed));
+
+  /** A line for the log (wide screens), in plain words. */
+  const describe = (e: FightEvent, before: View): string | null => {
+    const nameOf = (uid: number) => {
+      for (const v of [before, e.view])
+        for (const l of v?.lanes ?? [])
+          for (const s of l.units)
+            for (const u of s) if (u && u.uid === uid) return card(u.def).name;
+      return 'Something';
+    };
+    switch (e.t) {
+      case 'turn':
+        return e.side === 0 ? '— Your turn —' : `— ${fd.name} —`;
+      case 'play':
+        return e.iid < 0 ? `${card(e.def).name} gets up.` : e.side === 0 ? `You play ${card(e.def).name}.` : `They play ${card(e.def).name}.`;
+      case 'death':
+        return `${card(e.def).name} goes down${e.side === 0 ? ' (yours)' : ''}.`;
+      case 'nerve':
+        return e.n < 0 ? (e.side === 0 ? `You take ${-e.n}.` : `They take ${-e.n}.`) : `${e.side === 0 ? 'You' : 'They'} steady: +${e.n}.`;
+      case 'control':
+        return `${nameOf(e.uid)} changes sides.`;
+      case 'rise':
+        return `${nameOf(e.uid)} gets back up.`;
+      case 'say':
+        return e.text;
+      case 'cash':
+        return Math.abs(e.n) >= 3 ? `${e.n > 0 ? '+' : '−'}$${Math.abs(e.n)}.` : null;
+      case 'end':
+        return e.result === 'won' ? 'They stay down.' : 'You don’t get up.';
+      default:
+        return null;
+    }
+  };
 
   const pump = useCallback(async () => {
     if (running.current) return;
     running.current = true;
     setBusy(true);
+    let last = view(f);
     while (queue.current.length) {
       const e = queue.current.shift()!;
       const d = DUR[e.t] ?? 0;
+      const line = describe(e, last);
+      if (line) setLog((l) => [...l.slice(-7), { key: logKey.current++, text: line }]);
+      if (e.view) last = e.view;
       switch (e.t) {
         case 'strike':
           sfx('strike');
@@ -338,6 +377,71 @@ export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange:
           )}
         </div>
       </header>
+
+      {/* wide screens: who you're up against on the left, your own state and a log on the right */}
+      <aside className="side-foe">
+        <div className="side-portrait">
+          <Engraving d={{ ...card('runner'), art: { motif: fd.portrait, bg: 'rays', red: fd.tier === 'boss' ? 'eyes' : undefined } }} />
+        </div>
+        <div className="foe-kicker">{fd.tier === 'boss' ? 'At the end of the line' : fd.tier === 'elite' ? 'A rival reader' : node?.place.name}</div>
+        <div className="side-name">{fd.name}</div>
+        <p className="side-intro">{fd.intro}</p>
+        {nerveBar(1)}
+        <div className="side-tells">
+          <span className="lbl">Next turn</span>
+          {tells.length === 0 ? (
+            <span>{busy ? '…' : 'Nothing they’re showing.'}</span>
+          ) : revealed ? (
+            <span>{tells.map((p) => card(p.def).name + (p.rite ? '' : ` → ${f.lanes[p.lane!].name}`)).join(' · ')}</span>
+          ) : (
+            <span>
+              {tells.filter((p) => !p.rite).length > 0 && `${tells.filter((p) => !p.rite).length} of their dead (${[...new Set(tells.filter((p) => !p.rite).map((p) => f.lanes[p.lane!].name))].join(', ')})`}
+              {tells.filter((p) => !p.rite).length > 0 && riteTells.length > 0 && ', and '}
+              {riteTells.length > 0 && `${riteTells.length === 1 ? 'a rite' : `${riteTells.length} rites`}`}.
+            </span>
+          )}
+        </div>
+        <div className="side-row">
+          <span className="lbl">In their hand</span>
+          <span>{shown.foeHand}</span>
+        </div>
+      </aside>
+      <aside className="side-me">
+        <div className="side-row big">
+          <span className="lbl">Nerve</span>
+          <span>
+            {Math.max(0, shown.nerve[0])}
+            <small>/{shown.maxNerve[0]}</small>
+          </span>
+        </div>
+        <div className="side-row big">
+          <span className="lbl">Cash</span>
+          <span className="amber">${shown.cash}</span>
+        </div>
+        <div className="side-row">
+          <span className="lbl">Deck · discard</span>
+          <span>
+            {shown.deck[0]} · {shown.discard[0]}
+          </span>
+        </div>
+        {run.keepsakes.length > 0 && (
+          <div className="side-keeps">
+            {run.keepsakes.map((k) => (
+              <div key={k} className="side-keep">
+                <b>{keepsake(k)?.name}</b>
+                <span>{keepsake(k)?.text}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="side-log">
+          {log.map((l, i) => (
+            <p key={l.key} className={i === log.length - 1 ? 'now' : ''}>
+              {l.text}
+            </p>
+          ))}
+        </div>
+      </aside>
 
       <div className="table-wrap">
         <div className="table">
