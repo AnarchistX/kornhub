@@ -32,6 +32,8 @@ You against another reader (or the dead of a place, played by the same rules).
   in its lane, or the enemy reader if that space is empty. Back units don't strike; they wait
   and support. At the end of every turn, a back unit with an empty space in front steps up.
 - **No retaliation:** each side's units strike at the end of their own turn.
+- **Carry-through:** a strike that kills a unit carries its leftover damage through to the reader
+  behind it. (Without this, both sides kept every front space filled and fights stalled.)
 - **Their turn** is the same. The opponent holds a real hand you can't see, but you see their
   **tells**: the spaces they mean to fill next turn, and whether a rite is coming. Reading
   effects turn tells into the actual cards.
@@ -113,3 +115,13 @@ strike, death and raise sounds.
 - `src/art`: the engraving kit and the pixel backdrops. `src/audio`: the synth.
 - Saves in the browser: the night in progress (resume anywhere) and unlocks.
 - `scripts/sim.ts` plays thousands of fights with a bot to tune difficulty.
+
+## Status of the first build
+
+- Playable from the title to dawn: intro, the map, fights, raising, botánica, diner, payphones,
+  séances, the rival, the boss, the dawn scene and the late-night channel. Saves after every step.
+- Balance (scripts/night.ts, a bot that only looks one play ahead): it wins about 4 nights in 10,
+  reaches the boss about 9 times in 10, and beats the boss about half the time it gets there.
+- A one-time tip explains the table on the first fight; How to Play has the full rules.
+- Dev server only: `?nerve=999` (big Nerve), `?autoplay` (the bot plays your turns), `?channel`
+  (the late-night channel), `?sheet` (every card on one page).

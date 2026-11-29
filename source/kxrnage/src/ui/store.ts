@@ -16,6 +16,7 @@ export interface Save {
   run: Run | null;
   settings: Settings;
   seenIntro: boolean;
+  seenTip?: boolean; // the first-fight tip
   nights: number; // first nights survived
   deaths: number;
   best: number | null; // fewest minutes to dawn

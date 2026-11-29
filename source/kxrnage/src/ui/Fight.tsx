@@ -8,8 +8,8 @@ import { canPlay, choices, costOf, endTurn, isRevealed, play, view, type Choice 
 import type { FightEvent, Inst, Side, UnitView, View } from '../engine/types';
 import { finishFight, nodeById, type Run } from '../engine/run';
 import { themeFor } from '../art/city';
-import { Engraving } from './CardFace';
-import { CardFace, KW_TEXT } from './CardFace';
+import { bestPlay } from '../engine/ai';
+import { CardFace, Engraving, KW_TEXT } from './CardFace';
 import { City } from './City';
 import { sfx } from '../audio/sfx';
 
@@ -49,7 +49,7 @@ interface Anim {
   shown?: string; // the card the opponent just played, held up for a moment
 }
 
-export function Fight({ run, onChange, fast }: { run: Run; onChange: () => void; fast: boolean }) {
+export function Fight({ run, onChange, fast, tip, onTip }: { run: Run; onChange: () => void; fast: boolean; tip?: boolean; onTip?: () => void }) {
   const f = run.fight!;
   const fd = foeDef(f.foe);
   const node = run.at ? nodeById(run, run.at) : null;
@@ -238,6 +238,18 @@ export function Fight({ run, onChange, fast }: { run: Run; onChange: () => void;
     };
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
+  });
+
+  // testing only (the dev server): ?autoplay plays your turns with the simulator's bot
+  useEffect(() => {
+    if (!import.meta.env.DEV || !new URLSearchParams(location.search).has('autoplay')) return;
+    if (busy || f.over || f.side !== 0) return;
+    const id = setTimeout(() => {
+      const b = bestPlay(f, 0);
+      if (b) push(play(f, 0, b.iid, b.ch));
+      else push(endTurn(f));
+    }, 60);
+    return () => clearTimeout(id);
   });
 
   const revealed = isRevealed(f);
@@ -454,6 +466,29 @@ export function Fight({ run, onChange, fast }: { run: Run; onChange: () => void;
             )}
             <p className="close">Tap to close</p>
           </div>
+        </div>
+      )}
+
+      {tip && !ended && (
+        <div className="tip">
+          <div className="kicker">How a fight works</div>
+          <ul>
+            <li>
+              <b>Tap a card, then tap where it goes.</b> The dead go into your spaces at the bottom; rites go on a target.
+            </li>
+            <li>
+              <b>End your turn</b> and your front row strikes straight ahead. If nothing’s in front of it, it hits the other reader.
+            </li>
+            <li>
+              <b>Red outlines are tells:</b> where they’ll put their dead next turn.
+            </li>
+            <li>
+              <b>Breath</b> (the dots) pays for cards, a little more each turn. Bring their Nerve to nothing.
+            </li>
+          </ul>
+          <button className="btn primary" onClick={onTip}>
+            Got it
+          </button>
         </div>
       )}
 

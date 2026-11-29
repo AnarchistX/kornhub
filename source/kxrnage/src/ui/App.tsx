@@ -16,7 +16,8 @@ type Screen = { s: 'title' } | { s: 'intro' } | { s: 'night' } | { s: 'dawn' } |
 
 export function App() {
   const [sv, setSv] = useState<Save>(load);
-  const [screen, setScreen] = useState<Screen>({ s: 'title' });
+  // testing only (the dev server): ?channel opens the late-night channel
+  const [screen, setScreen] = useState<Screen>(() => (import.meta.env.DEV && new URLSearchParams(location.search).has('channel') ? { s: 'channel' } : { s: 'title' }));
   const [deck, setDeck] = useState(false);
   const [, bump] = useReducer((x: number) => x + 1, 0);
   const runRef = useRef<Run | null>(sv.run);
@@ -70,6 +71,11 @@ export function App() {
   const startNight = () => {
     unlock();
     const r = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+    // testing only (the dev server): ?nerve=999 to see every stop
+    if (import.meta.env.DEV) {
+      const q = new URLSearchParams(location.search);
+      if (q.has('nerve')) r.nerve = r.maxNerve = Number(q.get('nerve'));
+    }
     persist({ run: r });
     runRef.current = r;
     setScreen(sv.seenIntro ? { s: 'night' } : { s: 'intro' });
@@ -110,7 +116,7 @@ export function App() {
         body = <MapScreen run={run} onChange={changed} onDeck={() => setDeck(true)} />;
         break;
       case 'fight':
-        body = <Fight key={`${run.path.length}-${run.stats.fights}`} run={run} onChange={changed} fast={sv.settings.fast} />;
+        body = <Fight key={`${run.path.length}-${run.stats.fights}`} run={run} onChange={changed} fast={sv.settings.fast} tip={!sv.seenTip} onTip={() => persist({ seenTip: true })} />;
         break;
       case 'reward':
         body = <RewardScreen run={run} onChange={changed} />;
@@ -180,6 +186,12 @@ export function App() {
         <p className="tagline">The dead are coming up through the basements.</p>
       </div>
       <nav className="title-menu">
+        {run?.phase === 'dawn' && (
+          <button className="item primary" onClick={() => go({ s: 'dawn' })}>
+            <span>Dawn</span>
+            <small>Night 1 · you made it to the stockyards gate</small>
+          </button>
+        )}
         {resumable && (
           <button className="item primary" onClick={() => go({ s: 'night' })}>
             <span>Continue the night</span>
