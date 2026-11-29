@@ -102,6 +102,8 @@ export const CardFace = memo(function CardFace({ def, up, raised, compact, power
   const mh = maxHold ?? h;
   const kws = [...(d.kw ?? []), ...(up ? (d.up?.kw ?? []) : [])];
   const text = up && d.upText ? d.upText : d.text;
+  // how much the card has to say, not counting its flavor line (a grown card in hand hides that)
+  const rules = (text?.length ?? 0) + 12 * (kws.length + ((d.feed ?? 0) > 0 ? 1 : 0));
   const cls = ['kcard', `suit-${d.suit}`, `kind-${d.kind}`, up ? 'up' : '', raised ? 'raised' : '', compact ? 'compact' : '', className ?? ''].filter(Boolean).join(' ');
   return (
     <div className={cls}>
@@ -134,7 +136,7 @@ export const CardFace = memo(function CardFace({ def, up, raised, compact, power
           )}
         </div>
         {!compact && (
-          <div className={`kc-text${(text?.length ?? 0) + (d.flavor?.length ?? 0) + 12 * (kws.length + ((d.feed ?? 0) > 0 ? 1 : 0)) >= 120 ? ' dense' : ''}`}>
+          <div className={`kc-text${rules + (d.flavor?.length ?? 0) >= 120 ? ' dense' : rules <= 70 ? ' brief' : ''}`}>
             {kws.map((k) => (
               <p key={k} className="kc-kw">
                 <b>{KW_TEXT[k][0]}</b>

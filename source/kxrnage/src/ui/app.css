@@ -1346,11 +1346,33 @@ g.stop.k-boss .disc {
 }
 .hand-card.sel .kcard {
   pointer-events: none;
-  transform: translateX(calc(-50% + var(--shift, 0px))) translateY(-16%) scale(1.16);
+  transform: translateX(calc(-50% + var(--shift, 0px))) translateY(var(--dy, -16%)) scale(var(--zoom, 1.16));
   box-shadow:
     0 0 0 3px var(--amber),
     0 20px 40px rgba(0, 0, 0, 0.8);
   filter: none;
+}
+/* grown to be read (phones and tablets): the italic flavor line steps aside so the rules can be
+   bigger. It takes taps too, so a tap on it plays a rite that needs no aim, or puts the card back,
+   and never falls through to whatever it covers (End turn, say) */
+.hand-card.zoomed .kcard {
+  pointer-events: auto;
+}
+.hand-card.zoomed .kc-text p:not(.kc-flavor) ~ .kc-flavor {
+  display: none;
+}
+/* a card whose only words are its flavor keeps them, a size up */
+.hand-card.zoomed .kc-flavor:only-child {
+  font-size: 5.6cqw;
+}
+.hand-card.zoomed .kc-text {
+  font-size: 6.6cqw;
+}
+.hand-card.zoomed .kc-text.dense {
+  font-size: 6cqw;
+}
+.hand-card.zoomed .kc-text.brief {
+  font-size: 7.6cqw;
 }
 @media (hover: hover) {
   .hand-card:hover {

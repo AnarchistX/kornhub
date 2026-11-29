@@ -170,5 +170,11 @@ strike, death and raise sounds.
 - Bigger hand on a desktop, and hovering any card (in the hand or on the table) shows it full size
   beside where it is, with every keyword spelled out. A card with a lot of text uses smaller type
   so nothing is cut off.
+- On a phone or tablet the card you pick up grows (round 4): as far as the room above the hand
+  allows, up to about 200px across, while most of your back row stays in sight (Fight.tsx `lift`).
+  Grown, it hides the italic flavor line so the rules can be bigger (6.6cqw, 6 for long ones, 7.6
+  for short ones), unless the flavor is all it says. It takes taps itself, so tapping it puts it
+  back (or plays a rite that needs no aim) and never falls through to End turn. That's about 12px
+  of rules on a phone, against 6 before. Every card fits at every size (checked at 80 and 98px).
 - Dev server only: `?nerve=999` (big Nerve), `?autoplay` (the bot plays your turns), `?channel`
   (the late-night channel), `?sheet` (every card on one page).

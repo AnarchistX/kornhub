@@ -1,6 +1,6 @@
 // The table. You play from your hand onto the near side; the opponent's tells glow on the far
 // side; everything the rules do comes back as a log of events that plays here as animation.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { card } from '../content/cards';
 import { foe as foeDef } from '../content/foes';
 import { keepsake } from '../content/keepsakes';
@@ -383,8 +383,7 @@ export function Fight({
     setHint(advise(f));
   };
 
-  const [selShift, setSelShift] = useState(0);
-  const onHand = (c: Inst, el?: HTMLElement) => {
+  const onHand = (c: Inst) => {
     if (busy || f.over || blocked || !cardOk(c)) return;
     sfx('tap');
     if (sel === c.iid) {
@@ -394,17 +393,45 @@ export function Fight({
       else setSel(null);
       return;
     }
-    // keep the lifted card on screen: nudge it in from the edges
-    if (el) {
-      const r = el.getBoundingClientRect();
-      const cardW = el.querySelector('.kcard')?.getBoundingClientRect().width ?? r.width;
-      const half = (cardW * 1.16) / 2;
-      const cx = r.left + r.width / 2;
-      setSelShift(Math.max(8 + half - cx, Math.min(0, innerWidth - 8 - half - cx)));
-    }
     setHint(null);
     setSel(c.iid);
   };
+
+  // The card you pick up rises out of the hand. On a phone or tablet it also grows, as far as the
+  // room above the hand allows (most of your back row stays in sight), so its words can be read
+  // while you choose where it goes. A desktop has the hover card for that. Either way it's nudged
+  // in from the edges of the screen.
+  const [lift, setLift] = useState<{ iid: number; shift: number; zoom: number; dy: number } | null>(null);
+  useLayoutEffect(() => {
+    if (sel === null) return setLift(null);
+    const place = () => {
+      const el = document.querySelector<HTMLElement>(`.hand-card[data-iid="${sel}"]`);
+      const face = el?.querySelector<HTMLElement>('.kcard');
+      const hand = el?.parentElement;
+      if (!el || !face || !hand) return;
+      // where the card sits with no transform on it (the hand's own tilt is still easing off)
+      const hr = hand.getBoundingClientRect();
+      const left = hr.left + el.offsetLeft - (el.offsetParent === hand ? 0 : hand.offsetLeft);
+      const cx = left + el.offsetWidth / 2;
+      const bottom = hr.bottom - (parseFloat(getComputedStyle(hand).paddingBottom) || 0);
+      const w = face.offsetWidth;
+      const h = face.offsetHeight;
+      let zoom = 1.16;
+      if (!canHover()) {
+        const backs = [...document.querySelectorAll('.space.s0.back')].map((s) => s.getBoundingClientRect()).filter((b) => b.height > 0);
+        const ceiling = backs.length ? Math.max(...backs.map((b) => b.top + b.height * 0.6)) : bottom - h * 1.16;
+        const enough = Math.min(2, 200 / w); // about 200px across reads comfortably
+        zoom = Math.max(1.16, Math.min(enough, (bottom - 4 - ceiling) / h, (innerWidth - 16) / w));
+      }
+      const dy = -Math.max(0.16 * h, 4 + (h * (zoom - 1)) / 2);
+      const half = (w * zoom) / 2;
+      const shift = Math.max(8 + half - cx, Math.min(0, innerWidth - 8 - half - cx));
+      setLift({ iid: sel, shift, zoom, dy });
+    };
+    place();
+    addEventListener('resize', place);
+    return () => removeEventListener('resize', place);
+  }, [sel]);
 
   const onSpace = (lane: number, _side: Side, rank: 0 | 1, u: UnitView | null) => {
     if (busy || blocked) return;
@@ -817,14 +844,20 @@ export function Fight({
             const k = costOf(f, 0, c);
             const ok = !busy && !f.over && canPlay(f, 0, c.iid) && cardOk(c) && !blocked;
             const mid = (shown.hand.length - 1) / 2;
+            const up = sel === c.iid && lift?.iid === c.iid ? lift : null;
             return (
               <button
                 key={c.iid}
-                className={`hand-card${sel === c.iid ? ' sel' : ''}${ok ? ' ok' : ''}`}
+                className={`hand-card${sel === c.iid ? ' sel' : ''}${up && up.zoom >= 1.35 ? ' zoomed' : ''}${ok ? ' ok' : ''}`}
                 data-def={c.def}
                 data-iid={c.iid}
-                style={{ ['--i' as string]: String(i - mid), ['--n' as string]: String(shown.hand.length), ['--shift' as string]: sel === c.iid ? `${selShift}px` : '0px' }}
-                onClick={(e) => onHand(c, e.currentTarget)}
+                style={{
+                  ['--i' as string]: String(i - mid),
+                  ['--n' as string]: String(shown.hand.length),
+                  ['--shift' as string]: up ? `${up.shift}px` : '0px',
+                  ...(up ? { ['--zoom' as string]: up.zoom.toFixed(3), ['--dy' as string]: `${up.dy.toFixed(1)}px` } : {}),
+                }}
+                onClick={() => onHand(c)}
                 onMouseEnter={(e) => hoverOn({ def: c.def, up: c.up, raised: c.raised, from: 'hand' }, e.currentTarget)}
                 onMouseLeave={hoverOff}
                 onContextMenu={(e) => {
