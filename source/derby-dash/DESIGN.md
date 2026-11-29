@@ -63,7 +63,7 @@ by points run in the **Crown Derby** (10 furlongs on dirt), the last race of the
 
 ## 4. The roster
 
-About 100 horses, persistent through the season. Each has a name, age, sex, coat colour and
+About 150 horses, persistent through the season. Each has a name, age, sex, coat colour and
 markings, owner silks, trainer, regular jockey, attributes, a running style, a form cycle,
 and a history of past races (generated for the seasons before, then real as you play).
 
@@ -98,10 +98,18 @@ A 2D simulation along the oval: each runner has a distance along the course and 
 - **Traffic:** a horse with a runner just ahead in its lane is checked unless it can switch
   lanes; closers swing wide in the stretch to find room.
 - **Variance:** daily form (consistency), break quality, rare stumbles; a seeded random
-  stream so every race can be replayed exactly.
+  stream so every race can be replayed exactly. On the day, each field's cruising speeds
+  are pulled 25% toward the field's average: fields finish closer than they look on paper.
+
+Calibration (scripts/season.ts and margin checks over several simulated seasons): final
+times close to real ones (6f about 1:09, a mile 1:35, 10f 2:01 at stakes level); median
+winning margin about 1.8 lengths, about 10% of races won by 5 lengths or more, photo
+finishes about 12%; favourites win about a third of the time; the model's chances match
+outcomes bin by bin.
 
 Real race times (a mile in about 1:36) are condensed for the broadcast: the race is
-simulated in real seconds and shown 2–3× faster, so every race lasts about 30–45 s.
+simulated in real seconds and the clock speeds up and slows down (see the broadcast), so
+every race lasts about 30–45 s.
 
 ## 6. Odds and money
 
@@ -112,7 +120,11 @@ simulated in real seconds and shown 2–3× faster, so every race lasts about 30
   tote board moves.
 - **Pari-mutuel pools:** Win, Place, Show, Exacta and Trifecta pools with takeout (16 % on
   win/place/show, 20 % on exotics); payouts per $2, rounded down to the dime; the player's
-  own bets go into the pools too.
+  own bets go into the pools too. Every horse gets at least 0.6% of the public's win money,
+  and exotic pools spread 10% of their money evenly over all combinations (wheels and
+  boxes), so a wild trifecta pays tens of thousands, not millions.
+- **True chances run off the main thread:** the Monte Carlo runs in a web worker, the
+  whole card opening in the background as soon as the race day starts.
 - **Morning line:** the track handicapper's line, printed in the program.
 - Odds shown the American way (5-2, 9-5, 30-1); payouts as "$2 pays".
 
@@ -124,31 +136,41 @@ $500 (up to three times a season); loans are repaid from winnings at 25 %, and n
 
 ## 7. The broadcast
 
-**Race screen (portrait):** the broadcast view on top (most of the screen), with a
-mini-map of the oval, the running order, the call (live commentary), and your tickets'
-status below.
+**Race screen (portrait):** the broadcast on top (about half the screen), the race call
+under it, then the mini-map of the oval and your horses' live positions.
 
-- **Camera:** side-on from the outside rail, tracking the leaders; it pulls wide for the
-  break, tightens on the pack, swings to the stretch and holds the finish line. Depth:
-  rail horses are further away (smaller, higher), wide horses closer.
-- **The scene per venue:** sky and weather, distant scenery, infield, far rail, the track
-  (dirt with hoof prints, or striped turf), near rail with posts, grandstand and crowd on
-  the stretch, furlong poles.
-- **Horses:** pixel-art sprites drawn in code: an articulated gallop cycle (legs, neck,
-  head nod, tail), coats and markings, jockeys in silks crouched and pushing, saddlecloth
-  numbers in the standard colours; shadows, dust or turf clods, motion streaks.
-- **Moments:** loading the gate, the bell and the break, "they're off"; the first call;
-  the far turn; the stretch run with the crowd building; the wire; a **photo finish** with
-  a strip-camera image when it's close; the **replay** of the stretch in slow motion;
-  results with official order, margins and payouts.
-- **The call:** text commentary written from race events (break, early leader, moves,
-  traffic, the stretch duel, the finish), naming horses and positions, plus an optional
-  spoken race caller using the device's voice.
+- **Camera:** in the infield looking out, so the inside rail is nearest and the runners
+  go left to right with the venue behind them: the grandstand and crowd along the home
+  stretch, each venue's landscape elsewhere around the oval. Depth: wider lanes are
+  farther away (smaller, higher). The camera holds on the starting gate, then tracks the
+  leaders, framing the field down the backstretch and tightening on the first four or five
+  in the stretch; a real zoom pulls the whole picture toward the middle of the frame.
+- **The race clock:** a little faster than real time out of the gate, quick down the
+  backstretch (whatever it takes to fit 30–45 s), about 1.5× through the stretch, real
+  time in the last 70 metres and slow motion at the wire.
+- **The scene per venue:** sky (sun, moon, stars, clouds), weather (rain, fog), distant
+  landscape in parallax layers, trees and floodlights around the oval, the grandstand
+  (pre-rendered, with frames of the crowd on its feet for the stretch run), the far rail,
+  the track (harrowed dirt with hoof marks and puddles when wet, or mown turf), the inside
+  rail with furlong poles and the winning post, and the infield (with the turf course
+  inside a dirt race, or the dirt course beyond a turf race).
+- **Horses:** pixel-art sprites drawn in code: a 12-frame gallop (legs by IK, head nod,
+  tail), coats and markings, jockeys in silks, saddlecloth numbers in the standard colours;
+  shadows by the venue's light; dirt, turf clods or spray kicked up behind; number tags
+  overhead, with a gold ring on the player's horses.
+- **Moments:** the bugle while the field stands in the gate, the bell and the doors, the
+  break; fractions as the leader passes each quarter; the stretch run with the crowd
+  building; the wire; a **photo finish** (sepia, strip line on the wire, verdict); the
+  gallop-out; a slow-motion **replay** of the stretch from the results.
+- **The call:** text commentary written from race events (break, early leader, the half,
+  moves, traffic, the stretch duel, the finish), with an optional spoken caller using the
+  device's voice.
 
-**Sound (Web Audio, synthesized):** the bugle call to the post, gate clang and bell,
-hoofbeats for every horse panned and scaled by camera distance (the pack's rumble), a
-crowd that murmurs, swells on the far turn and roars at the wire, venue ambience and
-weather, tote and ticket sounds, a cash-register chime for a winning ticket.
+**Sound (Web Audio, synthesized):** an original bugle fanfare, gate clang and bell,
+hoofbeats triggered by the sprites' footfalls on screen (panned, louder up close), a crowd
+that murmurs and swells from the far turn to a roar at the wire, venue ambience (birds,
+gulls, wind, cicadas, surf, foghorn, crickets) and rain, ticket printing, a chime and the
+register for a winner, a torn ticket for a loser.
 
 ## 8. Screens
 
@@ -182,4 +204,9 @@ Saved locally (`kxrnage.derby.save.v1`, settings in `kxrnage.derby.settings.v1`)
   of the time), payout invariants, every race on the calendar running cleanly.
 - The owner's paintings: originals moved to `source/derby-dash/art/originals/`; cleaned,
   cropped and resized portraits are generated into `public/portraits/`.
-- Debug: `?day=N`, `?race=N`, `?seed=N`, `?fast`, `?bank=N`.
+- Development views: `?lab` (every sprite galloping; `&strip=N`, `&frame=N`),
+  `?broadcast&day=N&race=N&seed=N` (one race on the broadcast; `&t=S` holds a moment,
+  `&weather=rain&going=sloppy`, `&zoom=2.4` for wide stills, `&og` for the share image),
+  `?debug` (exposes `window.__dd.simDay()` to fast-forward race days).
+- Performance: the broadcast canvas renders at up to 2× device pixels; with the grandstand
+  pre-rendered it holds 60 fps on a 4× throttled CPU in a software renderer.

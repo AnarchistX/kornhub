@@ -63,6 +63,8 @@ export function Watch({ id, replay }: { id: string; replay?: boolean }) {
         audio.roar();
         if (photo) setTimeout(() => audio.shutter(), 120);
       },
+      fireworks: !replay && spec.name === 'The Crown Derby',
+      onBurst: (pan) => audio.firework(pan),
       onFrame: (f) => {
         snap.current = f;
         const now = performance.now();

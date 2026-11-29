@@ -241,6 +241,48 @@ class Audio {
     n.stop(t + 0.15);
   }
 
+  /** A firework: the thump of the burst and its crackle, panned. */
+  firework(pan: number) {
+    if (!this.ok) return;
+    const c = this.ctx!;
+    const t = c.currentTime;
+    const p = c.createStereoPanner ? c.createStereoPanner() : null;
+    const g = c.createGain();
+    g.gain.value = 0.7;
+    if (p) {
+      p.pan.value = Math.max(-1, Math.min(1, pan * 0.8));
+      g.connect(p).connect(this.sfx!);
+    } else g.connect(this.sfx!);
+    const o = c.createOscillator();
+    o.frequency.setValueAtTime(140, t);
+    o.frequency.exponentialRampToValueAtTime(40, t + 0.35);
+    const og = c.createGain();
+    this.env(og, t, 0.004, 0.6, 0.4);
+    o.connect(og).connect(g);
+    o.start(t);
+    o.stop(t + 0.5);
+    const n = this.noiseSrc();
+    const f = c.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 900;
+    const ng = c.createGain();
+    this.env(ng, t, 0.003, 0.5, 0.5);
+    n.connect(f).connect(ng).connect(g);
+    n.stop(t + 0.6);
+    // the crackle as the stars burn out
+    for (let k = 0; k < 14; k++) {
+      const tk = t + 0.25 + Math.random() * 1.1;
+      const cn = this.noiseSrc();
+      const hp = c.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 3000;
+      const cg = c.createGain();
+      this.env(cg, tk, 0.001, 0.08 + Math.random() * 0.08, 0.02);
+      cn.connect(hp).connect(cg).connect(g);
+      cn.stop(tk + 0.05);
+    }
+  }
+
   shutter() {
     if (!this.ok) return;
     const c = this.ctx!;

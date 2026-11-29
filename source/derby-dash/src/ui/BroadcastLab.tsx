@@ -30,6 +30,7 @@ export function BroadcastLab() {
       onCall: (l) => console.log(`[${l.t.toFixed(1)}] ${l.text}`),
       onDone: () => console.log('done'),
       zoomOut: Number(q.get('zoom') ?? 1),
+      fireworks: spec.name === 'The Crown Derby' || q.has('fireworks'),
     });
     (window as unknown as { __bc: Broadcast }).__bc = bc;
     const t = q.get('t');

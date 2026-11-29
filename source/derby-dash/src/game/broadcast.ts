@@ -25,6 +25,10 @@ export interface BroadcastOptions {
   gateHold?: number;
   /** Widen every shot by this factor (for wide screens and stills). */
   zoomOut?: number;
+  /** Fireworks over the track after the finish (Derby Day). */
+  fireworks?: boolean;
+  /** A firework bursts: pan -1..1. */
+  onBurst?: (pan: number) => void;
 }
 
 export interface Snapshot {
@@ -96,6 +100,8 @@ export class Broadcast {
   private scene: Scene;
   private callIdx = 0;
   private wireSent = false;
+  private sinceWire = -1; // real seconds since the winner hit the wire
+  private burstsSent = 0;
   private stopped = true;
   private fdt: number;
   private finT: number[];
@@ -284,6 +290,7 @@ export class Broadcast {
 
   private advance(dt: number) {
     this.phaseT += dt;
+    if (this.wireSent && this.phase !== 'replay') this.sinceWire += dt;
     const k = 1 - Math.exp(-dt * 2.2);
     switch (this.phase) {
       case 'gate':
@@ -303,6 +310,7 @@ export class Broadcast {
           this.t = this.winT;
           if (!this.wireSent) {
             this.wireSent = true;
+            this.sinceWire = 0;
             this.opt.onWire?.(this.run.photo);
           }
           this.go(this.run.photo ? 'photo' : 'out');
@@ -317,7 +325,7 @@ export class Broadcast {
       case 'out':
         this.clock += (this.targetClock() - this.clock) * k;
         this.t += dt * this.clock;
-        if (this.phaseT > 3.4) this.finish();
+        if (this.phaseT > (this.opt.fireworks ? 7.5 : 3.4)) this.finish();
         break;
       case 'replay':
         this.t += dt * 0.45;
@@ -473,6 +481,7 @@ export class Broadcast {
     // sky, distance, and the backdrop along the oval
     drawSky(c, W, H, horizon, s, this.t + this.phaseT, this.spec.weather);
     drawFar(c, W, H, horizon, s, camX, this.t);
+    if (this.opt.fireworks && this.sinceWire > 0 && this.phase !== 'replay' && this.phase !== 'photo') this.fireworks(horizon);
     // a turf race has the dirt course beyond its outer rail
     const dirtBand = turf ? H * 0.035 * zoom : 0;
     const back = farRail - dirtBand;
@@ -850,6 +859,69 @@ export class Broadcast {
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillText(String(num + 1), x, y + m * 0.02);
+    }
+  }
+
+  // ---------------------------------------------------------------- the Derby's fireworks
+  private fireworks(horizon: number) {
+    const { c, W } = this;
+    const T = this.sinceWire;
+    const COLORS = ['#ffd23f', '#ff5e7a', '#7fd8ff', '#b388ff', '#ffffff', '#7dff9a', '#ff9e3d'];
+    const px = Math.max(2, Math.round(W / 150));
+    const hsh = (n: number) => {
+      const x = Math.sin(n * 91.345 + 7.13) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    for (let k = 0; k < 16; k++) {
+      const launch = 0.4 + k * 0.42 + hsh(k) * 0.25;
+      const age = T - launch;
+      if (age < 0 || age > 2.6) continue;
+      const x0 = W * (0.12 + 0.76 * hsh(k * 3.7));
+      const yTop = horizon * (0.18 + 0.32 * hsh(k * 5.1));
+      const rise = 0.55;
+      if (age < rise) {
+        // the shell climbing, trailing sparks
+        const y = horizon - (horizon - yTop) * (age / rise);
+        c.fillStyle = 'rgba(255,240,200,0.9)';
+        c.fillRect(x0 - px / 2, y, px, px * 3);
+        continue;
+      }
+      if (k >= this.burstsSent) {
+        this.burstsSent = k + 1;
+        this.opt.onBurst?.((x0 / W) * 2 - 1);
+      }
+      const a = age - rise;
+      const fade = Math.max(0, 1 - a / 2);
+      const col = COLORS[k % COLORS.length];
+      const n = 34;
+      const R = horizon * (0.2 + 0.1 * hsh(k * 9.9));
+      c.fillStyle = col;
+      for (let q = 0; q < n; q++) {
+        const ang = (q / n) * Math.PI * 2 + hsh(k) * 2;
+        const sp = R * (0.7 + 0.3 * hsh(k * 13 + q));
+        const r = sp * (1 - Math.exp(-a * 3.2));
+        const x = x0 + Math.cos(ang) * r;
+        const y = yTop + Math.sin(ang) * r + 0.12 * horizon * a * a;
+        // a soft glow, the star, and a short trail while it's young
+        c.globalAlpha = fade * 0.25;
+        c.fillRect(Math.round(x - px), Math.round(y - px), px * 3, px * 3);
+        c.globalAlpha = fade;
+        c.fillRect(Math.round(x), Math.round(y), px, px);
+        if (a < 0.6) {
+          c.globalAlpha = fade * 0.6;
+          c.fillRect(Math.round(x - Math.cos(ang) * px * 2.5), Math.round(y - Math.sin(ang) * px * 2.5), px, px);
+        }
+      }
+      c.globalAlpha = 1;
+      // a flash at the burst
+      if (a < 0.15) {
+        c.globalAlpha = (0.15 - a) * 3;
+        c.fillStyle = '#fff';
+        c.beginPath();
+        c.arc(x0, yTop, R * 0.25, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.globalAlpha = 1;
     }
   }
 
