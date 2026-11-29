@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3b39c"/>
+      <stop offset="0.62" stop-color="#fbe5d4"/>
+      <stop offset="1" stop-color="#f6efe2"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#dcc59d"/>
+      <stop offset="1" stop-color="#f3e6cc"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd58a"/>
+      <stop offset="0.55" stop-color="#ffc36e"/>
+      <stop offset="1" stop-color="#ffc36e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+  <circle cx="392" cy="150" r="92" fill="url(#sun)"/>
+  <circle cx="392" cy="150" r="44" fill="#ffd27a"/>
+  <ellipse cx="256" cy="392" rx="200" ry="58" fill="#9fcf8a"/>
+  <path d="M276 386 L92 372 Q70 380 92 392 L276 404 Z" fill="#2a3170" opacity="0.42"/>
+  <path d="M226 392 L229 214 Q232 162 262 162 Q292 162 295 214 L298 392 Z" fill="url(#stone)" stroke="#b49c76" stroke-width="6" stroke-linejoin="round"/>
+  <g fill="#a48a64">
+    <rect x="240" y="340" width="44" height="8" rx="4"/>
+    <rect x="240" y="310" width="44" height="8" rx="4"/>
+    <rect x="240" y="280" width="44" height="8" rx="4"/>
+  </g>
+</svg>
