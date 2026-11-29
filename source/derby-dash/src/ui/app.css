@@ -449,7 +449,7 @@ h3 {
 }
 
 .toast {
-  position: absolute;
+  position: fixed;
   left: 50%;
   top: calc(62px + var(--safe-t));
   transform: translateX(-50%);
@@ -1567,6 +1567,7 @@ h3 {
   flex-direction: column;
   gap: 8px;
   padding: 4px 12px 0;
+  overflow: hidden;
 }
 
 .minimap {
@@ -2003,5 +2004,565 @@ input[type='range'] {
   .app {
     border-left: 1px solid var(--line);
     border-right: 1px solid var(--line);
+  }
+}
+
+/* ================================================================== desktop: the widescreen layout */
+.race-split,
+.watch-side {
+  display: contents;
+}
+
+.order-list {
+  display: none;
+}
+
+.app.wide {
+  max-width: none;
+  box-shadow: none;
+  border: 0;
+}
+
+.wide .top {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* sheets become centred dialogs */
+.wide .scrim {
+  justify-content: center;
+  align-items: center;
+  padding: 4vh 16px;
+}
+
+.wide .sheet {
+  width: min(680px, 100%);
+  max-height: 92vh;
+  border-radius: 20px;
+  border: 1px solid var(--line2);
+  animation: dialog-in 0.22s ease-out;
+}
+
+.wide .sheet .grip {
+  display: none;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+/* title */
+.wide .title-screen canvas.bg {
+  height: 100%;
+}
+
+.wide .title-screen .shade {
+  background: linear-gradient(90deg, rgba(4, 10, 7, 0.9) 0%, rgba(4, 10, 7, 0.62) 30%, rgba(4, 10, 7, 0.08) 56%, rgba(4, 10, 7, 0) 70%),
+    linear-gradient(rgba(4, 10, 7, 0) 70%, rgba(4, 10, 7, 0.45));
+}
+
+.wide .logo {
+  margin: 13vh 0 0 7vw;
+  text-align: left;
+}
+
+.wide .logo .l1 {
+  font-size: 104px;
+}
+
+.wide .logo .l2 {
+  font-size: 134px;
+}
+
+.wide .logo .rule {
+  justify-content: flex-start;
+  font-size: 16px;
+}
+
+.wide .logo .rule::before {
+  display: none;
+}
+
+.wide .title-menu {
+  position: absolute;
+  left: 7vw;
+  bottom: 9vh;
+  width: 420px;
+  margin: 0;
+  padding: 0;
+}
+
+.wide .title-menu .save-line {
+  text-align: left;
+}
+
+.wide .home-link {
+  left: 22px;
+  top: 14px;
+}
+
+/* race day */
+.wide .postcard {
+  height: 300px;
+}
+
+.wide .postcard .over {
+  padding: 40px 28px 20px;
+}
+
+.wide .postcard h1 {
+  font-size: 60px;
+}
+
+.wide .postcard .top-row {
+  left: 20px;
+  right: 20px;
+  top: 16px;
+}
+
+.wide .card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 4px 24px 28px;
+}
+
+.wide .card-main .section {
+  margin: 16px 0 0;
+}
+
+.wide .race-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wide .race-row {
+  min-height: 108px;
+  padding: 14px;
+}
+
+.wide .race-row h3 {
+  font-size: 22px;
+}
+
+.wide .card-side {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  padding-top: 4px;
+}
+
+.wide .card-side .money-strip {
+  margin: 12px 0 0;
+}
+
+.wide .card-side .section {
+  margin: 16px 0 0;
+}
+
+.wide .side-cta {
+  margin-top: 12px;
+}
+
+.wide .side-cta .btn {
+  width: 100%;
+}
+
+
+/* the program */
+.wide .race-split {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.wide .race-split > .scroll {
+  flex: 1;
+}
+
+.wide .race-headline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--panel), var(--bg));
+}
+
+.wide .race-headline .race-head {
+  flex: 1 1 420px;
+  border-bottom: 0;
+  background: none;
+  padding: 14px 20px;
+}
+
+.wide .race-headline .tote {
+  flex: 0 0 380px;
+  margin: 12px 20px;
+}
+
+.wide .field-head {
+  margin: 0 20px 6px !important;
+  align-items: center;
+}
+
+.wide .field-head > span:last-child {
+  width: 76px;
+  text-align: right;
+}
+
+.wide .field-cols {
+  display: grid;
+  grid-template-columns: 104px 86px 62px 62px;
+  margin-left: auto;
+  margin-right: 14px;
+  text-align: center;
+}
+
+.wide .runner {
+  padding: 10px 20px;
+  gap: 14px;
+}
+
+.wide .runner .row {
+  gap: 12px;
+}
+
+.wide .runner .nm {
+  font-size: 21px;
+}
+
+.wide .runner .info {
+  font-size: 13px;
+}
+
+.wide .runner .stats span {
+  font-family: var(--cond);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.wide .runner .stats span.num {
+  font-size: 20px;
+  color: var(--text);
+}
+
+.wide .runner .odds {
+  width: 76px;
+}
+
+.wide .runner .odds b {
+  font-size: 28px;
+}
+
+.wide .runner.picked {
+  background: rgba(255, 210, 63, 0.07);
+}
+
+.wide .race-side {
+  width: 400px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: var(--bg2);
+}
+
+.wide .slip-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wide .slip-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px 16px 0;
+}
+
+.wide .slip-title h2 {
+  font-size: 26px;
+}
+
+.wide .slip-panel .bar {
+  background: none;
+  padding-bottom: 12px;
+}
+
+.wide .side-scroll {
+  flex: 0 1 auto;
+  max-height: 34%;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+
+.wide .side-scroll:empty {
+  display: none;
+}
+
+.wide .side-go {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.wide .side-go .btn {
+  width: 100%;
+}
+
+/* the race */
+.wide .watch {
+  flex-direction: row;
+}
+
+.wide .watch .screen-tv {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.wide .watch-side {
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  flex: none;
+  min-height: 0;
+  border-left: 2px solid var(--gold);
+  background: var(--bg);
+}
+
+.wide .watch .callbox {
+  border-top: 0;
+  min-height: 0;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wide .callbox p {
+  font-size: 18px;
+}
+
+.wide .callbox p.past {
+  font-size: 13.5px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--faint);
+  animation: none;
+  margin-top: 5px;
+}
+
+.wide .order-list {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px;
+}
+
+.wide .order-list .kicker {
+  margin: 0 4px 6px;
+}
+
+.ol-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 8px;
+}
+
+.ol-row.mine {
+  background: rgba(255, 210, 63, 0.09);
+}
+
+.ol-pos {
+  width: 20px;
+  text-align: right;
+  font-family: var(--cond);
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.ol-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--cond);
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ol-gap {
+  font-family: var(--cond);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.wide .watch-lower {
+  flex: none;
+  padding: 8px 12px 0;
+}
+
+.wide .watch .minimap {
+  flex: none;
+  height: 170px;
+}
+
+.wide .watch-bar {
+  padding-bottom: 14px;
+}
+
+.wide .lower-third {
+  left: 16px;
+  top: 16px;
+}
+
+.wide .lower-third .rn {
+  font-size: 24px;
+  padding: 4px 12px;
+}
+
+.wide .lower-third .nm {
+  font-size: 20px;
+  padding: 4px 14px;
+}
+
+.wide .clock {
+  right: 16px;
+  top: 16px;
+}
+
+.wide .clock .t {
+  font-size: 28px;
+  padding: 3px 12px;
+}
+
+.wide .clock .tg {
+  font-size: 15px;
+  padding: 2px 12px;
+}
+
+.wide .order-strip {
+  padding: 10px 16px;
+  gap: 5px;
+}
+
+.wide .order-strip .cloth.sm {
+  width: 30px;
+  height: 30px;
+  font-size: 19px;
+}
+
+.wide .fractions {
+  right: 16px;
+  bottom: 56px;
+}
+
+.wide .fractions span {
+  font-size: 17px;
+}
+
+.wide .gate-card {
+  bottom: 70px;
+  padding: 14px 20px;
+}
+
+.wide .gate-card h3 {
+  font-size: 32px;
+}
+
+/* results */
+.wide .result-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px 28px;
+}
+
+.wide .result-main .official {
+  margin: 16px 0 0;
+}
+
+.wide .result-main .section {
+  margin: 14px 0 0 !important;
+}
+
+.wide .result-side {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+
+.wide .result-side .big-result {
+  margin: 16px 0 0;
+}
+
+.wide .result-side .section {
+  margin: 14px 0 0;
+}
+
+.wide .result-side .side-cta {
+  display: flex;
+  gap: 10px;
+}
+
+.wide .result-side .side-cta .btn {
+  flex: 1;
+  width: auto;
+}
+
+.wide .fin-row {
+  padding: 10px 16px;
+}
+
+.wide .fin-row .nm {
+  font-size: 20px;
+}
+
+.wide .fin-row .pays span,
+.wide .pay-head .cols span {
+  min-width: 66px;
+}
+
+.wide .fin-row .pays span {
+  font-size: 19px;
+}
+
+/* plain pages: a centred column */
+.wide .page .top,
+.wide .page .scroll,
+.wide .page .bar {
+  padding-left: max(24px, calc(50% - 440px));
+  padding-right: max(24px, calc(50% - 440px));
+}
+
+.wide .page .bar {
+  background: none;
+}
+
+@media (max-width: 1240px) {
+  .wide .field-cols {
+    grid-template-columns: 96px 62px;
+  }
+  .wide .field-cols > :nth-child(2),
+  .wide .field-cols > :nth-child(4) {
+    display: none;
+  }
+  .wide .race-side {
+    width: 360px;
   }
 }

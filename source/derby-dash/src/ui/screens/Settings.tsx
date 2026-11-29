@@ -19,7 +19,7 @@ export function Settings() {
   const [wipe, setWipe] = useState(false);
   const speech = typeof speechSynthesis !== 'undefined';
   return (
-    <div className="screen">
+    <div className="screen page">
       <div className="top">
         <button className="icon-btn" onClick={g.back} aria-label="Back">
           <Icon name="back" />
@@ -118,7 +118,7 @@ export function Settings() {
 export function Help() {
   const g = useGame();
   return (
-    <div className="screen">
+    <div className="screen page">
       <div className="top">
         <button className="icon-btn" onClick={g.back} aria-label="Back">
           <Icon name="back" />

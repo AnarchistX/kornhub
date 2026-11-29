@@ -9,7 +9,7 @@ export function Hall() {
   const s = g.save;
   const r = s?.records;
   return (
-    <div className="screen">
+    <div className="screen page">
       <div className="top">
         <button className="icon-btn" onClick={g.back} aria-label="Back">
           <Icon name="back" />

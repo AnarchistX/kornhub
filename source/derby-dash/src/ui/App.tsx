@@ -51,16 +51,23 @@ function Screens() {
   }
 }
 
-export function App() {
+function Shell() {
+  const g = useGame();
   return (
-    <div className="app">
-      <GameProvider>
-        <Screens />
-      </GameProvider>
+    <div className={`app${g.wide ? ' wide' : ''}`}>
+      <Screens />
       <div className="rotate" aria-hidden>
         <b>Turn your phone upright</b>
         <span>Derby Dash plays in portrait.</span>
       </div>
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <GameProvider>
+      <Shell />
+    </GameProvider>
   );
 }

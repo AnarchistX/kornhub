@@ -169,7 +169,7 @@ function ridge(c: CanvasRenderingContext2D, W: number, H: number, cam: number, p
   c.moveTo(0, H);
   const step = Math.max(3, W / 160);
   for (let px = 0; px <= W + step; px += step) {
-    const u = px / W * 30 + cam * par;
+    const u = (px / Math.min(W, H * 1.1)) * 30 + cam * par;
     let y: number;
     if (kind === 'jagged') y = Math.abs(Math.sin(u * freq + seed)) * 0.6 + Math.abs(Math.sin(u * freq * 2.7 + seed * 2)) * 0.3 + Math.sin(u * freq * 7 + seed) * 0.1;
     else if (kind === 'flat') {
@@ -228,11 +228,12 @@ export function drawSky(c: CanvasRenderingContext2D, W: number, H: number, horiz
     c.fill();
   }
   // clouds drift slowly
-  const n = weather === 'rain' || weather === 'cloudy' ? s.clouds.count + 5 : s.clouds.count;
+  const wideK = W / Math.min(W, H * 1.1);
+  const n = Math.round((weather === 'rain' || weather === 'cloudy' ? s.clouds.count + 5 : s.clouds.count) * wideK);
   for (let i = 0; i < n; i++) {
     const cx = ((hash(i * 5) * 1.4 * W + t * (4 + hash(i) * 6)) % (W * 1.4)) - W * 0.2;
     const cy = horizon * (0.12 + hash(i * 9) * 0.5);
-    const cw = W * (0.12 + hash(i * 13) * 0.18);
+    const cw = Math.min(W, H * 1.1) * (0.12 + hash(i * 13) * 0.18);
     c.fillStyle = rgb(weather === 'rain' ? mix(s.clouds.color, [90, 98, 108], 0.5) : s.clouds.color, s.clouds.alpha * (weather === 'rain' ? 1 : 0.85));
     for (let k = 0; k < 4; k++) {
       c.beginPath();

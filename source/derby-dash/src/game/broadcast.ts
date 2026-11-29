@@ -23,7 +23,7 @@ export interface BroadcastOptions {
   demo?: boolean;
   /** Seconds in the gate before the bell (time for the bugle). */
   gateHold?: number;
-  /** Widen every shot by this factor (for wide screens and stills). */
+  /** Widen every shot by this factor. Left out, it follows the screen: wider screens see more track. */
   zoomOut?: number;
   /** Fireworks over the track after the finish (Derby Day). */
   fireworks?: boolean;
@@ -96,6 +96,7 @@ export class Broadcast {
   private parts: Particle[] = [];
   private camX = 0;
   private span = 16;
+  private wide = 1; // how much wider than a phone's picture this one is
   private rel = 0; // camera centre relative to the leader
   private scene: Scene;
   private callIdx = 0;
@@ -191,6 +192,9 @@ export class Broadcast {
     this.H = Math.max(1, Math.round(r.height * this.dpr));
     this.canvas.width = this.W;
     this.canvas.height = this.H;
+    // a phone's broadcast is a little taller than wide; wider pictures show more of the track
+    // at the same size, rather than bigger horses
+    this.wide = this.opt.zoomOut ?? clamp(this.W / this.H / 0.86, 1, 2.6);
   }
 
   start() {
@@ -385,7 +389,7 @@ export class Broadcast {
 
   // ---------------------------------------------------------------- the camera
   private gateView() {
-    const span = 12;
+    const span = 12 * this.wide;
     return { camX: -1.3 + 0.12 * span, span };
   }
 
@@ -421,7 +425,7 @@ export class Broadcast {
       at = 0.72;
     }
     const rear = this.X[this.ORD[k]];
-    const span = clamp((lead - rear + LENGTH_M + 0.5) / (at - 0.04), lo, hi);
+    const span = clamp((lead - rear + LENGTH_M + 0.5) / (at - 0.04), lo * this.wide, hi * this.wide);
     return { camX: lead - (at - 0.5) * span, span };
   }
 
@@ -458,11 +462,11 @@ export class Broadcast {
     const photo = this.phase === 'photo';
     // the photo-finish camera is fixed on the wire, tight
     const camX = photo ? this.D - 1.2 : this.camX;
-    const span = (photo ? 7.5 : this.span) * (this.opt.zoomOut ?? 1);
+    const span = photo ? 7.5 * this.wide : this.span;
     const ppm = W / span;
     const ss = (ppm * LENGTH_M) / BODY_PX; // sprite scale
     // a real zoom pulls everything toward the middle of the frame
-    const zoom = Math.pow(18 / span, 0.5);
+    const zoom = Math.pow((18 * this.wide) / span, 0.5);
     const yc = H * 0.56;
     const nearRail = yc + H * 0.3 * zoom;
     const farRail = yc - H * 0.06 * zoom;
@@ -729,7 +733,7 @@ export class Broadcast {
     if (this.opt.onStep && v > 3 && dt > 0 && !photo) {
       const a = before;
       const b = this.gait[i];
-      const gain = clamp(0.55 * Math.sqrt(18 / this.span), 0.25, 0.9) * (1 - 0.55 * depth(ln));
+      const gain = clamp(0.55 * Math.sqrt((18 * this.wide) / this.span), 0.25, 0.9) * (1 - 0.55 * depth(ln));
       for (const ph of [0, 0.1, 0.38, 0.48]) {
         if (a <= b ? ph > a && ph <= b : ph > a || ph <= b) this.opt.onStep((hx / W) * 2 - 1, gain);
       }

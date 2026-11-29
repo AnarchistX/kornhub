@@ -54,9 +54,27 @@ interface Game {
   oddsReady: (id: string) => boolean;
   /** When the betting windows opened for each race this session (for the moving board). */
   opened: Map<string, number>;
+  /** Widescreen layout (desktop) rather than portrait (phones). */
+  wide: boolean;
 }
 
 const Ctx = createContext<Game | null>(null);
+
+/** Desktop-shaped screens get the widescreen layout; phones and portrait tablets get the portrait one. */
+const WIDE = '(min-width: 980px) and (min-aspect-ratio: 5/4)';
+
+function useWide() {
+  const [wide, setWide] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(WIDE).matches);
+  useEffect(() => {
+    if (typeof matchMedia === 'undefined') return;
+    const m = matchMedia(WIDE);
+    const f = () => setWide(m.matches);
+    f();
+    m.addEventListener?.('change', f);
+    return () => m.removeEventListener?.('change', f);
+  }, []);
+  return wide;
+}
 export const useGame = () => useContext(Ctx)!;
 
 /** Odds off the main thread when the browser allows it. */
@@ -116,6 +134,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const opened = useRef(new Map<string, number>()).current;
   const odds = useRef<OddsService | null>(null);
   const storeTimer = useRef(0);
+  const wide = useWide();
   const saveRef = useRef(save);
   saveRef.current = save;
 
@@ -253,8 +272,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Game>(
-    () => ({ save, ver, commit, newGame, route, go, back, settings, setSettings, toast, official, ensureOdds, oddsReady, opened }),
-    [save, ver, commit, newGame, route, go, back, settings, setSettings, toast, official, ensureOdds, oddsReady, opened],
+    () => ({ save, ver, commit, newGame, route, go, back, settings, setSettings, toast, official, ensureOdds, oddsReady, opened, wide }),
+    [save, ver, commit, newGame, route, go, back, settings, setSettings, toast, official, ensureOdds, oddsReady, opened, wide],
   );
   return (
     <Ctx.Provider value={value}>

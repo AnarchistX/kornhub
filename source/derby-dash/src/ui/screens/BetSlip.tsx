@@ -11,7 +11,25 @@ import { BET_EXPLAIN, BET_LABEL } from '../fmt';
 const TYPES: BetType[] = ['win', 'place', 'show', 'exacta', 'trifecta'];
 const LEG_NAMES = ['1st', '2nd', '3rd'];
 
-export function BetSlip({ raceId, odds, initial, onClose }: { raceId: string; odds: number[]; initial: { type: BetType; post?: number }; onClose: () => void }) {
+interface SlipProps {
+  raceId: string;
+  odds: number[];
+  initial: { type: BetType; post?: number };
+}
+
+/** The slip as a sheet over the program (phones). */
+export function BetSlip({ onClose, ...p }: SlipProps & { onClose: () => void }) {
+  const g = useGame();
+  const spec = raceById(g.save!, p.raceId)!;
+  return (
+    <Sheet title="Bet slip" onClose={onClose} right={<span className="muted num" style={{ fontSize: 16 }}>R{spec.num}</span>}>
+      <SlipBody {...p} onPlaced={onClose} />
+    </Sheet>
+  );
+}
+
+/** The slip itself: on phones inside a sheet, on desktop always open beside the field. */
+export function SlipBody({ raceId, odds, initial, onPlaced }: SlipProps & { onPlaced: () => void }) {
   const g = useGame();
   const s = g.save!;
   const spec = raceById(s, raceId)!;
@@ -76,7 +94,7 @@ export function BetSlip({ raceId, odds, initial, onClose }: { raceId: string; od
     audio.ticket();
     g.commit();
     g.toast(`${money(ticket.cost)} ${BET_LABEL[type]}${exotic && box ? ' box' : ''} · ${ticket.picks.map((l) => l.join(',')).join(' / ')}`);
-    onClose();
+    onPlaced();
   };
 
   const selected = [...new Set(picks.flat())];
@@ -84,8 +102,8 @@ export function BetSlip({ raceId, odds, initial, onClose }: { raceId: string; od
   const hint = ticket.combos > 0 ? null : exotic ? (box ? `Pick at least ${nLegs} horses to box.` : `Pick a horse for each position.`) : 'Pick a horse.';
 
   return (
-    <Sheet title="Bet slip" onClose={onClose} right={<span className="muted num" style={{ fontSize: 16 }}>R{spec.num}</span>}>
-      <div className="scroll" style={{ paddingBottom: 6 }}>
+    <>
+      <div className="scroll slip-scroll" style={{ paddingBottom: 6 }}>
         <div className="types">
           {TYPES.map((t) => (
             <button key={t} className={t === type ? 'on' : ''} onClick={() => switchType(t)}>
@@ -168,6 +186,6 @@ export function BetSlip({ raceId, odds, initial, onClose }: { raceId: string; od
           Place {money(ticket.cost)} {BET_LABEL[type]}
         </button>
       </div>
-    </Sheet>
+    </>
   );
 }

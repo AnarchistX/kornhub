@@ -187,6 +187,20 @@ register for a winner, a torn ticket for a loser.
 8. **Day end** and **season end**: profit, best hits, records; the hall of fame.
 9. **Settings**: volumes, race caller voice, reduced motion; **How to bet** guide.
 
+**Desktop** (a window at least 980 px wide and wider than tall) gets its own widescreen
+layout; phones and portrait tablets keep the portrait one:
+
+- **Title:** the live race fills the screen, the logo and menu on the left.
+- **Race day:** the venue across the top, the card as a two-column grid, money, the next
+  race and the Derby points table in a sidebar.
+- **Program:** the field as a table (style, record, last and best Dash Figure, odds), with
+  the bet slip always open in a sidebar above your tickets and Go to post.
+- **Race:** the broadcast fills the screen with a sidebar for the call (with the last few
+  lines), the running order with gaps in lengths, the mini-map and your horses. The camera
+  shows more of the track on wider screens rather than bigger horses.
+- **Results:** every finisher and the payouts beside your tickets; horse pages open as
+  dialogs; the other pages sit in a centred column.
+
 Fonts: Barlow Condensed (scoreboard, numbers, headings), Inter (text).
 
 ## 9. Records and hall of fame

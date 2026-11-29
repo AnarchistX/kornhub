@@ -29,7 +29,7 @@ export function BroadcastLab() {
       mine: new Set([2, 5]),
       onCall: (l) => console.log(`[${l.t.toFixed(1)}] ${l.text}`),
       onDone: () => console.log('done'),
-      zoomOut: Number(q.get('zoom') ?? 1),
+      zoomOut: q.get('zoom') ? Number(q.get('zoom')) : undefined,
       fireworks: spec.name === 'The Crown Derby' || q.has('fireworks'),
     });
     (window as unknown as { __bc: Broadcast }).__bc = bc;

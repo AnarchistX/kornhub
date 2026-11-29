@@ -29,7 +29,7 @@ export function DayEnd({ sum }: { sum: DaySummary }) {
   }, [season, pl]);
 
   return (
-    <div className="screen">
+    <div className="screen page">
       <div className="top">
         <div className="title">
           <div className="kicker">{season ? `Season ${sum.season} · final` : `Season ${sum.season} · day ${sum.day + 1}`}</div>
