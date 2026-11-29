@@ -636,14 +636,56 @@ export class Broadcast {
     gi.addColorStop(1, rgb(s.infield[0]));
     c.fillStyle = gi;
     c.fillRect(0, y0, W, H - y0);
-    // shrubs and flower beds rushing past in the foreground
+    // the home track's infield lake, with its fountains
     const par = 1.3;
+    let bedsTo = 0.8;
+    if (s.lake) {
+      const ly = y0 + (H - y0) * 0.42;
+      const lw = c.createLinearGradient(0, ly, 0, H);
+      lw.addColorStop(0, rgb(mix(s.lake, s.sky[2], 0.35)));
+      lw.addColorStop(1, rgb(s.lake));
+      c.fillStyle = rgb(mix(s.infield[0], [0, 0, 0], 0.3));
+      c.fillRect(0, ly - Math.max(2, ppm * 0.08), W, Math.max(2, ppm * 0.08));
+      c.fillStyle = lw;
+      c.fillRect(0, ly, W, H - ly);
+      // ripples of light drifting with the camera
+      const tt = this.t + this.phaseT;
+      c.fillStyle = 'rgba(255,255,255,0.22)';
+      for (let k = Math.floor((camX * 1.45 - span) / 3); k < (camX * 1.45 + span) / 3 + 2; k++) {
+        const h = Math.sin(k * 3.71) * 999;
+        const fr = h - Math.floor(h);
+        const rx = W * 0.5 + (k * 3 - camX * 1.45) * ppm * 1.45 + Math.sin(tt * 1.3 + k) * ppm * 0.3;
+        const ry = ly + (H - ly) * (0.15 + 0.75 * fr);
+        c.fillRect(rx, ry, ppm * (0.6 + fr), Math.max(1, ppm * 0.05));
+      }
+      // a fountain every so often across the lake
+      for (let k = Math.floor((camX * 1.45 - span) / 90); k < (camX * 1.45 + span) / 90 + 2; k++) {
+        const fx = W * 0.5 + (k * 90 + 40 - camX * 1.45) * ppm * 1.45;
+        if (fx < -ppm * 4 || fx > W + ppm * 4) continue;
+        const fy = ly + (H - ly) * 0.55;
+        const jh = ppm * 3.2;
+        c.fillStyle = 'rgba(235,245,255,0.5)';
+        c.beginPath();
+        c.ellipse(fx, fy, ppm * 1.1, ppm * 0.22, 0, 0, Math.PI * 2);
+        c.fill();
+        for (let q = 0; q < 26; q++) {
+          const ph = (tt * 0.9 + q / 26) % 1;
+          const side = q % 2 ? 1 : -1;
+          const dx = side * ph * ppm * (0.4 + (q % 5) * 0.12);
+          const dy = -jh * 4 * ph * (1 - ph);
+          c.fillStyle = `rgba(240,248,255,${0.75 * (1 - ph * 0.6)})`;
+          c.fillRect(fx + dx, fy + dy, Math.max(1.5, ppm * 0.09), Math.max(1.5, ppm * 0.09));
+        }
+      }
+      bedsTo = 0.25;
+    }
+    // shrubs and flower beds rushing past in the foreground
     for (let k = Math.floor((camX * par - span) / 6); k < (camX * par + span) / 6 + 2; k++) {
       const h = Math.sin(k * 7.13) * 999;
       const fr = h - Math.floor(h);
       if (fr < 0.5) continue;
       const fx = W * 0.5 + (k * 6 - camX * par) * ppm * par;
-      const fy = y0 + (H - y0) * (0.3 + fr * 0.5);
+      const fy = y0 + (H - y0) * (bedsTo < 0.5 ? 0.12 + fr * 0.22 : 0.3 + fr * 0.5);
       c.fillStyle = rgb(mix(s.infield[0], [0, 0, 0], 0.25));
       c.beginPath();
       c.ellipse(fx, fy + ppm * 0.12, ppm * 1.2, ppm * 0.32, 0, 0, Math.PI * 2);

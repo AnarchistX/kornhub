@@ -47,7 +47,7 @@ Later, maybe: an off-season "simulcast" channel of random races that don't touch
 |---|---|---|---|
 | **Bellwater Park** | home track; bright afternoon, white grandstand with green roofs, infield lake and fountain, flags | dirt, turf | big friendly crowd, gulls over the lake |
 | **Sable Ridge** | early morning in the mountains, mist, pines, cool blue light | dirt | birdsong, wind, a thinner crowd |
-| **Copper Mesa** | desert at golden hour, red mesas, saguaros, heat shimmer, a huge sun | dirt | warm wind, cicadas |
+| **Copper Mesa** | desert at golden hour, red mesas, saguaros, a huge sun | dirt | warm wind, cicadas |
 | **Kingsmere** | country turf course, overcast, hedgerows, old stone stand, rolling hills; often rain | turf | murmuring crowd, rain |
 | **Harbor Lights** | night racing under floodlights by the sea, city skyline, lighthouse | dirt | surf, foghorn, a loud late crowd |
 | **Crown Point** | the Derby venue: a grand clubhouse under a golden crown, twilight, packed stands | dirt, turf | the biggest crowd of the season, fireworks after the Derby |

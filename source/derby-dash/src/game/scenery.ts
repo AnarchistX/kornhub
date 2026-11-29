@@ -32,6 +32,7 @@ export interface Scene {
   night?: boolean;
   floodlights?: boolean;
   sea?: RGB;
+  lake?: RGB; // an infield lake with fountains
 }
 
 export const SCENES: Record<string, Scene> = {
@@ -50,6 +51,7 @@ export const SCENES: Record<string, Scene> = {
     rail: hex('#f7f7f2'),
     infield: [hex('#58a04a'), hex('#6db35a')],
     flowers: [hex('#ff5e7a'), hex('#ffd23f'), hex('#ffffff')],
+    lake: hex('#3f86b8'),
     light: 1,
     shadow: { dx: 0.25, alpha: 0.35, len: 1 },
   },
