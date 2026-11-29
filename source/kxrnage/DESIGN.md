@@ -131,6 +131,29 @@ strike, death and raise sounds.
   reader is, the 1987 deal, raising, and what dying means. It was rewritten once, so a save keeps
   the version it has seen (`introV`) and plays a newer one again. "The story so far" replays it.
 
+## Grandma's lesson (round 3)
+
+- The first fight of the first night is a lesson (src/content/lesson.ts, the 'elevator' foe in
+  foes.ts): both decks are dealt in a set order (`ordered`) and the opponent's turns are written in
+  advance (`script`), so every note can talk about the exact cards on the table. It teaches, in
+  order: reading a card (cost, power, hold, words, with the card held up and its parts named),
+  Breath, what their card on the table will do, killing (power against hold, and you strike
+  first), the strike markers, ending the turn, carry-through and corpses, Nerve, tells, blocking,
+  rites, drowning, and then hands you the last turn with Ask Grandma. `npx tsx scripts/lesson.ts`
+  plays it through and prints every step.
+- It sits between "tell me what to do" and the night. It doesn't touch the run; finishing it marks
+  the basic notes as read. Skippable; replayable from the title.
+- Undo: every play this turn can be taken back until End turn (a copy of the table before each
+  play). Not during the lesson's scripted steps.
+- Ask Grandma: the bot's best play (ai.ts `advise`), with the reason worked out by previewing the
+  turn with and without it: it finishes them, it saves you N, it puts down their X, it hits them
+  for N more, or else the card's own words.
+- The strike markers come from `preview` (ai.ts): a copy of the table plays out the rest of your
+  turn and their next one, and every blow, wound and death is drawn on the card it belongs to.
+- Engine fix found on the way: when the opponent played a card on its turn, the events before it
+  (your strikes, kills, their card arriving) were thrown away, so the table jumped instead of
+  playing out. Calls inside calls now leave their events for the outermost call to return.
+
 ## Dread (round 2)
 
 - Every fight opens on a title card: where you are, the time, who's waiting, their Nerve.

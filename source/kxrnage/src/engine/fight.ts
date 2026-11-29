@@ -24,6 +24,8 @@ export interface FightSetup {
   cash: number;
   keepsakes: string[];
   foe: string;
+  /** Decks stay in the order given, top card last (Grandma's lesson is dealt, not shuffled). */
+  ordered?: boolean;
 }
 
 export function newFight(s: FightSetup): { f: Fight; events: FightEvent[] } {
@@ -62,8 +64,10 @@ export function newFight(s: FightSetup): { f: Fight; events: FightEvent[] } {
     riteCount: 0,
     quiet: false,
   };
-  shuffle(rand(f), f.r[0].deck);
-  shuffle(rand(f), f.r[1].deck);
+  if (!s.ordered) {
+    shuffle(rand(f), f.r[0].deck);
+    shuffle(rand(f), f.r[1].deck);
+  }
   // the foe's deck may put its signature cards on top
   if (fd.opening) for (const d of fd.opening.slice().reverse()) moveToTop(f.r[1], d);
   drawCards(f, 0, 5);
@@ -125,6 +129,18 @@ function take(): FightEvent[] {
   out = [];
   return e;
 }
+
+// An engine call made inside another one (the opponent's plays, during its turn) leaves its events
+// in the buffer, so the outer call hands back the whole turn in order: your strikes, their cards
+// arriving, their strikes. Only the outermost call takes them.
+let depth = 0;
+function leave(): FightEvent[] {
+  depth--;
+  return depth === 0 ? take() : [];
+}
+
+/** For the preview: what a loud copy of the table just did. */
+export const takeEvents = take;
 
 // ---------------------------------------------------------------- the table
 
@@ -236,14 +252,14 @@ export function choices(f: Fight, side: Side, iid: number): Choice[] {
 /** Play a card. Returns the events (empty if it couldn't be played). */
 export function play(f: Fight, side: Side, iid: number, ch: Choice): FightEvent[] {
   if (!canPlay(f, side, iid)) return [];
+  // the choice must be one of the legal ones
+  if (!choices(f, side, iid).some((x) => x.lane === ch.lane && x.rank === ch.rank && x.uid === ch.uid)) return [];
+  depth++;
   const r = f.r[side];
   const hi = r.hand.findIndex((h) => h.iid === iid);
   const c = r.hand[hi];
   const d = card(c.def);
   const k = costOf(f, side, c);
-  // the choice must be one of the legal ones
-  const legal = choices(f, side, iid).some((x) => x.lane === ch.lane && x.rank === ch.rank && x.uid === ch.uid);
-  if (!legal) return [];
   r.hand.splice(hi, 1);
   r.breath -= k.breath;
   if (k.cash) {
@@ -271,7 +287,7 @@ export function play(f: Fight, side: Side, iid: number, ch: Choice): FightEvent[
     for (const u of units(f)) card(u.def).onRite?.(ctx(f, u.side, u, u.up, null, u.lane));
   }
   checkEnd(f);
-  return take();
+  return leave();
 }
 
 function eatAnywhere(f: Fight, n: number) {
@@ -517,6 +533,7 @@ function endOfTurn(f: Fight, side: Side) {
 /** You end your turn: your strikes, their whole turn, and the start of your next one. */
 export function endTurn(f: Fight): FightEvent[] {
   if (f.over || f.side !== 0) return [];
+  depth++;
   endOfTurn(f, 0);
   if (!f.over) {
     f.turn++;
@@ -529,7 +546,7 @@ export function endTurn(f: Fight): FightEvent[] {
       f.plan = makePlan(f);
     }
   }
-  return take();
+  return leave();
 }
 
 /** For the lookahead and the bot: run one side's end of turn without the other's reply. */

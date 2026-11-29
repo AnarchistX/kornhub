@@ -1,22 +1,60 @@
-// Grandma's notes on screen: an index card in her hand, and a light on whatever she's talking
-// about while the rest of the room goes dark.
+// Grandma on screen: an index card in her hand, a light on whatever she's talking about while the
+// rest of the room goes dark, and, when she's teaching you to read, one card held up big with its
+// parts named.
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { TIPS, type Focus, type Tip } from '../content/tips';
+import { TIPS, type Focus } from '../content/tips';
+import { CardFace } from './CardFace';
 import { sfx } from '../audio/sfx';
 
-const SEL: Record<Focus, string> = {
+/** One note: from the lesson, from her box of notes, or her answer when you ask. */
+export interface Note {
+  id: string;
+  text: string;
+  /** 'read' waits for "Okay, Grandma"; 'do' waits for you to do it; 'hint' offers to do it for you. */
+  mode: 'read' | 'do' | 'hint';
+  focus?: string[];
+  anatomy?: string;
+  doText?: string; // the line under a 'do' note
+}
+
+const SEL: Record<Focus | 'undo' | 'ask' | 'anatomy', string> = {
   table: '.table',
   hand: '.hand-card .kcard',
-  end: '.end-wrap',
+  end: '.end-wrap .end',
   tells: '.space.tell, .rite-tell, .side-tells',
   corpses: '.lane-mid .corpses:not(:empty)',
   cash: '.me-stats .cash, .side-me .cash-row',
   nerve: '.me-stats .nerve, .side-me .nerve-row',
   breath: '.me-stats .breath',
   foe: '.foe-bar, .side-foe',
+  undo: '.undo-btn',
+  ask: '.ask-btn',
+  anatomy: '.anat-card',
 };
+// these read as one thing, so they get one light around the lot
+const UNION = new Set(['hand']);
 
-const UNION = new Set<Focus>(['hand']);
+/** What a focus name means on screen. */
+function selector(key: string): string {
+  if (key in SEL) return SEL[key as keyof typeof SEL];
+  const [kind, arg] = key.split(':');
+  switch (kind) {
+    case 'card':
+      return `.hand-card[data-def="${arg}"] .kcard`;
+    case 'iid':
+      return `.hand-card[data-iid="${arg}"] .kcard`;
+    case 'unit':
+      return `.space.full[data-def="${arg}"]`;
+    case 'uid':
+      return `.space[data-uid="${arg}"]`;
+    case 'space':
+      return `.space[data-at="${arg}"]`;
+    case 'lane':
+      return `.lane-mid[data-lane="${arg}"]`;
+    default:
+      return key;
+  }
+}
 
 interface Box {
   x: number;
@@ -25,11 +63,9 @@ interface Box {
   h: number;
 }
 
-const fociOf = (t: Tip | null): Focus[] => (!t?.focus ? [] : Array.isArray(t.focus) ? t.focus : [t.focus]);
-
 /** Where the things a note points at are on screen right now (they move as the table animates). */
-function useBoxes(foci: Focus[]): Box[] {
-  const key = foci.join(',');
+function useBoxes(foci: string[]): Box[] {
+  const key = foci.join('|');
   const [boxes, setBoxes] = useState<Box[]>([]);
   useLayoutEffect(() => {
     if (!key) {
@@ -38,14 +74,13 @@ function useBoxes(foci: Focus[]): Box[] {
     }
     const measure = () => {
       const out: Box[] = [];
-      for (const f of key.split(',') as Focus[]) {
+      for (const f of key.split('|')) {
         const found: Box[] = [];
-        document.querySelectorAll(SEL[f]).forEach((el) => {
+        document.querySelectorAll(selector(f)).forEach((el) => {
           const r = el.getBoundingClientRect();
           if (r.width > 0 && r.height > 0) found.push({ x: r.left, y: r.top, w: r.width, h: Math.min(r.height, innerHeight - r.top) });
         });
         if (UNION.has(f) && found.length) {
-          // one light around the lot (the hand reads as one thing)
           const x0 = Math.min(...found.map((b) => b.x));
           const y0 = Math.min(...found.map((b) => b.y));
           const x1 = Math.max(...found.map((b) => b.x + b.w));
@@ -56,7 +91,7 @@ function useBoxes(foci: Focus[]): Box[] {
       setBoxes((old) => (JSON.stringify(old) === JSON.stringify(out) ? old : out));
     };
     measure();
-    const id = setInterval(measure, 350);
+    const id = setInterval(measure, 300);
     addEventListener('resize', measure);
     return () => {
       clearInterval(id);
@@ -67,23 +102,38 @@ function useBoxes(foci: Focus[]): Box[] {
 }
 
 /** On a desktop the notes say click; on a phone, tap. */
-const verbed = (text: string) => {
+export const verbed = (text: string) => {
   const click = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
-  return click ? text.replace(/\b([Tt])ap\b/g, (_, t: string) => (t === 'T' ? 'Click' : 'click')) : text;
+  if (click) return text.replace(/\b([Tt])ap\b/g, (_, t: string) => (t === 'T' ? 'Click' : 'click'));
+  return text.replace(/\bHover over\b/g, 'Tap').replace(/\bhover over\b/g, 'tap');
 };
 
 /**
- * The note for the table. 'read' notes darken the room and wait for you; 'do' notes leave the
- * room lit and wait for you to do the thing.
+ * Her note on the table. 'read' notes darken the room and wait for you; 'do' notes leave the room
+ * lit and wait for you to do the thing; 'hint' notes point at a play and offer to make it.
  */
-export function Coach({ tip, onGot, onSkip, hidden }: { tip: Tip | null; onGot: (id: string) => void; onSkip: () => void; hidden?: boolean }) {
-  const foci = fociOf(tip);
-  const boxes = useBoxes(hidden ? [] : foci);
+export function Coach({
+  note,
+  onGot,
+  onSkip,
+  skipLabel = 'Skip her notes',
+  onDo,
+  hidden,
+}: {
+  note: Note | null;
+  onGot: (id: string) => void;
+  onSkip?: () => void;
+  skipLabel?: string;
+  onDo?: () => void;
+  hidden?: boolean;
+}) {
+  const foci = !note || hidden ? [] : [...(note.focus ?? []), ...(note.anatomy ? ['anatomy'] : [])];
+  const boxes = useBoxes(foci);
   useEffect(() => {
-    if (tip && !hidden) sfx('note');
-  }, [tip?.id, hidden]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!tip || hidden) return null;
-  const read = tip.mode === 'read';
+    if (note && !hidden && note.mode !== 'hint') sfx('note');
+  }, [note?.id, hidden]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!note || hidden) return null;
+  const dim = note.mode === 'read';
 
   // put the card where it covers the least of what it's pointing at
   const H = Math.min(250, innerHeight * 0.4);
@@ -94,11 +144,11 @@ export function Coach({ tip, onGot, onSkip, hidden }: { tip: Tip | null; onGot: 
     { at: 'floor', y0: innerHeight - H - 12 },
   ];
   const cover = (y0: number) => boxes.reduce((a, b) => a + Math.max(0, Math.min(y0 + H, b.y + b.h) - Math.max(y0, b.y)) * b.w, 0);
-  const at = boxes.length ? slots.reduce((best, s) => (cover(s.y0) < cover(best.y0) - 1 ? s : best), slots[0]).at : 'middle';
+  const at = note.anatomy ? 'floor' : boxes.length ? slots.reduce((best, s) => (cover(s.y0) < cover(best.y0) - 1 ? s : best), slots[0]).at : 'middle';
 
   return (
     <>
-      <svg className={`spot${read ? ' dim' : ''}`} width="100%" height="100%" aria-hidden>
+      <svg className={`spot${dim ? ' dim' : ''}`} width="100%" height="100%" aria-hidden>
         <defs>
           <mask id="kx-spot-mask">
             <rect width="100%" height="100%" fill="white" />
@@ -107,37 +157,76 @@ export function Coach({ tip, onGot, onSkip, hidden }: { tip: Tip | null; onGot: 
             ))}
           </mask>
         </defs>
-        {read && <rect width="100%" height="100%" className="spot-shade" mask="url(#kx-spot-mask)" />}
+        {dim && <rect width="100%" height="100%" className="spot-shade" mask="url(#kx-spot-mask)" />}
         {boxes.map((b, i) => (
-          <rect key={i} className="spot-ring" x={b.x - 6} y={b.y - 6} width={b.w + 12} height={b.h + 12} rx="10" />
+          <rect key={i} className={`spot-ring${note.mode === 'hint' ? ' advice' : ''}`} x={b.x - 6} y={b.y - 6} width={b.w + 12} height={b.h + 12} rx="10" />
         ))}
       </svg>
-      <div className={`gnote at-${at} ${tip.mode}`} role="dialog" aria-label="A note from Grandma">
-        <NoteCard tip={tip} onGot={onGot} onSkip={onSkip} />
+      {note.anatomy && <Anatomy def={note.anatomy} />}
+      <div className={`gnote at-${at} m-${note.mode}`} data-note={note.id} role="dialog" aria-label="A note from Grandma">
+        <NoteCard note={note} onGot={onGot} onSkip={onSkip} skipLabel={skipLabel} onDo={onDo} />
       </div>
     </>
   );
 }
 
-function NoteCard({ tip, onGot, onSkip }: { tip: Tip; onGot: (id: string) => void; onSkip?: () => void }) {
+function NoteCard({ note, onGot, onSkip, skipLabel, onDo }: { note: Note; onGot: (id: string) => void; onSkip?: () => void; skipLabel?: string; onDo?: () => void }) {
   return (
-    <div className="gnote-card" key={tip.id}>
+    <div className={`gnote-card${note.mode === 'hint' ? ' advice' : ''}`} key={note.id + note.text}>
       <div className="gnote-kicker">
-        <span>In Grandma’s hand</span>
-        {onSkip && (
+        <span>{note.mode === 'hint' ? 'Grandma says' : 'In Grandma’s hand'}</span>
+        {onSkip && note.mode !== 'hint' && (
           <button className="gnote-skip" onClick={onSkip}>
-            Skip her notes
+            {skipLabel}
           </button>
         )}
       </div>
-      <p>{verbed(tip.text)}</p>
-      {tip.mode === 'read' ? (
-        <button className="btn primary gnote-ok" onClick={() => onGot(tip.id)} autoFocus>
+      <p>{verbed(note.text)}</p>
+      {note.mode === 'read' && (
+        <button className="btn primary gnote-ok" onClick={() => onGot(note.id)} autoFocus>
           Okay, Grandma
         </button>
-      ) : (
-        <div className="gnote-do">{verbed(tip.id === 'place' ? 'Tap one of your dead, then tap a lit front space.' : tip.id === 'end' ? 'Press End turn.' : '')}</div>
       )}
+      {note.mode === 'do' && note.doText && <div className="gnote-do">{verbed(note.doText)}</div>}
+      {note.mode === 'hint' && (
+        <div className="gnote-row">
+          <button className="btn gnote-no" onClick={() => onGot(note.id)}>
+            I’ll think about it
+          </button>
+          {onDo && (
+            <button className="btn primary gnote-ok" onClick={onDo} autoFocus>
+              Do that
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** One card held up big, every part named: the first thing she teaches. */
+function Anatomy({ def }: { def: string }) {
+  const parts: { at: [number, number]; side: 'l' | 'r'; label: string; sub: string }[] = [
+    { at: [11, 8], side: 'l', label: 'Cost', sub: 'Breath to play it' },
+    { at: [90, 8], side: 'r', label: 'Name', sub: '' },
+    { at: [92, 72], side: 'r', label: 'Its words', sub: 'what else it does' },
+    { at: [11, 93], side: 'l', label: 'Power', sub: 'how hard it hits' },
+    { at: [89, 93], side: 'r', label: 'Hold', sub: 'how much it can take' },
+  ];
+  return (
+    <div className="anatomy" aria-hidden>
+      <div className="anat-card">
+        <CardFace def={def} />
+        {parts.map((p) => (
+          <div key={p.label} className="anat-dot" style={{ left: `${p.at[0]}%`, top: `${p.at[1]}%` }} />
+        ))}
+        {parts.map((p) => (
+          <div key={p.label} className={`anat-label ${p.side}`} style={{ top: `${p.at[1]}%` }}>
+            <b>{p.label}</b>
+            {p.sub && <span>{p.sub}</span>}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -163,8 +252,8 @@ export function StopNote({ id, seen, onSeen }: { id: string; seen: string[]; onS
   if (!show) return null;
   return (
     <div className="stop-note" onClick={(e) => e.target === e.currentTarget && onSeen(id)}>
-      <div className="gnote at-middle read">
-        <NoteCard tip={tip} onGot={onSeen} />
+      <div className="gnote at-middle m-read">
+        <NoteCard note={{ id: tip.id, text: tip.text, mode: 'read' }} onGot={onSeen} />
       </div>
     </div>
   );

@@ -4,15 +4,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { card } from '../content/cards';
 import { foe as foeDef } from '../content/foes';
 import { keepsake } from '../content/keepsakes';
-import { canPlay, choices, costOf, endTurn, isRevealed, play, view, type Choice } from '../engine/fight';
-import type { FightEvent, Inst, Side, UnitView, View } from '../engine/types';
+import { canPlay, choices, costOf, endTurn, findUnit, isRevealed, play, units, view, type Choice } from '../engine/fight';
+import type { Fight as FightState, FightEvent, Inst, Side, UnitView, View } from '../engine/types';
 import { finishFight, nodeById, type Run } from '../engine/run';
-import { themeFor } from '../art/city';
-import { bestPlay, forecast } from '../engine/ai';
+import { themeFor, type Theme } from '../art/city';
+import { advise, bestPlay, preview, type Advice } from '../engine/ai';
 import { TIPS, type Tip } from '../content/tips';
+import type { LessonStep } from '../content/lesson';
 import { CardFace, Engraving, KW_TEXT } from './CardFace';
 import { City } from './City';
-import { ALL_TIPS, Coach } from './Coach';
+import { ALL_TIPS, Coach, type Note } from './Coach';
 import { sfx } from '../audio/sfx';
 import { clockAt } from '../engine/run';
 
@@ -47,6 +48,8 @@ interface Hover {
   power?: number;
   hold?: number;
   maxHold?: number;
+  drowned?: boolean;
+  marked?: boolean;
   from: 'hand' | 'table';
   x: number; // the card's centre and top, on screen
   y: number;
@@ -68,13 +71,34 @@ interface Anim {
   shown?: string; // the card the opponent just played, held up for a moment
 }
 
-export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChange: () => void; fast: boolean; seen: string[]; onSeen: (id: string) => void }) {
+export function Fight({
+  run,
+  onChange,
+  fast,
+  seen,
+  onSeen,
+  lesson,
+  onLessonDone,
+  onSkipLesson,
+  theme,
+}: {
+  run: Run;
+  onChange: () => void;
+  fast: boolean;
+  seen: string[];
+  onSeen: (id: string) => void;
+  /** Grandma's lesson: her steps instead of her notes, and somewhere to go when it's over. */
+  lesson?: LessonStep[];
+  onLessonDone?: (won: boolean) => void;
+  onSkipLesson?: () => void;
+  theme?: Theme;
+}) {
   const f = run.fight!;
   const fd = foeDef(f.foe);
   const node = run.at ? nodeById(run, run.at) : null;
   const [shown, setShown] = useState<View>(() => view(f));
   // a fresh fight opens on a title card for whatever's waiting; a resumed one doesn't
-  const [splash, setSplash] = useState(() => f.turn === 0 && !f.lanes.some((l) => l.units.some((s) => s.some(Boolean))));
+  const [splash, setSplash] = useState(() => f.turn === 0 && f.riteCount === 0 && units(f, 0).length === 0);
   const [hover, setHover] = useState<Hover | null>(null);
   const [voice, setVoice] = useState<{ key: number; text: string } | null>(null);
   const voiceUp = !!voice;
@@ -241,7 +265,7 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
   const options: Choice[] = useMemo(() => (sel !== null && !busy && !f.over ? choices(f, 0, sel) : []), [sel, busy, f, shown]); // eslint-disable-line react-hooks/exhaustive-deps
   const selDef = sel !== null ? f.r[0].hand.find((h) => h.iid === sel) : undefined;
 
-  // ------------------------------------------------------------ Grandma's notes (the tutorial)
+  // ------------------------------------------------------------ Grandma: her lesson, her notes, her advice
   const startCash = useRef(f.cash);
   const [done, setDone] = useState<string[]>([]);
   const has = (id: string) => seen.includes(id) || done.includes(id);
@@ -251,51 +275,117 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
     onSeen(id);
     if (!['intro', 'table', 'place', 'end', 'tells'].includes(id)) noteTurn.current = f.r[0].turns;
   };
-  // what ending the turn now would cost (their plan is public, so this is just arithmetic)
-  const fc = useMemo(() => (!busy && !f.over && f.side === 0 ? forecast(f) : null), [busy, f, shown]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [lessonAt, setLessonAt] = useState(0);
+  const inLesson = !!lesson && lessonAt < lesson.length;
+  const step = lesson && inLesson && lesson[lessonAt].turn <= f.r[0].turns ? lesson[lessonAt] : null;
+
+  // everything ending the turn now would do, blow by blow (their plan is public, so this is arithmetic)
+  const pv = useMemo(() => (!busy && !f.over && f.side === 0 ? preview(f) : null), [busy, f, shown]); // eslint-disable-line react-hooks/exhaustive-deps
   const canPlaceDead = f.r[0].hand.some((h) => card(h.def).kind === 'dead' && canPlay(f, 0, h.iid) && choices(f, 0, h.iid).some((o) => o.rank === 0 && o.uid === undefined));
-  const pendingTip: Tip | null = (() => {
+  const pending: Note | null = (() => {
     if (busy || splash || ended || f.over || f.side !== 0) return null;
-    if (!has('intro')) return TIPS.intro;
-    if (!has('table')) return TIPS.table;
-    if (!has('place') && canPlaceDead) return TIPS.place;
-    if (!has('end') && (has('place') || !canPlaceDead)) return TIPS.end;
-    if (!has('tells') && f.r[0].turns >= 2 && f.plan.some((p) => !p.rite)) return TIPS.tells;
-    if (f.r[0].turns <= noteTurn.current) return null;
-    if (!has('threat') && has('end') && fc && fc.me > 0) return TIPS.threat;
-    if (!has('rite') && f.r[0].hand.some((h) => card(h.def).kind === 'rite' && canPlay(f, 0, h.iid))) return TIPS.rite;
-    if (!has('corpse') && f.lanes.some((l) => l.corpses > 0)) return TIPS.corpse;
-    if (!has('raise') && f.killed.length > 0) return TIPS.raise;
-    if (!has('cash') && f.cash !== startCash.current) return TIPS.cash;
-    if (!has('restless') && f.lanes.some((l) => l.units.some((s) => s.some((u) => u?.risen)))) return TIPS.restless;
-    if (!has('nerve') && f.r[0].nerve < f.r[0].maxNerve * 0.5) return TIPS.nerve;
+    if (lesson) {
+      if (!step) return null;
+      const d = step.do;
+      const doText = !d ? undefined : 'end' in d ? 'Press End turn.' : 'ask' in d ? 'Press Ask Grandma.' : d.on ? `Tap ${card(d.play).name}, then tap their ${card(d.on).name}.` : `Tap ${card(d.play).name}, then tap the lit space.`;
+      return { id: step.id, text: step.text, mode: d ? 'do' : 'read', focus: step.focus, anatomy: step.anatomy, doText };
+    }
+    const t = ((): Tip | null => {
+      if (!has('intro')) return TIPS.intro;
+      if (!has('table')) return TIPS.table;
+      if (!has('place') && canPlaceDead) return TIPS.place;
+      if (!has('end') && (has('place') || !canPlaceDead)) return TIPS.end;
+      if (!has('tells') && f.r[0].turns >= 2 && f.plan.some((p) => !p.rite)) return TIPS.tells;
+      if (f.r[0].turns <= noteTurn.current) return null;
+      if (!has('threat') && has('end') && pv && pv.me > 0) return TIPS.threat;
+      if (!has('rite') && f.r[0].hand.some((h) => card(h.def).kind === 'rite' && canPlay(f, 0, h.iid))) return TIPS.rite;
+      if (!has('corpse') && f.lanes.some((l) => l.corpses > 0)) return TIPS.corpse;
+      if (!has('raise') && f.killed.length > 0) return TIPS.raise;
+      if (!has('cash') && f.cash !== startCash.current) return TIPS.cash;
+      if (!has('restless') && f.lanes.some((l) => l.units.some((s) => s.some((u) => u?.risen)))) return TIPS.restless;
+      if (!has('nerve') && f.r[0].nerve < f.r[0].maxNerve * 0.5) return TIPS.nerve;
+      return null;
+    })();
+    if (!t) return null;
+    const doText = t.id === 'place' ? 'Tap one of your dead, then tap a lit front space.' : t.id === 'end' ? 'Press End turn.' : undefined;
+    return { id: t.id, text: t.text, mode: t.mode, focus: t.focus ? ([] as string[]).concat(t.focus) : undefined, doText };
+  })();
+  // while one of the dead is talking, her note waits (and so does the table)
+  const note = voiceUp ? null : pending;
+  // what the note allows: nothing until it's read, one particular play, the end of the turn, or asking her
+  type Gate = { read: true } | { play: { def?: string; kind?: string; lane?: number; rank?: number; on?: string } } | { end: true } | { ask: true } | null;
+  const gate: Gate = (() => {
+    if (!pending) return null;
+    if (voiceUp || pending.mode === 'read') return { read: true };
+    if (lesson && step?.do) {
+      const d = step.do;
+      if ('play' in d) return { play: { def: d.play, lane: d.lane, rank: d.rank, on: d.on } };
+      return d;
+    }
+    if (pending.id === 'place') return { play: { kind: 'dead', rank: 0 } };
+    if (pending.id === 'end') return { end: true };
     return null;
   })();
-  // while one of the dead is talking, her note waits; while a note waits to be read, the table
-  // waits too; the two "do" notes only allow what they ask
-  const activeTip = voiceUp ? null : pendingTip;
-  const blocked = !!pendingTip && (pendingTip.mode === 'read' || voiceUp);
-  const onlyDead = activeTip?.id === 'place';
-  const onlyEnd = activeTip?.id === 'end';
+  const blocked = !!gate && 'read' in gate;
+  const gp = gate && 'play' in gate ? gate.play : null;
+  const cardOk = (c: Inst) => !gate || (!!gp && (!gp.def || c.def === gp.def) && (!gp.kind || card(c.def).kind === gp.kind));
+  const choiceOk = (ch: Choice) => !gp || ((gp.lane === undefined || ch.lane === gp.lane) && (gp.rank === undefined || ch.rank === gp.rank) && (!gp.on || (ch.uid !== undefined && findUnit(f, ch.uid)?.def === gp.on)));
+  const endOk = !gate || 'end' in gate;
+  const askOk = !gate || 'ask' in gate;
+  const advance = () => {
+    if (!pending) return;
+    if (lesson) setLessonAt((i) => i + 1);
+    else markSeen(pending.id);
+  };
   const skipNotes = () => {
     setDone(ALL_TIPS);
     for (const id of ALL_TIPS) if (!seen.includes(id)) onSeen(id);
   };
 
-  const tryPlay = (ch: Choice) => {
-    if (sel === null) return;
-    const playedDead = card(f.r[0].hand.find((h) => h.iid === sel)?.def ?? 'runner').kind === 'dead';
-    const events = play(f, 0, sel, ch);
+  // ------------------------------------------------------------ playing, taking it back, asking
+  const history = useRef<string[]>([]); // the table before each play this turn
+  const [hint, setHint] = useState<Advice | null>(null);
+  useEffect(() => setHint(null), [shown, busy]);
+
+  const playIt = (iid: number, ch: Choice) => {
+    if (!choiceOk(ch)) return;
+    const before = JSON.stringify(f);
+    const events = play(f, 0, iid, ch);
     if (!events.length) return;
+    history.current.push(before);
     setSel(null);
-    if (onlyDead && playedDead) markSeen('place');
+    setHint(null);
+    if (gp) advance();
     push(events);
+  };
+  const tryPlay = (ch: Choice) => {
+    if (sel !== null) playIt(sel, ch);
+  };
+
+  const canUndo = !busy && !f.over && !inLesson && !gate && history.current.length > 0;
+  const undo = () => {
+    if (!canUndo) return;
+    const prev = JSON.parse(history.current.pop()!) as FightState;
+    run.fight = prev;
+    setSel(null);
+    setHint(null);
+    setShown(view(prev));
+    sfx('page');
+    onChange();
+  };
+
+  const canAsk = !busy && !f.over && !splash && askOk;
+  const ask = () => {
+    if (!canAsk) return;
+    if (gate && 'ask' in gate) advance();
+    setSel(null);
+    sfx('note');
+    setHint(advise(f));
   };
 
   const [selShift, setSelShift] = useState(0);
   const onHand = (c: Inst, el?: HTMLElement) => {
-    if (busy || f.over || blocked || onlyEnd) return;
-    if (onlyDead && card(c.def).kind !== 'dead') return;
+    if (busy || f.over || blocked || !cardOk(c)) return;
     sfx('tap');
     if (sel === c.iid) {
       // a rite with nothing to aim at plays on a second tap
@@ -312,12 +402,12 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
       const cx = r.left + r.width / 2;
       setSelShift(Math.max(8 + half - cx, Math.min(0, innerWidth - 8 - half - cx)));
     }
+    setHint(null);
     setSel(c.iid);
   };
 
   const onSpace = (lane: number, _side: Side, rank: 0 | 1, u: UnitView | null) => {
     if (busy || blocked) return;
-    if (onlyDead && sel !== null && rank !== 0) return;
     if (sel !== null) {
       const ch = options.find((o) => (u ? o.uid === u.uid : o.lane === lane && o.rank === rank && o.uid === undefined));
       if (ch) return tryPlay(ch);
@@ -329,10 +419,12 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
   };
 
   const end = () => {
-    if (busy || f.over || blocked || onlyDead || splash) return;
+    if (busy || f.over || splash || !endOk) return;
     setSel(null);
+    setHint(null);
     sfx('end');
-    if (onlyEnd) markSeen('end');
+    if (gate && 'end' in gate) advance();
+    history.current = [];
     push(endTurn(f));
   };
 
@@ -354,7 +446,7 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
   useEffect(() => {
     if (splash) sfx('title');
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const dread = !ended && (lowNerve || !!fc?.lethal);
+  const dread = !ended && (lowNerve || !!pv?.lethal);
   useEffect(() => {
     if (busy || ended || splash) return;
     if (!said.current.hurt && shown.nerve[1] <= shown.maxNerve[1] * 0.5 && shown.nerve[1] > 0) {
@@ -365,7 +457,7 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
       speak(fd.lines.low);
     }
   }, [busy, ended, splash, shown, lowNerve, fd.lines]); // eslint-disable-line react-hooks/exhaustive-deps
-  const lethal = !ended && !!fc?.lethal;
+  const lethal = !ended && !!pv?.lethal;
   useEffect(() => {
     if (!dread) return;
     sfx('heart');
@@ -384,14 +476,22 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
         }
         return;
       }
-      if (activeTip?.mode === 'read') {
+      if (note?.mode === 'read') {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          markSeen(activeTip.id);
+          advance();
         }
         return;
       }
-      if (e.key === 'Escape') setSel(null);
+      if (e.key === 'Escape') {
+        setSel(null);
+        setHint(null);
+      }
+      if ((e.key === 'z' || e.key === 'Z') && !e.altKey) {
+        e.preventDefault();
+        undo();
+      }
+      if (e.key === 'h' || e.key === 'H' || e.key === '?') ask();
       if (e.key === 'e' || e.key === 'E' || e.key === ' ') {
         e.preventDefault();
         end();
@@ -406,12 +506,20 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
     if (!import.meta.env.DEV || !new URLSearchParams(location.search).has('autoplay')) return;
     if (busy || f.over || f.side !== 0) return;
     if (splash) return faceThem();
-    if (activeTip?.mode === 'read') return markSeen(activeTip.id);
-    if (activeTip?.id === 'place' || activeTip?.id === 'end') markSeen(activeTip.id);
+    if (voiceUp) return;
+    if (note?.mode === 'read') return advance();
     const id = setTimeout(() => {
+      if (gate && 'end' in gate) return end();
+      if (gate && 'ask' in gate) return ask();
+      if (gp) {
+        // do exactly what she asked
+        const c = f.r[0].hand.find((h) => cardOk(h));
+        const ch = c && choices(f, 0, c.iid).find(choiceOk);
+        if (c && ch) return playIt(c.iid, ch);
+      }
       const b = bestPlay(f, 0);
-      if (b) push(play(f, 0, b.iid, b.ch));
-      else push(endTurn(f));
+      if (b) playIt(b.iid, b.ch);
+      else end();
     }, 60);
     return () => clearTimeout(id);
   });
@@ -419,14 +527,22 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
   const revealed = isRevealed(f);
   const tells = !busy && !f.over ? f.plan : [];
   const riteTells = tells.filter((p) => p.rite);
-  const canEnd = !busy && !f.over;
+  const canEnd = !busy && !f.over && endOk;
   const anyPlayable = !busy && !f.over && f.r[0].hand.some((h) => canPlay(f, 0, h.iid));
+
+  // the preview, drawn on the table: hidden behind the title card and while a card is in the air
+  const pvOn = pv && !splash && !anim.shown ? pv : null;
+  const swingOf = (uid: number) => pvOn?.swings.find((w) => w.uid === uid);
 
   const space = (lane: number, side: Side, rank: 0 | 1) => {
     const u = shown.lanes[lane].units[side][rank];
-    const isTarget = sel !== null && !(onlyDead && rank !== 0) && options.some((o) => (u ? o.uid === u.uid : o.lane === lane && o.rank === rank && o.uid === undefined && side === 0));
-    const laneTarget = sel !== null && options.some((o) => o.lane === lane && o.uid === undefined && o.rank === undefined);
+    const isTarget = sel !== null && options.some((o) => choiceOk(o) && (u ? o.uid === u.uid : o.lane === lane && o.rank === rank && o.uid === undefined && side === 0));
+    const laneTarget = sel !== null && options.some((o) => choiceOk(o) && o.lane === lane && o.uid === undefined && o.rank === undefined);
     const tell = side === 1 && !u ? tells.find((p) => !p.rite && p.lane === lane && p.rank === rank) : undefined;
+    const arrival = side === 1 && !u && pvOn ? pvOn.arrivals.find((a) => a.lane === lane && a.rank === rank) : undefined;
+    const sw = u ? swingOf(u.uid) : arrival ? swingOf(arrival.uid) : undefined;
+    const hurt = u && pvOn ? pvOn.hurt[u.uid] : undefined;
+    const goes = u && pvOn && pvOn.dies[u.uid] !== undefined ? pvOn.dies[u.uid] : undefined;
     const cls = [
       'space',
       `s${side}`,
@@ -441,6 +557,7 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
       u && anim.rising === u.uid ? 'rising' : '',
       u && anim.stepping === u.uid ? 'stepping' : '',
       tell ? 'tell' : '',
+      goes !== undefined ? 'doomed' : '',
     ]
       .filter(Boolean)
       .join(' ');
@@ -448,14 +565,46 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
       <div
         key={`${lane}-${side}-${rank}`}
         className={cls}
+        data-at={`${lane}-${side}-${rank}`}
+        data-def={u?.def}
+        data-uid={u?.uid}
         onClick={() => onSpace(lane, side, rank, u)}
-        onMouseEnter={u ? (e) => hoverOn({ def: u.def, up: u.up, raised: u.raised, power: u.power, hold: u.hold, maxHold: u.maxHold, from: 'table' }, e.currentTarget) : undefined}
+        onMouseEnter={u ? (e) => hoverOn({ def: u.def, up: u.up, raised: u.raised, power: u.power, hold: u.hold, maxHold: u.maxHold, drowned: u.drowned, marked: u.marked, from: 'table' }, e.currentTarget) : undefined}
         onMouseLeave={u ? hoverOff : undefined}
       >
         {u && <CardFace def={u.def} up={u.up} raised={u.raised} compact power={u.power} hold={u.hold} maxHold={u.maxHold} />}
-        {u && u.marked && <span className="badge mark" title="Marked: takes double damage" />}
-        {u && u.drowned && <span className="badge drown" title="Drowned: can’t strike next turn" />}
+        {u && u.marked && (
+          <span className="badge mark" title="Marked: takes double damage">
+            Marked
+          </span>
+        )}
+        {u && u.drowned && (
+          <span className="badge drown" title="Under water: can’t strike this turn">
+            Drowned
+          </span>
+        )}
         {tell && (revealed ? <div className="ghost"><CardFace def={tell.def} compact /></div> : <span className="q">?</span>)}
+        {sw && (
+          <span className={`intent atk s${side}${sw.to === null ? ' reader' : ''}`} title={sw.to === null ? `Hits ${side === 0 ? 'them' : 'you'} for ${sw.dmg}` : `Hits for ${sw.dmg}`}>
+            <svg viewBox="0 0 10 8" aria-hidden>
+              <path d={side === 0 ? 'M5 0 L10 8 L0 8 Z' : 'M0 0 L10 0 L5 8 Z'} />
+            </svg>
+            {sw.dmg}
+            {sw.to === null && <small>{side === 0 ? 'them' : 'you'}</small>}
+          </span>
+        )}
+        {(hurt || goes !== undefined) && (
+          <span className={`intent hurt by${goes ?? hurt!.side}${goes !== undefined ? ' dies' : ''}`} title={goes !== undefined ? 'Goes down' : `Takes ${hurt!.n}`}>
+            {goes !== undefined && (
+              <svg viewBox="0 0 12 12" aria-hidden>
+                <path d="M2 6 Q2 1.5 6 1.5 Q10 1.5 10 6 Q10 7.5 8.5 8 V10 H3.5 V8 Q2 7.5 2 6 Z" fill="currentColor" />
+                <circle cx="4.6" cy="5.6" r="1" fill="#17120f" />
+                <circle cx="7.4" cy="5.6" r="1" fill="#17120f" />
+              </svg>
+            )}
+            {hurt ? `−${hurt.n}` : ''}
+          </span>
+        )}
         {anim.float && anim.float.at === u?.uid && (
           <span key={anim.float.key} className={`float ${anim.float.kind}`}>
             {anim.float.text}
@@ -471,12 +620,12 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
     setHover({ ...h, x: r.left + r.width / 2, y: r.top, w: r.width });
   };
   const hoverOff = () => setHover(null);
-  useEffect(() => setHover(null), [busy, activeTip?.id]);
+  useEffect(() => setHover(null), [busy, note?.id]);
 
   const nerveBar = (side: Side) => {
     const n = Math.max(0, shown.nerve[side]);
     const m = shown.maxNerve[side];
-    const loss = Math.min(n, fc && !splash ? (side === 0 ? fc.me : fc.them) : 0);
+    const loss = Math.min(n, pv && !splash ? (side === 0 ? pv.me : pv.them) : 0);
     return (
       <div className={`nerve${anim.hit === (side ? 'r1' : 'r0') ? ' hit' : ''}${loss > 0 ? ' losing' : ''}`}>
         <span className="n">{n}</span>
@@ -497,7 +646,7 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
   return (
     <div className={`fight${sel !== null ? ' selecting' : ''}${dread ? ' dread' : ''}${lethal ? ' lethal' : ''}`}>
       <div className="dread-edge" aria-hidden />
-      <City theme={themeFor(node?.place.name ?? '')} seed={run.path.length + 3} className="fight-city" />
+      <City theme={theme ?? themeFor(node?.place.name ?? '')} seed={run.path.length + 3} className="fight-city" />
       <div className="fight-shade" />
 
       <header className="foe-bar">
@@ -557,10 +706,10 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
             <small>/{shown.maxNerve[0]}</small>
           </span>
         </div>
-        {fc && !splash && (
-          <div className={`side-forecast${fc.lethal ? ' lethal' : fc.win ? ' win' : ''}`}>
+        {pv && !splash && (
+          <div className={`side-forecast${pv.lethal ? ' lethal' : pv.win ? ' win' : ''}`}>
             <span className="lbl">If you end your turn now</span>
-            <span>{fc.lethal ? 'They kill you.' : fc.win ? 'They go down.' : `You lose ${fc.me}. They lose ${fc.them}.`}</span>
+            <span>{pv.lethal ? 'They kill you.' : pv.win ? 'They go down.' : `You lose ${pv.me}. They lose ${pv.them}.`}</span>
           </div>
         )}
         <div className="side-row big cash-row">
@@ -599,7 +748,8 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
               {space(lane, 1, 1)}
               {space(lane, 1, 0)}
               <div
-                className={`lane-mid${sel !== null && options.some((o) => o.lane === lane && o.uid === undefined && o.rank === undefined) ? ' target' : ''}`}
+                className={`lane-mid${sel !== null && options.some((o) => choiceOk(o) && o.lane === lane && o.uid === undefined && o.rank === undefined) ? ' target' : ''}`}
+                data-lane={lane}
                 onClick={() => {
                   const ch = options.find((o) => o.lane === lane && o.uid === undefined && o.rank === undefined);
                   if (ch) tryPlay(ch);
@@ -640,9 +790,24 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
             <span title="Deck">{shown.deck[0]}</span>
             <span title="Discard">{shown.discard[0]}</span>
           </div>
+          <div className="tools">
+            <button className="undo-btn" disabled={!canUndo} onClick={undo} title="Take back your last play this turn (Z)">
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="M6 3 L2 7 L6 11 M2.5 7 H10 Q14 7 14 11 Q14 14 10 14 H8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>Undo</span>
+            </button>
+            <button className={`ask-btn${gate && 'ask' in gate ? ' pulse' : ''}`} disabled={!canAsk} onClick={ask} title="Ask Grandma what she’d play (H)">
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="M5.5 6 Q5.5 3 8 3 Q10.5 3 10.5 5.5 Q10.5 7 9 7.8 Q8 8.4 8 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                <circle cx="8" cy="12.8" r="1.1" fill="currentColor" />
+              </svg>
+              <span>Ask Grandma</span>
+            </button>
+          </div>
           <div className="end-wrap">
-            {fc && !splash && (fc.lethal || fc.win) && <span className={`end-warn${fc.lethal ? ' lethal' : ' win'}`}>{fc.lethal ? 'This kills you' : 'This finishes them'}</span>}
-            <button className={`end${anyPlayable || onlyDead ? '' : ' ready'}`} disabled={!canEnd || blocked || onlyDead} onClick={end}>
+            {pv && !splash && (pv.lethal || pv.win) && <span className={`end-warn${pv.lethal ? ' lethal' : ' win'}`}>{pv.lethal ? 'This kills you' : 'This finishes them'}</span>}
+            <button className={`end${anyPlayable && !(gate && 'end' in gate) ? '' : ' ready'}`} disabled={!canEnd} onClick={end}>
               End turn
             </button>
           </div>
@@ -650,12 +815,14 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
         <div className={`hand n${shown.hand.length}`}>
           {shown.hand.map((c, i) => {
             const k = costOf(f, 0, c);
-            const ok = !busy && !f.over && canPlay(f, 0, c.iid) && !onlyEnd && !(onlyDead && card(c.def).kind !== 'dead');
+            const ok = !busy && !f.over && canPlay(f, 0, c.iid) && cardOk(c) && !blocked;
             const mid = (shown.hand.length - 1) / 2;
             return (
               <button
                 key={c.iid}
                 className={`hand-card${sel === c.iid ? ' sel' : ''}${ok ? ' ok' : ''}`}
+                data-def={c.def}
+                data-iid={c.iid}
                 style={{ ['--i' as string]: String(i - mid), ['--n' as string]: String(shown.hand.length), ['--shift' as string]: sel === c.iid ? `${selShift}px` : '0px' }}
                 onClick={(e) => onHand(c, e.currentTarget)}
                 onMouseEnter={(e) => hoverOn({ def: c.def, up: c.up, raised: c.raised, from: 'hand' }, e.currentTarget)}
@@ -727,7 +894,7 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
         </div>
       )}
 
-      {hover && !zoom && activeTip?.mode !== 'read' && !splash && !(hover.from === 'hand' && sel !== null) && <HoverCard h={hover} />}
+      {hover && !zoom && note?.mode !== 'read' && !splash && !(hover.from === 'hand' && sel !== null) && <HoverCard h={hover} />}
 
       {voice && (
         <div className="voice" key={voice.key}>
@@ -736,7 +903,22 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
         </div>
       )}
 
-      <Coach tip={activeTip} hidden={!!zoom || (activeTip?.mode === 'do' && sel !== null)} onGot={markSeen} onSkip={skipNotes} />
+      {hint ? (
+        <Coach
+          note={{ id: 'hint', text: hint.text, mode: 'hint', focus: hint.iid !== undefined ? [`iid:${hint.iid}`, ...(hint.ch?.uid !== undefined ? [`uid:${hint.ch.uid}`] : hint.ch?.rank !== undefined ? [`space:${hint.ch.lane}-0-${hint.ch.rank}`] : hint.ch?.lane !== undefined ? [`lane:${hint.ch.lane}`] : [])] : ['end'] }}
+          hidden={!!zoom || busy}
+          onGot={() => setHint(null)}
+          onDo={hint.iid !== undefined && hint.ch ? () => playIt(hint.iid!, hint.ch!) : undefined}
+        />
+      ) : (
+        <Coach
+          note={note}
+          hidden={!!zoom || (note?.mode === 'do' && sel !== null)}
+          onGot={advance}
+          onSkip={lesson ? onSkipLesson : skipNotes}
+          skipLabel={lesson ? 'Skip the lesson' : 'Skip her notes'}
+        />
+      )}
 
       {splash && (
         <div className={`splash t-${fd.tier}`} onClick={faceThem}>
@@ -781,15 +963,21 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
                 .join(' · ')}
             </div>
           )}
-          <button
-            className="btn primary"
-            onClick={() => {
-              finishFight(run);
-              onChange();
-            }}
-          >
-            {ended === 'won' ? 'Continue' : 'It’s over'}
-          </button>
+          {lesson ? (
+            <button className="btn primary" onClick={() => onLessonDone?.(ended === 'won')}>
+              {ended === 'won' ? 'Continue' : 'Try it again'}
+            </button>
+          ) : (
+            <button
+              className="btn primary"
+              onClick={() => {
+                finishFight(run);
+                onChange();
+              }}
+            >
+              {ended === 'won' ? 'Continue' : 'It’s over'}
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -800,7 +988,12 @@ export function Fight({ run, onChange, fast, seen, onSeen }: { run: Run; onChang
 function HoverCard({ h }: { h: Hover }) {
   const d = card(h.def);
   const W = 260;
-  const notes = [...(d.kw ?? []).map((k) => [KW_TEXT[k][0], KW_TEXT[k][1]] as const), ...((d.feed ?? 0) > 0 ? [[`Feed ${d.feed}`, 'Eats that many corpses from the lane it’s played into.'] as const] : [])];
+  const notes = [
+    ...(h.drowned ? [['Drowned', 'It’s under water: it can’t strike this turn.'] as const] : []),
+    ...(h.marked ? [['Marked', 'It takes double damage from every hit.'] as const] : []),
+    ...(d.kw ?? []).map((k) => [KW_TEXT[k][0], KW_TEXT[k][1]] as const),
+    ...((d.feed ?? 0) > 0 ? [[`Feed ${d.feed}`, 'Eats that many corpses from the lane it’s played into.'] as const] : []),
+  ];
   // from the hand: above the card; from the table: beside it, on whichever side has room
   const style: React.CSSProperties =
     h.from === 'hand'

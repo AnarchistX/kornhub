@@ -3,8 +3,9 @@
 // leaves the table best. The opponent makes its plan a turn early, so you can see its tells;
 // the same code plays your side in the balance simulator.
 import { card } from '../content/cards';
-import { choices, costOf, endTurnOnly, other, play, power, startTurn, strikeTarget, turnBreath, type Choice } from './fight';
-import type { Fight, PlanStep, Side } from './types';
+import { foe as foeDef } from '../content/foes';
+import { canPlay, choices, costOf, endTurnOnly, findUnit, other, play, power, startTurn, strikeTarget, takeEvents, turnBreath, units, type Choice } from './fight';
+import type { Fight, FightEvent, PlanStep, Rank, Side } from './types';
 
 export function clone(f: Fight): Fight {
   const c = JSON.parse(JSON.stringify(f)) as Fight;
@@ -88,6 +89,19 @@ export function greedyTurn(f: Fight, side: Side, record?: PlanStep[]) {
 /** At the start of your turn, the opponent decides its next one: these are its tells. */
 export function makePlan(f: Fight): PlanStep[] {
   if (f.over) return [];
+  // a scripted opponent (the lesson) plays what it was told to, while the script lasts
+  const script = foeDef(f.foe).script?.[f.r[1].turns];
+  if (script) {
+    const used = new Set<number>();
+    const steps: PlanStep[] = [];
+    for (const s of script) {
+      const c = f.r[1].hand.find((h) => h.def === s.def && !used.has(h.iid));
+      if (!c) continue;
+      used.add(c.iid);
+      steps.push({ iid: c.iid, def: c.def, lane: s.lane, rank: s.rank, rite: card(c.def).kind === 'rite' });
+    }
+    return steps;
+  }
   const g = clone(f);
   g.side = 1;
   const r = g.r[1];
@@ -99,11 +113,13 @@ export function makePlan(f: Fight): PlanStep[] {
 }
 
 /** The opponent's turn: carry out the plan it showed, adapting where the table changed. */
-export function executePlan(f: Fight) {
+export function executePlan(f: Fight): FightEvent[] {
   const plan = f.plan;
   f.plan = [];
+  // inside a turn these come back empty (the turn returns everything); on its own, they're the plays
+  const evs: FightEvent[] = [];
   for (const step of plan) {
-    if (f.over) return;
+    if (f.over) return evs;
     const c = f.r[1].hand.find((h) => h.iid === step.iid);
     if (!c) continue;
     const k = costOf(f, 1, c);
@@ -129,27 +145,126 @@ export function executePlan(f: Fight) {
       }
       if (step.rite && bestGain < -0.5) continue;
     }
-    if (ch) play(f, 1, c.iid, ch);
+    if (ch) evs.push(...play(f, 1, c.iid, ch));
   }
+  return evs;
 }
 
-/**
- * What ending your turn right now would do. Their next turn is already decided and on show as
- * tells, so this is arithmetic, not a peek: your strikes land, they play what they showed, their
- * strikes land.
- */
-export function forecast(f: Fight): { me: number; them: number; lethal: boolean; win: boolean } {
+/** One strike in the preview: who swings, at what (a unit, or null for the reader), and for how much. */
+export interface Swing {
+  uid: number;
+  side: Side;
+  lane: number;
+  to: number | null;
+  dmg: number;
+}
+
+/** Everything ending your turn now would do, blow by blow, for drawing on the table. */
+export interface Preview {
+  me: number; // Nerve you'd lose
+  them: number; // Nerve they'd lose to your strikes
+  lethal: boolean;
+  win: boolean;
+  swings: Swing[]; // yours first (the end of your turn), then theirs (the end of their next one)
+  hurt: Record<number, { n: number; side: Side }>; // damage each unit would take, and from whom
+  dies: Record<number, Side>; // units that would go down, and whose blow did it
+  arrivals: { uid: number; def: string; lane: number; rank: Rank }[]; // what they'd put down
+}
+
+export function preview(f: Fight): Preview {
   const g = clone(f);
+  g.quiet = false;
+  takeEvents();
   const me = g.r[0].nerve;
   const them = g.r[1].nerve;
+  const read = (evs: FightEvent[], by: Side, p: Preview) => {
+    for (const e of evs) {
+      if (e.t === 'strike') p.swings.push({ uid: e.uid, side: e.side, lane: e.lane, to: e.to, dmg: e.dmg });
+      else if (e.t === 'damage') {
+        const h = p.hurt[e.uid] ?? { n: 0, side: by };
+        h.n += e.n;
+        p.hurt[e.uid] = h;
+      } else if (e.t === 'death') p.dies[e.uid] = by;
+      else if (e.t === 'play' && e.side === 1 && by === 1 && e.uid !== undefined && e.lane !== undefined && e.rank !== undefined) p.arrivals.push({ uid: e.uid, def: e.def, lane: e.lane, rank: e.rank });
+    }
+  };
+  const p: Preview = { me: 0, them: 0, lethal: false, win: false, swings: [], hurt: {}, dies: {}, arrivals: [] };
   endTurnOnly(g, 0);
-  const themAfter = Math.max(0, g.r[1].nerve);
-  const win = g.over === 'won';
+  read(takeEvents(), 0, p);
+  p.them = Math.max(0, them - Math.max(0, g.r[1].nerve));
+  p.win = g.over === 'won';
   if (!g.over) {
     g.turn++;
     startTurn(g, 1);
-    executePlan(g);
+    const plays = executePlan(g);
     if (!g.over) endTurnOnly(g, 1);
+    read([...plays, ...takeEvents()], 1, p);
   }
-  return { me: Math.max(0, me - Math.max(0, g.r[0].nerve)), them: Math.max(0, them - themAfter), lethal: g.over === 'lost', win };
+  p.me = Math.max(0, me - Math.max(0, g.r[0].nerve));
+  p.lethal = g.over === 'lost';
+  return p;
+}
+
+/** Grandma's advice: the play she'd make, and why, in words. */
+export interface Advice {
+  text: string;
+  iid?: number;
+  ch?: Choice;
+}
+
+const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+export function advise(f: Fight): Advice {
+  const before = preview(f);
+  const b = bestPlay(f, 0, 0.1);
+  if (!b) {
+    if (before.win) return { text: 'You don’t need anything else. End your turn and finish them.' };
+    if (before.lethal) return { text: 'Nothing in your hand saves you this turn, Teddy. End it, and hope I’m wrong.' };
+    const cost = before.me > 0 ? ` It will cost you ${before.me}.` : '';
+    if (!f.r[0].hand.some((h) => canPlay(f, 0, h.iid))) return { text: `${f.r[0].breath === 0 ? 'You’re out of Breath.' : 'Nothing in your hand fits the Breath you have left.'} End your turn.${cost}` };
+    return { text: `Nothing in your hand is worth playing right now. End your turn.${cost}` };
+  }
+  const c = f.r[0].hand.find((h) => h.iid === b.iid)!;
+  const d = card(c.def);
+  const g = clone(f);
+  play(g, 0, b.iid, b.ch);
+  const after = preview(g);
+
+  // where it goes, in her words
+  let where = '';
+  const laneName = b.ch.lane !== undefined ? f.lanes[b.ch.lane].name : '';
+  if (b.ch.uid !== undefined) {
+    const t = findUnit(f, b.ch.uid)!;
+    where = `on ${t.side === 0 ? 'your' : 'their'} ${card(t.def).name}`;
+  } else if (d.kind === 'dead' && b.ch.lane !== undefined) {
+    const opp = f.lanes[b.ch.lane].units[1][0];
+    const coming = f.plan.find((p) => !p.rite && p.lane === b.ch.lane && p.rank === 0);
+    if (b.ch.rank === 1) where = `in the back of ${laneName}`;
+    else if (opp) where = `in front of their ${card(opp.def).name}`;
+    else if (coming) where = `in ${laneName}, where their next one is coming`;
+    else where = `in ${laneName}`;
+  } else if (b.ch.lane !== undefined) where = `on ${laneName}`;
+
+  // why: what changes between the table now and the table with it played
+  const why: string[] = [];
+  const theirs = units(f, 1);
+  const goneNow = theirs.filter((u) => !findUnit(g, u.uid)).map((u) => card(u.def).name);
+  const takenNow = theirs.filter((u) => findUnit(g, u.uid)?.side === 0).map((u) => card(u.def).name);
+  const theirsLater = Object.keys(after.dies)
+    .map(Number)
+    .filter((uid) => before.dies[uid] === undefined && findUnit(g, uid)?.side === 1)
+    .map((uid) => card(findUnit(g, uid)!.def).name);
+  const saved = before.me - after.me;
+  const extra = after.them - before.them;
+  if (after.win && !before.win) why.push('That finishes them.');
+  else {
+    if (before.lethal && !after.lethal) why.push('Without it, they kill you this turn.');
+    if (goneNow.length) why.push(`It puts down their ${list(goneNow)} right now.`);
+    if (takenNow.length) why.push(`Their ${list(takenNow)} works for you now.`);
+    if (theirsLater.length) why.push(`Your strikes put down their ${list(theirsLater)}.`);
+    if (saved > 0) why.push(`It saves you ${saved} Nerve.`);
+    if (extra > 0) why.push(`It hits them for ${extra} more.`);
+  }
+  if (!why.length) why.push(d.text ? `${(c.up && d.upText) || d.text}` : 'It leaves the table better for you.');
+  return { text: `${d.name}${where ? `, ${where}` : ''}. ${why.join(' ')}`, iid: b.iid, ch: b.ch };
 }

@@ -1144,20 +1144,27 @@ g.stop.k-boss .disc {
 }
 .badge {
   position: absolute;
-  top: -5px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid var(--bone);
+  top: 18%;
+  left: -4px;
   z-index: 3;
+  padding: 2px 4px;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
 }
 .badge.mark {
-  right: -4px;
   background: var(--red);
 }
 .badge.drown {
-  left: -4px;
-  background: #3a6bff;
+  background: #2b5bd9;
+}
+.badge.mark + .badge.drown {
+  top: calc(18% + 16px);
 }
 .float {
   position: absolute;
@@ -1233,8 +1240,9 @@ g.stop.k-boss .disc {
   background: linear-gradient(180deg, transparent, rgba(5, 4, 6, 0.9) 30%);
 }
 .me-stats {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(80px, 1fr) auto auto auto auto;
+  grid-template-columns: minmax(80px, 1fr) auto auto auto auto auto;
   gap: 8px;
   align-items: center;
   padding: 4px 4px 6px;
@@ -2429,4 +2437,243 @@ html[data-reduced='1'] *::after {
   color: var(--amber);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- undo, ask Grandma */
+.tools {
+  display: flex;
+  gap: 6px;
+}
+.undo-btn,
+.ask-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: rgba(235, 224, 198, 0.06);
+  font-family: var(--cond);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bone);
+  white-space: nowrap;
+}
+.undo-btn svg,
+.ask-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.undo-btn:disabled,
+.ask-btn:disabled {
+  opacity: 0.3;
+}
+.ask-btn {
+  color: var(--amber);
+  border-color: rgba(240, 177, 74, 0.45);
+}
+.ask-btn.pulse {
+  animation: askpulse 1.2s ease-in-out infinite;
+}
+@keyframes askpulse {
+  50% {
+    background: rgba(240, 177, 74, 0.25);
+    box-shadow: 0 0 16px rgba(240, 177, 74, 0.5);
+  }
+}
+/* a phone has no room in the row: the two float above it, on the left */
+@media (max-width: 640px) {
+  .piles {
+    display: none;
+  }
+  .me-stats {
+    grid-template-columns: minmax(80px, 1fr) auto auto auto;
+  }
+  .tools {
+    position: absolute;
+    left: 4px;
+    bottom: calc(100% + 4px);
+  }
+  .undo-btn,
+  .ask-btn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+    background: rgba(8, 6, 10, 0.88);
+  }
+  .undo-btn span {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- what each card will do this turn */
+.intent {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--cond);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px 5px 2px 4px;
+  border-radius: 3px;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+.intent svg {
+  width: 9px;
+  height: 8px;
+  fill: currentColor;
+}
+.intent small {
+  font-family: var(--mono);
+  font-weight: normal;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-left: 2px;
+}
+/* yours strike up, from the top edge; theirs strike down, from the bottom edge */
+.intent.atk.s0 {
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--amber);
+  color: #17120f;
+}
+.intent.atk.s1 {
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--red);
+  color: #fff;
+}
+.space.empty .intent.atk.s1 {
+  /* a tell: they aren't here yet */
+  opacity: 0.85;
+}
+.intent.hurt {
+  top: 30%;
+  right: -7px;
+  font-size: 13px;
+  padding: 2px 4px;
+}
+.intent.hurt.by0 {
+  background: #17120f;
+  color: var(--amber);
+  border: 1px solid var(--amber);
+}
+.intent.hurt.by1 {
+  background: #17120f;
+  color: #ff8f8f;
+  border: 1px solid var(--red);
+}
+.intent.hurt svg {
+  width: 12px;
+  height: 12px;
+}
+.space.doomed .kcard {
+  filter: saturate(0.5) brightness(0.8);
+}
+.fight.selecting .intent {
+  opacity: 0.55;
+}
+
+/* ---------------------------------------------------------------- Grandma's advice */
+.spot-ring.advice {
+  stroke: #7fd1ff;
+}
+.gnote-card.advice {
+  border-top: 3px solid var(--amber);
+}
+.gnote-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gnote-no {
+  color: #1d1712;
+  border-color: rgba(29, 23, 18, 0.35);
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------- a card held up, its parts named */
+.anatomy {
+  position: fixed;
+  inset: 0;
+  z-index: 38;
+  display: grid;
+  place-items: center;
+  padding-bottom: min(36vh, 300px);
+  pointer-events: none;
+}
+.anat-card {
+  position: relative;
+  width: min(230px, 46vw, 30vh);
+  animation: note 0.4s ease-out;
+}
+.anat-card .kcard {
+  width: 100%;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+.anat-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 2px solid var(--red);
+  box-shadow: 0 0 0 3px rgba(200, 22, 31, 0.25);
+  animation: ring 1.4s ease-in-out infinite;
+}
+.anat-label {
+  position: absolute;
+  transform: translateY(-50%);
+  width: max-content;
+  max-width: min(150px, 24vw);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  line-height: 1.25;
+  color: var(--bone2);
+}
+.anat-label b {
+  font-family: var(--cond);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+.anat-label.l {
+  right: calc(100% + 18px);
+  text-align: right;
+  align-items: flex-end;
+}
+.anat-label.r {
+  left: calc(100% + 18px);
+}
+.anat-label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 1px;
+  background: var(--red);
+}
+.anat-label.l::after {
+  left: calc(100% + 3px);
+}
+.anat-label.r::after {
+  right: calc(100% + 3px);
 }

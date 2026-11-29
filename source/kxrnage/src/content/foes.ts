@@ -1,6 +1,6 @@
 // Who you fight on the first night: the dead of each place, one rival reader from the Machine,
 // and the thing waiting at the stockyards gate.
-import type { Ctx } from '../engine/types';
+import type { Ctx, Rank } from '../engine/types';
 
 export interface Foe {
   id: string;
@@ -18,6 +18,8 @@ export interface Foe {
   lines: { start: string; hurt: string; low: string };
   start?: (c: Ctx) => void;
   endTurn?: (c: Ctx) => void;
+  /** Its turns, decided in advance (the lesson): what it plays, and where, on its 1st, 2nd... turn. */
+  script?: { def: string; lane?: number; rank?: Rank }[][];
 }
 
 const F: Record<string, Foe> = {};
@@ -174,6 +176,30 @@ add({
       }
     }
   },
+});
+
+// ---------------------------------------------------------------- the lesson
+
+/**
+ * The first fight, before the map: what came up in the elevator. Its turns are written in
+ * advance so Grandma can talk you through every one of them.
+ */
+add({
+  id: 'elevator',
+  name: 'The Elevator',
+  tier: 'fight',
+  nerve: 8,
+  // dealt, not shuffled: the first five are its opening hand, then two a turn
+  deck: ['drowned-temp', 'river-hand', 'ward-voter', 'the-soaked', 'drowned-temp', 'ward-voter', 'river-hand', 'drowned-temp', 'ward-voter'].reverse(),
+  lanes: ['the copy room', 'the hallway', 'the elevator'],
+  cash: [0, 0],
+  portrait: 'drowned',
+  intro: 'It came up from the sub-basement. The doors open on the fourteenth floor, and something steps out, dripping.',
+  lines: { start: 'Going down?', hurt: 'Somebody hold the door.', low: 'Fourteen floors is a long way down, Teddy.' },
+  start: (c) => {
+    c.summon('ward-voter', 1, 1, 0);
+  },
+  script: [[{ def: 'drowned-temp', lane: 0, rank: 0 }], [{ def: 'river-hand', lane: 2, rank: 0 }, { def: 'ward-voter', lane: 1, rank: 0 }], [{ def: 'the-soaked', lane: 0, rank: 0 }]],
 });
 
 /** The ordinary fights of the first night, roughly easiest to hardest. */

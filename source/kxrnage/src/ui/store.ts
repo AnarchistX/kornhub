@@ -22,6 +22,7 @@ export interface Save {
   introV?: number; // which version of the opening you've seen (it was rewritten, so it plays again)
   seenTip?: boolean; // the old first-fight tip (no longer used)
   tips?: string[]; // Grandma's notes you've read
+  lessonDone?: boolean; // Grandma's lesson, the first fight, finished or skipped
   nights: number; // first nights survived
   deaths: number;
   best: number | null; // fewest minutes to dawn

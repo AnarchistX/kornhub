@@ -1,7 +1,9 @@
 // Screens: the title over the city, the night (map, fights, stops), cutscenes, the late-night
 // channel at dawn, settings and how to play. The night is saved after every step.
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { CHANNEL_NIGHT1, NIGHT1_DAWN, NIGHT1_INTRO } from '../content/story';
+import { CHANNEL_NIGHT1, INTRO_LEAD, INTRO_START, INTRO_STORY, NIGHT1_DAWN, NIGHT1_INTRO, type Beat } from '../content/story';
+import { LESSON, LESSON_COVERS, LESSON_DECK } from '../content/lesson';
+import { newFight } from '../engine/fight';
 import { newRun, nodeById, type Run } from '../engine/run';
 import { City } from './City';
 import { Fight } from './Fight';
@@ -13,7 +15,15 @@ import { setSfxVolume, sfx, unlock } from '../audio/sfx';
 import { music } from '../audio/music';
 import './app.css';
 
-type Screen = { s: 'title' } | { s: 'intro'; replay?: boolean } | { s: 'night' } | { s: 'dawn' } | { s: 'channel' } | { s: 'how' } | { s: 'settings' };
+type Screen =
+  | { s: 'title' }
+  | { s: 'story'; beats: Beat[]; then: Screen; intro?: boolean } // intro: counts as having seen the opening
+  | { s: 'lesson'; then: Screen }
+  | { s: 'night' }
+  | { s: 'dawn' }
+  | { s: 'channel' }
+  | { s: 'how' }
+  | { s: 'settings' };
 
 export function App() {
   const [sv, setSv] = useState<Save>(load);
@@ -36,7 +46,8 @@ export function App() {
   const fightTier = run?.fight ? (run.at ? nodeById(run, run.at).kind : 'fight') : null;
   useEffect(() => {
     if (screen.s === 'title' || screen.s === 'how' || screen.s === 'settings') music.play('lounge');
-    else if (screen.s === 'intro' || screen.s === 'dawn') music.play('ambient');
+    else if (screen.s === 'story' || screen.s === 'dawn') music.play('ambient');
+    else if (screen.s === 'lesson') music.play('house');
     else if (screen.s === 'channel') music.play('lounge');
     else if (screen.s === 'night') {
       if (phase === 'fight') music.play(fightTier === 'boss' ? 'jungle' : 'house');
@@ -79,8 +90,14 @@ export function App() {
     }
     persist({ run: r });
     runRef.current = r;
-    setScreen((sv.introV ?? 0) >= INTRO_VERSION ? { s: 'night' } : { s: 'intro' });
+    // the opening (if it's new to you), then Grandma's lesson (until you've done it), then the night
+    const needIntro = (sv.introV ?? 0) < INTRO_VERSION;
+    if (!sv.lessonDone) {
+      const lesson: Screen = { s: 'lesson', then: { s: 'story', beats: INTRO_START, then: { s: 'night' } } };
+      setScreen(needIntro ? { s: 'story', beats: [...INTRO_STORY, ...INTRO_LEAD], then: lesson, intro: true } : { s: 'story', beats: INTRO_LEAD, then: lesson });
+    } else setScreen(needIntro ? { s: 'story', beats: NIGHT1_INTRO, then: { s: 'night' }, intro: true } : { s: 'night' });
   };
+  const [lessonKey, setLessonKey] = useState(1);
 
   // Grandma's notes: each one once
   const tips = sv.tips ?? [];
@@ -96,13 +113,31 @@ export function App() {
 
   // ------------------------------------------------------------ screens
 
-  if (screen.s === 'intro')
+  if (screen.s === 'story')
     return (
       <Story
-        beats={NIGHT1_INTRO}
+        key={screen.beats[0].text}
+        beats={screen.beats}
         onDone={() => {
-          persist({ seenIntro: true, introV: INTRO_VERSION });
-          setScreen(screen.replay ? { s: 'title' } : { s: 'night' });
+          if (screen.intro) persist({ seenIntro: true, introV: INTRO_VERSION });
+          setScreen(screen.then);
+        }}
+      />
+    );
+
+  if (screen.s === 'lesson')
+    return (
+      <Lesson
+        key={lessonKey}
+        fast={sv.settings.fast}
+        onDone={(won) => {
+          if (!won) return setLessonKey((k) => k + 1);
+          persist({ lessonDone: true, tips: [...new Set([...tips, ...LESSON_COVERS])] });
+          setScreen(screen.then);
+        }}
+        onSkip={() => {
+          persist({ lessonDone: true });
+          setScreen(screen.then);
         }}
       />
     );
@@ -240,8 +275,14 @@ export function App() {
           <small>{sv.nights > 0 ? `Survived ${sv.nights} time${sv.nights > 1 ? 's' : ''}` : 'Teddy “Kaz” Kaczmarek, the broker'}</small>
         </button>
         {(sv.introV ?? 0) >= INTRO_VERSION && (
-          <button className="item" onClick={() => go({ s: 'intro', replay: true })}>
+          <button className="item" onClick={() => go({ s: 'story', beats: NIGHT1_INTRO, then: { s: 'title' }, intro: true })}>
             <span>The story so far</span>
+          </button>
+        )}
+        {sv.lessonDone && (
+          <button className="item" onClick={() => go({ s: 'lesson', then: { s: 'title' } })}>
+            <span>Grandma’s lesson</span>
+            <small>The first fight again, with her notes</small>
           </button>
         )}
         <button className="item" onClick={() => go({ s: 'how' })}>
@@ -256,6 +297,18 @@ export function App() {
       </div>
     </div>
   );
+}
+
+/** Grandma's lesson: the elevator fight, dealt in order, with her steps. Not saved; not part of the night. */
+function Lesson({ fast, onDone, onSkip }: { fast: boolean; onDone: (won: boolean) => void; onSkip: () => void }) {
+  const [run] = useState(() => {
+    const r = newRun(7);
+    r.fight = newFight({ seed: 7, hero: 'kaz', deck: LESSON_DECK, nerve: r.nerve, maxNerve: r.maxNerve, cash: r.cash, keepsakes: [], foe: 'elevator', ordered: true }).f;
+    r.phase = 'fight';
+    return r;
+  });
+  const [, bump] = useReducer((x: number) => x + 1, 0);
+  return <Fight run={run} onChange={bump} fast={fast} seen={[]} onSeen={() => {}} lesson={LESSON} onLessonDone={onDone} onSkipLesson={onSkip} theme="office" />;
 }
 
 function HowTo({ onBack, notesRead, onResetNotes }: { onBack: () => void; notesRead: number; onResetNotes: () => void }) {
@@ -282,8 +335,15 @@ function HowTo({ onBack, notesRead, onResetNotes }: { onBack: () => void; notesR
           wait, and step up when the front falls.
         </p>
         <p>
-          <b>Tells:</b> the other reader decides a turn ahead. Red outlines show the spaces they’ll fill next turn, and a notice says when a rite is coming. The end of your Nerve bar flashes to show what ending your turn right now would cost
-          you, and if it would kill you, the End turn button says so.
+          <b>Tells:</b> the other reader decides a turn ahead. Red outlines show the spaces they’ll fill next turn, and a notice says when a rite is coming.
+        </p>
+        <p>
+          <b>Reading the table:</b> before you end a turn, every card shows what it’s about to do. A gold number on the top edge of your card is what it will hit for; a red number on the bottom edge of theirs is what it will hit for; “you” or
+          “them” means it hits a reader. A number on the side of a card is the damage it will take, and a skull means it goes down. The end of your Nerve bar flashes to show what you’ll lose, and if ending the turn would kill you, the End turn
+          button says so.
+        </p>
+        <p>
+          <b>Undo</b> takes back what you played this turn, until you end it. <b>Ask Grandma</b> and she’ll point at the play she’d make, and tell you why.
         </p>
         <p>
           <b>Corpses</b> pile up in the lane where something dies. Cards with <b>Feed</b> eat them. Both readers can.
@@ -295,11 +355,11 @@ function HowTo({ onBack, notesRead, onResetNotes }: { onBack: () => void; notesR
           <b>Kaz</b> is a broker: <b>$</b> buys things at the botánica, and some of his cards cost money instead of Breath. He makes a dollar every time an enemy goes down.
         </p>
         <p className="muted">
-          On a computer, hover over any card to read it big, click a card and then where it goes, right-click to zoom, E or Space to end your turn, Esc to put a card back. On a phone, tap a card and then where it goes; tap a card on the table
-          to read it.
+          On a computer, hover over any card to read it big, click a card and then where it goes, right-click to zoom. E or Space ends your turn, Z undoes, H asks Grandma, Esc puts a card back. On a phone, tap a card and then where it goes;
+          tap a card on the table to read it.
         </p>
         <p className="muted">
-          Grandma left notes for the first time each thing comes up.{' '}
+          The first night starts with Grandma’s lesson; you can replay it from the title. She also left notes for the first time each thing comes up.{' '}
           {notesRead > 0 ? (
             <button className="link" onClick={onResetNotes}>
               Show her notes again

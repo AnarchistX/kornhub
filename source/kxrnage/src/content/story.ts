@@ -78,6 +78,11 @@ export const NIGHT1_INTRO: Beat[] = [
   },
 ];
 
+/** The opening in three parts, so Grandma's lesson can sit between "tell me what to do" and the night. */
+export const INTRO_STORY = NIGHT1_INTRO.slice(0, 10);
+export const INTRO_LEAD = NIGHT1_INTRO.slice(10, 12); // the elevator, and Kaz asking her
+export const INTRO_START = NIGHT1_INTRO.slice(12);
+
 export const NIGHT1_DAWN: Beat[] = [
   {
     scene: 'yards',
