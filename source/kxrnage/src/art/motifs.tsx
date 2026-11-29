@@ -99,12 +99,16 @@ export const MOTIFS: Record<string, M> = {
       <g>
         <Ground w={20} />
         <Figure s={0.82} coat="jacket" hat="cap" />
-        <path d={`M ${r[0] + 2} ${r[1] - 26} L ${r[0] + 4} ${r[1] + 8}`} stroke={INK} strokeWidth="1.8" />
-        <path d={`M ${r[0] - 2} ${r[1] + 7} h 12 l -2 9 h -8 Z`} fill={INK} />
+        {/* the shovel: a long handle from his hand down to a blade full of coal */}
+        <path d={`M ${r[0] - 1} ${r[1] - 16} L ${r[0] + 12} ${r[1] + 12}`} stroke={INK} strokeWidth="2" strokeLinecap="round" />
+        <path d={`M ${r[0] - 4} ${r[1] - 17} h 6`} stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+        <path d={`M ${r[0] + 8} ${r[1] + 10} L ${r[0] + 20} ${r[1] + 9} L ${r[0] + 21} ${r[1] + 15} Q ${r[0] + 14} ${r[1] + 19} ${r[0] + 7} ${r[1] + 15} Z`} fill={INK} />
         {red === 'coal' && (
           <>
-            <circle cx={r[0] + 2} cy={r[1] + 6} r="2" fill={RED} />
-            <circle cx={r[0] + 6} cy={r[1] + 5} r="1.6" fill={RED} />
+            <circle cx={r[0] + 12} cy={r[1] + 9} r="2" fill={RED} />
+            <circle cx={r[0] + 16} cy={r[1] + 8.5} r="1.7" fill={RED} />
+            <circle cx={r[0] + 14} cy={r[1] + 6.8} r="1.4" fill={RED} />
+            <circle cx={r[0] + 14} cy={r[1] + 8} r="9" fill="url(#kx-glow)" />
           </>
         )}
       </g>
@@ -548,15 +552,29 @@ export const MOTIFS: Record<string, M> = {
   ),
   hotdog: (red) => (
     <g>
-      <path d="M 10 46 Q 50 30 90 46 L 90 50 Q 50 36 10 50 Z" fill={red === 'sign' ? RED : INK} />
-      <text x="50" y="45" fontSize="5.4" textAnchor="middle" fill={PAPER} fontFamily="serif" fontWeight="bold">NO KETCHUP</text>
-      <path d="M 16 64 Q 50 74 84 64 Q 86 58 80 58 Q 50 66 20 58 Q 14 58 16 64 Z" fill={hatch} stroke={INK} strokeWidth="1.1" />
-      <path d="M 18 60 Q 50 50 82 60 Q 86 56 82 54 Q 50 44 18 54 Q 14 56 18 60 Z" fill={INK} />
-      <Gouge d="M 24 55 Q 50 48 76 55" w={0.8} />
-      <path d="M 26 56 q 4 -3 8 0 q 4 3 8 0 q 4 -3 8 0 q 4 3 8 0 q 4 -3 8 0" fill="none" stroke={PAPER} strokeWidth="1.2" />
-      {[34, 50, 66].map((x) => (
-        <circle key={x} cx={x} cy="53" r="2" fill={RED} />
-      ))}
+      {/* the stand's umbrella */}
+      <path d="M 50 14 V 46" stroke={INK} strokeWidth="1.6" />
+      <path d="M 14 22 Q 50 2 86 22 Z" fill={INK} />
+      <Gouge d="M 26 18 Q 32 10 38 8 M 50 6 V 20 M 62 8 Q 68 10 74 18" w={0.8} />
+      <path d="M 14 22 q 6 4 12 0 q 6 4 12 0 q 6 4 12 0 q 6 4 12 0 q 6 4 12 0 q 6 4 12 0" fill={PAPER} stroke={INK} strokeWidth="0.8" />
+      {/* the vendor, dead since 1959, behind the counter */}
+      <g transform="translate(50 64) scale(0.74) translate(-50 -64)">
+        <Figure coat="apron" hat="cap" arms="out" />
+      </g>
+      {/* the cart */}
+      <rect x="12" y="50" width="76" height="20" fill={PAPER} stroke={INK} strokeWidth="1.5" />
+      <rect x="12" y="50" width="76" height="20" fill={hatchLight} />
+      <rect x="18" y="53" width="64" height="9" fill={red === 'sign' ? RED : INK} />
+      <text x="50" y="60" fontSize="6.4" textAnchor="middle" fill={PAPER} fontFamily="serif" fontWeight="bold" letterSpacing="0.6">
+        NO KETCHUP
+      </text>
+      <circle cx="24" cy="73" r="5" fill={PAPER} stroke={INK} strokeWidth="1.6" />
+      <circle cx="76" cy="73" r="5" fill={PAPER} stroke={INK} strokeWidth="1.6" />
+      <circle cx="24" cy="73" r="1.2" fill={INK} />
+      <circle cx="76" cy="73" r="1.2" fill={INK} />
+      {/* a Polish with everything, on the counter */}
+      <path d="M 60 47 q 9 -3 18 0 q 1 3 -2 3 q -7 -2 -14 0 q -3 0 -2 -3 Z" fill={hatch} stroke={INK} strokeWidth="0.7" />
+      <path d="M 61 46.5 q 8 -3 16 0" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
     </g>
   ),
   grave: (red) => (
