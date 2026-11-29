@@ -2,15 +2,19 @@
 
 Nothing here is locked. Mark what you love, cut what you don't.
 
+**Decided so far:** the Exchange is the big conspiracy; five playable readers (broker, cop,
+janitor, cabbie, psychic); endings run from bad to bittersweet, with one true good ending;
+all text in English.
+
 ## The pitch
 
 Chicago, winter 1993. Eight months ago the river broke into the tunnels under the Loop. Since
 then the city's dead have been coming up through the basements, and the men who run Chicago
 have found a way to make money off them.
 
-A broker, a cop, a school janitor and a cab driver can see the dead. Each reads tarot, each
-raises a different kind of dead, and each gets dragged into the same war over who owns the
-city's souls before spring.
+Five people can see the dead: a broker, a cop, a school janitor, a cab driver and a college kid
+working a psychic hotline. Each reads tarot, each raises the dead, and each gets dragged into
+the same war over who owns the city's souls before spring.
 
 ## Tone
 
@@ -49,6 +53,9 @@ wrong, and after midnight. A Hellblazer story told on a PS2 at 3 a.m., with comm
 - **The pits.** In '93 the Board of Trade and the Merc still trade by open outcry: men in
   coloured jackets screaming and hand-signalling. Pork bellies, corn, beans.
   → Under the trading floor there's a second pit.
+- **1-900 lines.** Late-night TV in the '90s ran wall-to-wall ads for psychic hotlines at a few
+  dollars a minute.
+  → One of them is real, and the dead have the number.
 
 ## How the dead work
 
@@ -68,7 +75,7 @@ wrong, and after midnight. A Hellblazer story told on a PS2 at 3 a.m., with comm
 - **The Major Arcana are the city.** Rare, enormous cards, each a Chicago place or legend:
   - I The Magician — Maxwell Street, the market where anything is for sale (months before the
     city moves it).
-  - II The High Priestess — a 1-900 psychic line, $3.99 a minute.
+  - II The High Priestess — the 1-900 line.
   - IV The Emperor — His Honor.
   - X Wheel of Fortune — the 1893 Ferris wheel, the world's first.
   - XII The Hanged Man — Lower Wacker, where the city keeps what it doesn't want seen.
@@ -95,7 +102,7 @@ wrong, and after midnight. A Hellblazer story told on a PS2 at 3 a.m., with comm
   the first time since the city buried their streets. They want their city back.
 - **Ceres.** Waiting on the roof for her harvest at the spring equinox.
 
-## The four
+## The five
 
 You start as the broker; the others unlock as the story crosses their path. Names and details
 are placeholders.
@@ -141,37 +148,81 @@ are placeholders.
   the meter (a resource that grows every turn you hold it).
 - **Her question:** where do the dead actually go?
 
+### Andre Fields — the Psychic (the Major Arcana)
+
+- 20, from Englewood on the South Side. Sophomore at UIC on a partial scholarship, studying
+  accounting. Works the overnight shift on a 1-900 psychic line out of a strip-mall office on
+  Western Avenue, as **Orion** ("Orion sees all. $3.99 a minute. Must be 18."). He's doing it
+  for the money: tuition, his mother's rent, his little sister's braces, and a way out of the
+  hood before it keeps him.
+- He didn't believe a word he said on the line; he learned the patter from a library book.
+  Then, the night of the Flood, calls started coming in from people who were dead. They knew
+  things. So did he.
+- His grandmother came up from Mississippi with a deck of cards and set a plate for the dead
+  at Sunday dinner. He used to be embarrassed by it.
+- The others have one kind of dead each. Andre hears from all of them, and from the city.
+- **Plays like:** the Major Arcana. The only reader who can carry the city's big cards in
+  numbers. Before each fight he lays a three-card spread (past, present, future) that bends
+  the fight; he sees what's coming; and mid-fight the phone rings — a caller offering a deal,
+  billed by the minute.
+- **His question:** what's the gift worth if it keeps you right where you are?
+
 ### How their stories cross
 
+- Kaz calls the line drunk at 3 a.m., and Andre reads him his own death.
 - Birdie drives Kaz home the night something follows him out of the Board of Trade.
-- Lorraine catches the case when Kaz's boss is found in the river with dry clothes.
+- Lorraine catches the case when Kaz's boss is found in the river in dry clothes, and traces a
+  call from one of her victims to Andre's hotline.
+- Birdie's dead fares start asking for Orion by name.
 - Teo's school sits on the tunnel junction the Exchange is digging toward.
-- All four are at the same 3 a.m. diner the night the lake freezes.
+- All five are at the same 3 a.m. diner the night the lake freezes.
 
-## More characters to pick from
+## Supporting cast (not playable, for now)
 
-- **The phone psychic** — $3.99 a minute and actually psychic. The late-night commercial,
-  playable.
 - **The El motorman** — runs the last Red Line train of the night, and knows who rides it.
 - **The morgue attendant** at County, who talks to the bodies, and they answer.
 - **The precinct captain** who flips on the Machine.
 - **The kid** — a student at Teo's school who can see them too.
-- **Secret fifth: the Fool** — revealed after the main story.
+- **Secret: the Fool** — revealed after the main story.
 
-## The story shape
+## The story, start to finish (proposal)
 
-- From the first snow (December 1993) to the spring equinox (March 20, 1994), when Ceres
-  takes her harvest.
-- Each character has their own thread, about eight nights of story, and the threads cross:
-  you meet the others, see the same night from another seat, and learn what each one knows.
-- Story happens between nights: short scenes at home, at work, in the cab, with choices and
-  people you keep coming back to.
-- **The secret (my proposal):** the Flood wasn't an accident. The Exchange had those pilings
-  driven where they'd crack the tunnel, to let Old Chicago's dead out and break the Machine's
-  hold on them. A hostile takeover of the underworld, timed to the harvest.
-- **Endings:** each character has their own, and there's a true ending once all four are
-  done. Seal Old Chicago again and lose the gift; take the Chairman's seat and become what you
-  fought; let the dead have the city at dawn; or give Ceres a face.
+From the first snow (December 1993) to the spring equinox (March 20, 1994). Each reader has
+their own thread of six to eight nights; the threads cross, so you see the same events from
+different seats and learn what each one knows.
+
+**Act I — First Snow (December)**
+- Kaz: a client dies on the phone mid-call, and the dead man's card lands in Kaz's deck. The
+  Exchange notices.
+- Lorraine: Kaz's boss turns up in the river, in dry clothes.
+- Birdie: one dead fare after another asks for the same address on Wacker, the one that doesn't
+  exist. It's on the old street level.
+- Teo: the boiler nearly goes out. Something knocks from under the school.
+- Andre: one of the dead callers is his grandmother, six years gone. She tells him not to go
+  downtown on the twentieth of March.
+
+**Act II — The Freeze (January–February)**
+- The five meet at the diner the night the lake freezes.
+- Alderman Dwyer offers each of them the same deal: register your dead with the 51st Ward.
+- Prices on the Exchange crash, and the Chairman starts buying.
+- The Outfit's tunnel dead come up for the men who put them there.
+- Brother Lyle's congregation starts walking into the lake.
+- **Midpoint:** the Flood was ordered. Lorraine finds the pile-driving work order; Kaz finds the
+  trades someone placed against the Machine the week before.
+
+**Act III — Harvest (March)**
+- The Chairman's plan: at the equinox, Ceres takes her harvest, every soul with a contract on
+  the Exchange. With the Machine broken, the Chairman holds most of the paper. Kaz's soul is
+  part of it.
+- The last night runs from the pit below the trading floor to the roof.
+
+**Endings**
+- Each reader has their own endings, from bad to bittersweet. For example: Kaz defaults and is
+  collected; Lorraine closes all nineteen cases and the city closes her; someone takes the
+  Chairman's seat and becomes what they fought; the dead take the city at dawn; Old Chicago is
+  sealed and the gift goes with it.
+- **The true ending** needs all five: they give Ceres back her daughter's face. The harvest
+  ends, the dead go home, and the Exchange is just a building again.
 
 ## Between nights: the late-night channel
 
@@ -182,24 +233,26 @@ the news. That's where most of the Adult Swim humour lives.
 > Are you dead? Does your family not call anymore? 1-800-REST-NOW. Operators are standing by.
 > They can no longer sit.
 
+> Orion sees all. $3.99 a minute. Must be 18. Must be alive, preferred.
+
 ## A night (a run)
 
 - About 40 minutes: ride the El stop to stop (fights, a botánica that sells cards, an
   all-night diner to rest, a séance on pirate radio), with a boss at the end of the line.
 - Quit any time and pick up where you left off, which matters on a phone.
-- The whole story is about 30 nights across the four, maybe 20–25 hours to the true ending,
-  with harder nights after that, and a daily night everyone gets.
+- The whole story is about 30–40 nights across the five, roughly 25–30 hours to the true
+  ending, with harder nights after that, and a daily night everyone gets.
 
 ## Fights
 
 - Three lanes; corpses are fuel; you raise what you kill.
 - Enemies hold a real hand you can't see, but reading it is a power: Lorraine interrogates,
-  and anyone can draw a card that shows what's coming.
+  Andre sees ahead, and anyone can draw a card that shows what's coming.
 
 ## Look and sound
 
-- PS2-era Japanese menus, Y2K magazine layouts, CRT glow and VHS tracking between scenes, and
-  katakana on title cards like old Japanese ads (KXRNAGE / カーネイジ).
+- PS2-era menus, Y2K magazine layouts, old late-night TV, CRT glow and VHS tracking between
+  scenes. All text in English.
 - Cards: black engravings on bone paper, with blood red as the only colour.
 - The city: dark pixel art in 2.5D (parallax, the El rattling past, snow under sodium lights).
 - Music: deep house in fights, smooth late-night music in menus, jungle for bosses, ambient
