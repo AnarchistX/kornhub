@@ -59,7 +59,7 @@ export function Watch({ id, replay }: { id: string; replay?: boolean }) {
         setLine(l);
         setLineN((n) => n + 1);
         setHistory((h) => [...h.slice(-3), l]);
-        if (caller && l.speak) audio.say(l.text, l.kind === 'finish' || l.kind === 'photo');
+        if (caller && l.speak) audio.say(l.spoken ?? l.text);
       },
       onWire: (photo) => {
         audio.roar();

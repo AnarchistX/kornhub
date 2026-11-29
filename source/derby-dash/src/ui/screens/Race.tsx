@@ -61,6 +61,7 @@ export function Race({ id }: { id: string }) {
     if (!ready || official) return;
     audio.unlock();
     audio.tick();
+    if (g.settings.caller) audio.primeVoice();
     const off = runOfficial(s, id);
     g.official.set(id, off);
     g.commit();

@@ -317,68 +317,56 @@ class Audio {
     this.tone(1250, this.ctx!.currentTime, 0.04, 0.05, 'triangle');
   }
 
-  /** A ticket comes out of the machine. */
+  /** A ticket comes out of the machine: a soft thunk and two quiet bell notes. */
   ticket() {
     if (!this.ok) return;
     const c = this.ctx!;
     const t = c.currentTime;
-    for (let k = 0; k < 7; k++) {
-      const n = this.noiseSrc();
-      const f = c.createBiquadFilter();
-      f.type = 'bandpass';
-      f.frequency.value = 3000 + k * 120;
-      const g = c.createGain();
-      this.env(g, t + k * 0.028, 0.002, 0.12, 0.02);
-      n.connect(f).connect(g).connect(this.sfx!);
-      n.stop(t + k * 0.028 + 0.05);
-    }
-    this.tone(880, t + 0.22, 0.12, 0.07, 'triangle');
+    const o = c.createOscillator();
+    o.frequency.setValueAtTime(220, t);
+    o.frequency.exponentialRampToValueAtTime(110, t + 0.06);
+    const og = c.createGain();
+    this.env(og, t, 0.004, 0.09, 0.07);
+    o.connect(og).connect(this.sfx!);
+    o.start(t);
+    o.stop(t + 0.12);
+    this.tone(1046.5, t + 0.05, 0.28, 0.07);
+    this.tone(1568, t + 0.13, 0.4, 0.06);
   }
 
-  /** A winning ticket: bright bells. */
+  /** A winning ticket: bells. */
   chime() {
     if (!this.ok) return;
     const t = this.ctx!.currentTime;
     [1046.5, 1318.5, 1568, 2093].forEach((f, i) => {
-      this.tone(f, t + i * 0.09, 0.9, 0.12);
-      this.tone(f * 2.76, t + i * 0.09, 0.3, 0.02);
+      this.tone(f, t + i * 0.09, 0.9, 0.075);
+      this.tone(f * 2.76, t + i * 0.09, 0.3, 0.01);
     });
   }
 
-  /** Cashing out: the register. */
+  /** Cashing out: the register's bell. */
   cash() {
     if (!this.ok) return;
     const c = this.ctx!;
     const t = c.currentTime;
-    const n = this.noiseSrc();
-    const f = c.createBiquadFilter();
-    f.type = 'bandpass';
-    f.frequency.value = 2400;
-    const g = c.createGain();
-    this.env(g, t, 0.002, 0.25, 0.08);
-    n.connect(f).connect(g).connect(this.sfx!);
-    n.stop(t + 0.15);
-    this.tone(2637, t + 0.09, 0.6, 0.1);
-    this.tone(3520, t + 0.16, 0.8, 0.09);
+    const o = c.createOscillator();
+    o.frequency.setValueAtTime(180, t);
+    o.frequency.exponentialRampToValueAtTime(90, t + 0.08);
+    const og = c.createGain();
+    this.env(og, t, 0.004, 0.07, 0.09);
+    o.connect(og).connect(this.sfx!);
+    o.start(t);
+    o.stop(t + 0.14);
+    this.tone(1318.5, t + 0.08, 0.6, 0.055);
+    this.tone(1760, t + 0.15, 0.8, 0.05);
   }
 
-  /** A losing ticket is torn up. */
+  /** A losing ticket: two soft falling notes, no fuss. */
   tear() {
     if (!this.ok) return;
-    const c = this.ctx!;
-    const t = c.currentTime;
-    const n = this.noiseSrc();
-    const f = c.createBiquadFilter();
-    f.type = 'bandpass';
-    f.frequency.setValueAtTime(1800, t);
-    f.frequency.linearRampToValueAtTime(4200, t + 0.25);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.18, t + 0.03);
-    g.gain.setValueAtTime(0.14, t + 0.18);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-    n.connect(f).connect(g).connect(this.sfx!);
-    n.stop(t + 0.35);
+    const t = this.ctx!.currentTime;
+    this.tone(392, t, 0.22, 0.04, 'triangle');
+    this.tone(311, t + 0.16, 0.35, 0.035, 'triangle');
   }
 
   // ---------------------------------------------------------------- the crowd and the venue
@@ -599,19 +587,35 @@ class Audio {
   }
 
   // ---------------------------------------------------------------- the race caller
-  say(text: string, urgent = false) {
+  /** Call from a tap: some browsers only let speech start from a gesture. */
+  primeVoice() {
+    if (typeof speechSynthesis === 'undefined') return;
+    try {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      speechSynthesis.speak(u);
+    } catch {
+      /* no voice */
+    }
+  }
+
+  /** The caller keeps up with the race: quick, and a new call cuts off whatever is still being said. */
+  say(text: string) {
     if (!this.on || typeof speechSynthesis === 'undefined') return;
     if (!this.voice) {
       const vs = speechSynthesis.getVoices();
       this.voice = vs.find((v) => /en[-_](US|GB|AU)/i.test(v.lang) && /male|daniel|alex|fred|google us/i.test(v.name)) ?? vs.find((v) => /^en/i.test(v.lang)) ?? null;
     }
-    if (urgent) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     if (this.voice) u.voice = this.voice;
-    u.rate = 1.18;
-    u.pitch = 1.0;
+    u.rate = 1.5;
+    u.pitch = 1.05;
     u.volume = Math.min(1, this.vol * 1.1);
-    speechSynthesis.speak(u);
+    if (speechSynthesis.speaking || speechSynthesis.pending) {
+      speechSynthesis.cancel();
+      // some browsers drop an utterance queued in the same moment as cancel()
+      window.setTimeout(() => speechSynthesis.speak(u), 40);
+    } else speechSynthesis.speak(u);
   }
 }
 
