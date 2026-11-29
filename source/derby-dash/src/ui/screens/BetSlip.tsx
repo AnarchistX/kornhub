@@ -39,9 +39,11 @@ export function BetSlip({ raceId, odds, initial, onClose }: { raceId: string; od
     if (type === 'win') return 2 * (odds[a] + 1);
     if (type === 'place') return Math.max(2.1, 2 + 2 * odds[a] * 0.36);
     if (type === 'show') return Math.max(2.1, 2 + 2 * odds[a] * 0.19);
+    const n = spec.entries.length;
     const ex = (q[a] * q[b]) / Math.max(1e-6, 1 - q[a]);
-    if (type === 'exacta') return Math.max(2.1, (2 * (1 - TAKEOUT.exotic)) / ex);
-    return Math.max(2.1, (2 * (1 - TAKEOUT.exotic)) / (ex * (q[d] / Math.max(1e-6, 1 - q[a] - q[b]))));
+    if (type === 'exacta') return Math.max(2.1, (2 * (1 - TAKEOUT.exotic)) / (0.9 * ex + 0.1 / (n * (n - 1))));
+    const tri = ex * (q[d] / Math.max(1e-6, 1 - q[a] - q[b]));
+    return Math.max(2.1, (2 * (1 - TAKEOUT.exotic)) / (0.9 * tri + 0.1 / (n * (n - 1) * (n - 2))));
   };
   const all = ticket.combos ? combos(type, picks, exotic && box) : [];
   const pays = all.map((c) => (probable(c) * base) / 2);

@@ -57,6 +57,10 @@ export function App() {
       <GameProvider>
         <Screens />
       </GameProvider>
+      <div className="rotate" aria-hidden>
+        <b>Turn your phone upright</b>
+        <span>Derby Dash plays in portrait.</span>
+      </div>
     </div>
   );
 }

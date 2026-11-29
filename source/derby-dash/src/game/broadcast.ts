@@ -23,6 +23,8 @@ export interface BroadcastOptions {
   demo?: boolean;
   /** Seconds in the gate before the bell (time for the bugle). */
   gateHold?: number;
+  /** Widen every shot by this factor (for wide screens and stills). */
+  zoomOut?: number;
 }
 
 export interface Snapshot {
@@ -178,7 +180,7 @@ export class Broadcast {
 
   resize() {
     const r = this.canvas.getBoundingClientRect();
-    this.dpr = Math.min(3, window.devicePixelRatio || 1);
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
     this.W = Math.max(1, Math.round(r.width * this.dpr));
     this.H = Math.max(1, Math.round(r.height * this.dpr));
     this.canvas.width = this.W;
@@ -448,7 +450,7 @@ export class Broadcast {
     const photo = this.phase === 'photo';
     // the photo-finish camera is fixed on the wire, tight
     const camX = photo ? this.D - 1.2 : this.camX;
-    const span = photo ? 7.5 : this.span;
+    const span = (photo ? 7.5 : this.span) * (this.opt.zoomOut ?? 1);
     const ppm = W / span;
     const ss = (ppm * LENGTH_M) / BODY_PX; // sprite scale
     // a real zoom pulls everything toward the middle of the frame
@@ -491,7 +493,8 @@ export class Broadcast {
         standFrom: -(course.stretch + 60),
         standTo: course.L - course.stretch - 20,
         excite,
-        t: this.t + this.phaseT,
+        t: performance.now() / 1000,
+        cached: true,
       },
       s,
     );
@@ -529,13 +532,13 @@ export class Broadcast {
       // harrow lines along the course, scuffs and hoof prints
       c.fillStyle = rgb(light, 0.1);
       for (let ln = 0.5; ln < FAR; ln += 1.25) c.fillRect(0, Y(ln), W, Math.max(1, this.dpr * 0.8));
-      for (let k = Math.floor(m0); k < m1; k++) {
-        for (let j = 0; j < 4; j++) {
+      for (let j = 0; j < 4; j++) {
+        c.fillStyle = rgb(j % 2 ? light : dark, wet ? 0.4 : 0.3);
+        for (let k = Math.floor(m0); k < m1; k++) {
           const h = Math.sin(k * 12.9898 + j * 78.233) * 43758.5453;
           const fr = h - Math.floor(h);
           const ln = NEAR + fr * (FAR - NEAR);
           const d = DS(ln);
-          c.fillStyle = rgb(j % 2 ? light : dark, wet ? 0.4 : 0.3);
           c.fillRect(SX(k + fr, ln), Y(ln), ppm * 0.14 * d, Math.max(1, ppm * 0.04 * d));
         }
       }

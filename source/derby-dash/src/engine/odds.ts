@@ -91,8 +91,10 @@ export function makeTote(world: World, spec: RaceSpec, ch: Chances): Tote {
   });
   const flat = normalize(ch.win.map((p) => Math.pow(p, 0.9)));
   const noisy = (sd: number) => normalize(flat.map((q, i) => q * bias[i] * Math.exp(normal(r, 0, sd))));
-  const early = noisy(0.32);
-  const pub = noisy(0.14);
+  // nobody goes off at 500-1: some money finds every horse
+  const floored = (xs: number[]) => normalize(xs.map((x) => Math.max(x, 0.006)));
+  const early = floored(noisy(0.32));
+  const pub = floored(noisy(0.14));
   // sharp money arrives late and pulls the board toward the truth
   const final = normalize(pub.map((q, i) => 0.84 * q + 0.16 * ch.win[i]));
   // the track handicapper's morning line
@@ -210,9 +212,13 @@ export function payouts(t: Tote, spec: RaceSpec, order: number[], tickets: Ticke
   const sNet = S * (1 - TAKEOUT.wps);
   const sProfit = Math.max(0, sNet - order.slice(0, 3).reduce((a, p) => a + onS(idx(p)), 0));
   const show = order.slice(0, 3).map((p) => ({ post: p, pays: pay(2 + (2 * (sProfit / 3)) / onS(idx(p))) }));
-  // exacta and trifecta: the public spreads its money by Harville chances
-  const harv2 = (a: number, b: number) => (q[a] * q[b]) / Math.max(1e-6, 1 - q[a]);
-  const harv3 = (a: number, b: number, c: number) => harv2(a, b) * (q[c] / Math.max(1e-6, 1 - q[a] - q[b]));
+  // exacta and trifecta: the public spreads its money by Harville chances, plus the wheels and
+  // boxes that put a little on every combination
+  const nR = posts.length;
+  const uni2 = 1 / Math.max(1, nR * (nR - 1));
+  const uni3 = 1 / Math.max(1, nR * (nR - 1) * (nR - 2));
+  const harv2 = (a: number, b: number) => 0.9 * ((q[a] * q[b]) / Math.max(1e-6, 1 - q[a])) + 0.1 * uni2;
+  const harv3 = (a: number, b: number, c: number) => 0.9 * (((q[a] * q[b]) / Math.max(1e-6, 1 - q[a])) * (q[c] / Math.max(1e-6, 1 - q[a] - q[b]))) + 0.1 * uni3;
   const [a, b, c] = order.map(idx);
   const E = t.pools.exacta + exTotal;
   const exKey = `${order[0]}-${order[1]}`;

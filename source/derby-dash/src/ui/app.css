@@ -1914,6 +1914,79 @@ input[type='range'] {
   }
 }
 
+@media (max-height: 720px) {
+  .screen-tv {
+    height: 47%;
+    min-height: 240px;
+  }
+  .callbox {
+    min-height: 60px;
+    padding: 8px 14px 6px;
+  }
+  .callbox p {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .my-runner {
+    padding: 3px 7px;
+  }
+  .my-runner .p {
+    font-size: 19px;
+  }
+  .watch-bar {
+    padding-top: 6px;
+  }
+  .watch-bar .btn {
+    min-height: 40px;
+  }
+  .minimap {
+    min-height: 70px;
+  }
+}
+
+@media (max-width: 370px) {
+  .fin-row .nm .silks {
+    display: none;
+  }
+  .fin-row .pays span,
+  .pay-head .cols span {
+    min-width: 37px;
+  }
+  .fin-row {
+    gap: 6px;
+    padding: 9px 10px;
+  }
+}
+
+.rotate {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .rotate {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--bg);
+    text-align: center;
+  }
+  .rotate b {
+    font-family: var(--cond);
+    font-weight: 800;
+    font-size: 26px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .rotate span {
+    color: var(--muted);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

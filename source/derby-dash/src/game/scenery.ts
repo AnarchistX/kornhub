@@ -320,6 +320,44 @@ export interface MidCtx {
   standTo: number;
   excite: number; // 0..1 crowd on its feet
   t: number;
+  /** Draw the grandstand from a pre-rendered picture (fast, for the broadcast). */
+  cached?: boolean;
+}
+
+interface StandPicture {
+  frames: HTMLCanvasElement[]; // calm, then two of the crowd on its feet
+  w: number;
+  h: number;
+  pad: number;
+  base: number;
+  S0: number;
+}
+
+const standPictures = new WeakMap<Scene, Map<number, StandPicture>>();
+
+/** The grandstand rendered once at a fixed scale, in three crowd moods. */
+function standPicture(s: Scene, lenM: number): StandPicture {
+  let byLen = standPictures.get(s);
+  if (!byLen) standPictures.set(s, (byLen = new Map()));
+  const key = Math.round(lenM);
+  const have = byLen.get(key);
+  if (have) return have;
+  const S0 = 11;
+  const pad = S0 * 8;
+  const w = Math.ceil(lenM * S0 + pad * 2);
+  const h = Math.ceil(S0 * 36);
+  const base = h - 2;
+  const make = (excite: number, t: number) => {
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    const c = cv.getContext('2d')!;
+    drawStand({ c, W: w, H: h, base, scale: S0, camU: 0, C: 1, standFrom: 0, standTo: lenM, excite, t }, s, pad, pad + lenM * S0);
+    return cv;
+  };
+  const pic = { frames: [make(0, 0), make(1, 0.21), make(1, 0.6)], w, h, pad, base, S0 };
+  byLen.set(key, pic);
+  return pic;
 }
 
 /** Map an oval position to screen x at the background's parallax, or null if not near. */
@@ -384,7 +422,24 @@ export function drawMid(m: MidCtx, s: Scene) {
   // the grandstand along the home straight, crowd in it
   const a = sx(m, m.standFrom);
   const b = sx(m, m.standTo);
-  if (b > -50 && a < W + 50 && b > a) drawStand(m, s, a, b);
+  if (b > -50 && a < W + 50 && b > a) {
+    if (!m.cached) drawStand(m, s, a, b);
+    else {
+      const pic = standPicture(s, m.standTo - m.standFrom);
+      const k = scale / pic.S0;
+      const dx = a - pic.pad * k;
+      const dy = base - pic.base * k;
+      const s0 = Math.max(0, -dx / k);
+      const s1 = Math.min(pic.w, (W - dx) / k);
+      if (s1 > s0) {
+        const smooth = c.imageSmoothingEnabled;
+        c.imageSmoothingEnabled = true;
+        const f = m.excite > 0.35 ? 1 + (Math.floor(m.t * 5.5) % 2) : 0;
+        c.drawImage(pic.frames[f], s0, 0, s1 - s0, pic.h, dx + s0 * k, dy, (s1 - s0) * k, pic.h * k);
+        c.imageSmoothingEnabled = smooth;
+      }
+    }
+  }
   // floodlight towers
   if (s.floodlights) {
     for (let k = 0; k < Math.ceil(m.C / 120); k++) {
@@ -426,22 +481,34 @@ function drawStand(m: MidCtx, s: Scene, a: number, b: number) {
   const rowH = (seatBot - seatTop) / rows;
   const j0 = Math.max(0, Math.floor((L - a) / pitch));
   const j1 = Math.min(Math.floor((b - a) / pitch), Math.ceil((R - a) / pitch));
+  const nc = s.crowd.length;
   for (let r = 0; r < rows; r++) {
     const y = seatTop + r * rowH + rowH * 0.25;
     const dim = 0.62 - 0.42 * (r / (rows - 1 || 1));
     const off = (r % 2) * pitch * 0.5;
-    for (let j = j0; j < j1; j++) {
-      const k = hash(j * 0.731 + r * 17.17);
-      if (k < 0.1) continue; // empty seat
-      const x = a + scale + j * pitch + off;
-      if (x > b - scale * 1.5) break;
-      const col = s.crowd[Math.floor(k * 977) % s.crowd.length];
-      const jump = excite > 0.25 ? Math.max(0, Math.sin(t * 8 + k * 40)) * (excite - 0.2) * rowH * 0.5 : 0;
-      c.fillStyle = rgb(mix(col, shade, dim));
-      c.fillRect(x, y - jump, pitch * 0.78, rowH * 0.62);
-      c.fillStyle = rgb(mix([226, 186, 150], shade, dim + 0.1));
-      c.fillRect(x + pitch * 0.14, y - jump - rowH * 0.3, pitch * 0.5, rowH * 0.3);
+    // this row's colours, worked out once: shirts by colour, then faces
+    const shirts = s.crowd.map((col) => rgb(mix(col, shade, dim)));
+    const face = rgb(mix([226, 186, 150], shade, dim + 0.1));
+    const bw = pitch * 0.78;
+    const bh = rowH * 0.62;
+    const hw = pitch * 0.5;
+    const hh = rowH * 0.3;
+    const jumpK = excite > 0.25 ? (excite - 0.2) * rowH * 0.5 : 0;
+    const heads: number[] = [];
+    for (let ci = 0; ci < nc; ci++) {
+      c.fillStyle = shirts[ci];
+      for (let j = j0; j < j1; j++) {
+        const k = hash(j * 0.731 + r * 17.17);
+        if (k < 0.1 || Math.floor(k * 977) % nc !== ci) continue; // empty seat, or another colour
+        const x = a + scale + j * pitch + off;
+        if (x > b - scale * 1.5) break;
+        const jump = jumpK ? Math.max(0, Math.sin(t * 8 + k * 40)) * jumpK : 0;
+        c.fillRect(x, y - jump, bw, bh);
+        heads.push(x + pitch * 0.14, y - jump - hh);
+      }
     }
+    c.fillStyle = face;
+    for (let q = 0; q < heads.length; q += 2) c.fillRect(heads[q], heads[q + 1], hw, hh);
     // a walkway every few rows
     if (r % 4 === 3) {
       c.fillStyle = rgb(mix(st.trim, shade, 0.35));
@@ -476,19 +543,23 @@ function drawStand(m: MidCtx, s: Scene, a: number, b: number) {
   const k0 = Math.max(0, Math.floor((L - a) / ap));
   const k1 = Math.ceil((R - a) / ap);
   for (let row = 0; row < 2; row++) {
-    for (let j = k0; j < k1; j++) {
-      const k = hash(j * 1.37 + row * 91.1 + 5);
-      if (k < (row ? 0.35 : 0.2)) continue;
-      const x = a + j * ap + row * ap * 0.5;
-      const ph = apron * (row ? 0.55 : 0.7) * (0.85 + 0.3 * hash(j * 3.1 + row));
-      const yb = base - (row ? apron * 0.35 : 0);
-      const jump = excite > 0.25 ? Math.max(0, Math.sin(t * 9 + k * 30)) * (excite - 0.2) * ph * 0.25 : 0;
-      const col = s.crowd[Math.floor(k * 613) % s.crowd.length];
-      c.fillStyle = rgb(mix(col, [0, 0, 0], row ? 0.25 : 0.08));
-      c.fillRect(x, yb - ph - jump, ap * 0.8, ph * 0.72);
-      c.fillStyle = rgb(mix([226, 186, 150], [0, 0, 0], row ? 0.25 : 0.05));
-      c.fillRect(x + ap * 0.15, yb - ph - jump - ph * 0.26, ap * 0.5, ph * 0.26);
+    const shirts = s.crowd.map((col) => rgb(mix(col, [0, 0, 0], row ? 0.25 : 0.08)));
+    const heads: number[] = [];
+    for (let ci = 0; ci < nc; ci++) {
+      c.fillStyle = shirts[ci];
+      for (let j = k0; j < k1; j++) {
+        const k = hash(j * 1.37 + row * 91.1 + 5);
+        if (k < (row ? 0.35 : 0.2) || Math.floor(k * 613) % nc !== ci) continue;
+        const x = a + j * ap + row * ap * 0.5;
+        const ph = apron * (row ? 0.55 : 0.7) * (0.85 + 0.3 * hash(j * 3.1 + row));
+        const yb = base - (row ? apron * 0.35 : 0);
+        const jump = excite > 0.25 ? Math.max(0, Math.sin(t * 9 + k * 30)) * (excite - 0.2) * ph * 0.25 : 0;
+        c.fillRect(x, yb - ph - jump, ap * 0.8, ph * 0.72);
+        heads.push(x + ap * 0.15, yb - ph - jump - ph * 0.26, ph * 0.26);
+      }
     }
+    c.fillStyle = rgb(mix([226, 186, 150], [0, 0, 0], row ? 0.25 : 0.05));
+    for (let q = 0; q < heads.length; q += 3) c.fillRect(heads[q], heads[q + 1], ap * 0.5, heads[q + 2]);
   }
   // a centrepiece over the middle of the stand
   const mid = (a + b) / 2;

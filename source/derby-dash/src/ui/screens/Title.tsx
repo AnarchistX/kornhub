@@ -21,6 +21,7 @@ export function Title() {
   const { save, newGame, go } = useGame();
   const ref = useRef<HTMLCanvasElement>(null);
   const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
   const demo = useMemo(() => {
     const s: Save | null = save;
     const w = s ? s.world : newWorld(7);
@@ -44,8 +45,12 @@ export function Title() {
     audio.unlock();
     audio.tick();
     if (save && !confirm) return setConfirm(true);
-    newGame();
-    go({ s: 'card' }, true);
+    // building the roster and a season of form takes a moment: let the screen say so first
+    setBusy(true);
+    setTimeout(() => {
+      newGame();
+      go({ s: 'card' }, true);
+    }, 60);
   };
 
   const venue = save ? venueToday(save) : null;
@@ -62,6 +67,11 @@ export function Title() {
         <div className="rule">The Crown Circuit</div>
       </div>
       <div className="title-menu">
+        {busy && (
+          <div className="save-line" role="status">
+            Drawing up the season…
+          </div>
+        )}
         {save && venue && !confirm && (
           <>
             <div className="save-line">
@@ -92,7 +102,7 @@ export function Title() {
             </div>
           </>
         ) : (
-          <button className={`btn block${save ? '' : ' primary'}`} onClick={start}>
+          <button className={`btn block${save ? '' : ' primary'}`} onClick={start} disabled={busy}>
             {save ? 'New season' : 'Start the season'}
           </button>
         )}

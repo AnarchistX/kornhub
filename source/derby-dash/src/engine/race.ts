@@ -202,7 +202,7 @@ export function simulate(spec: RaceSpec, venue: Venue, inputs: RunnerIn[], seed:
 
   const rs: R[] = inputs.map((inp, i) => {
     const ab = inp.horse.ab;
-    const sd = 0.007 + 0.016 * (1 - ab.consistency);
+    const sd = 0.009 + 0.018 * (1 - ab.consistency);
     const form = normal(r, 1, sd);
     const vc = ab.cruise * suitability(inp.horse, spec, inp.jockey, inp.trainer) * goingM * paceM * form;
     const st = styleOf(ab);
@@ -247,6 +247,14 @@ export function simulate(spec: RaceSpec, venue: Venue, inputs: RunnerIn[], seed:
       baseMove: { front: 1.0, press: 1.004, stalk: 1.006, close: 1.008 }[st],
     };
   });
+  // fields are closer on the day than on paper: pull everyone a little toward the field's average
+  const SPREAD = 0.75;
+  const meanVc = rs.reduce((acc, q) => acc + q.vc, 0) / n;
+  for (const q of rs) {
+    const nv = meanVc + (q.vc - meanVc) * SPREAD;
+    q.vk += nv - q.vc;
+    q.vc = nv;
+  }
   const homeAt = D - Math.min(course.stretch + 0.6 * Math.PI * course.R, D * 0.42); // the turn for home
   const pos = new Int32Array(n); // index of each runner in the running order
 

@@ -8,6 +8,7 @@ import { runRace } from '../engine/odds';
 import { newWorld } from '../engine/world';
 import { venueOf } from '../content/venues';
 import type { Going, Weather } from '../engine/types';
+import './app.css';
 
 export function BroadcastLab() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -28,6 +29,7 @@ export function BroadcastLab() {
       mine: new Set([2, 5]),
       onCall: (l) => console.log(`[${l.t.toFixed(1)}] ${l.text}`),
       onDone: () => console.log('done'),
+      zoomOut: Number(q.get('zoom') ?? 1),
     });
     (window as unknown as { __bc: Broadcast }).__bc = bc;
     const t = q.get('t');
@@ -41,5 +43,20 @@ export function BroadcastLab() {
       bc.destroy();
     };
   }, []);
+  const og = new URLSearchParams(location.search).has('og');
+  if (og)
+    return (
+      <div style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}>
+        <canvas ref={ref} style={{ display: 'block', width: '100%', height: '100%', imageRendering: 'pixelated' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(4,10,7,0.78) 0%, rgba(4,10,7,0.35) 42%, rgba(4,10,7,0) 60%)' }} />
+        <div className="logo" style={{ position: 'absolute', left: 70, top: 120, margin: 0, textAlign: 'left' }}>
+          <span className="l1" style={{ fontSize: 120 }}>Derby</span>
+          <span className="l2" style={{ fontSize: 150 }}>Dash</span>
+          <div className="rule" style={{ justifyContent: 'flex-start', fontSize: 22, marginTop: 18 }}>
+            Bet, race, and win
+          </div>
+        </div>
+      </div>
+    );
   return <canvas ref={ref} style={{ display: 'block', width: '100vw', height: '56vh', imageRendering: 'pixelated', background: '#000' }} />;
 }
