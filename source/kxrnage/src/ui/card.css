@@ -1,0 +1,313 @@
+/* A printed card. Sizes are in cqw (hundredths of the card's own width), so one face works from a
+   thumbnail on the table to a full-size card in your hand. */
+.kcard {
+  --ink: #17120f;
+  --bone: #ebe0c6;
+  --red: #a4141c;
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 5 / 7;
+  width: 100%;
+  border-radius: 4.5cqw;
+  background-color: var(--bone);
+  background-image:
+    radial-gradient(120% 90% at 50% 45%, rgba(0, 0, 0, 0) 55%, rgba(70, 40, 15, 0.28) 100%),
+    var(--kx-paper, none);
+  color: var(--ink);
+  box-shadow:
+    0 0.4cqw 0 rgba(0, 0, 0, 0.25),
+    0 3cqw 8cqw rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kc-frame {
+  position: absolute;
+  inset: 3.2cqw;
+  border: 1.1cqw solid var(--ink);
+  border-radius: 2.4cqw;
+  display: flex;
+  flex-direction: column;
+  padding: 1.6cqw;
+  gap: 1.4cqw;
+}
+.kc-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0.9cqw;
+  border: 0.35cqw solid var(--ink);
+  border-radius: 1.4cqw;
+  pointer-events: none;
+}
+
+.kc-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  min-height: 11cqw;
+  padding: 0 1.2cqw;
+}
+.kc-cost {
+  flex: none;
+  width: 11cqw;
+  height: 11cqw;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bone);
+  display: grid;
+  place-items: center;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 8.4cqw;
+  line-height: 1;
+  padding-bottom: 0.6cqw;
+}
+.kc-cost.changed {
+  background: var(--red);
+}
+.kc-name {
+  flex: 1;
+  min-width: 0;
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-size: 7.6cqw;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kc-name.long {
+  font-size: 6.5cqw;
+}
+.kc-name.longer {
+  font-size: 5.5cqw;
+  white-space: normal;
+  line-height: 0.95;
+}
+.kcard.compact .kc-name.long,
+.kcard.compact .kc-name.longer {
+  font-size: 7.6cqw;
+  white-space: nowrap;
+}
+.kc-cost,
+.kc-cash,
+.kc-power,
+.kc-hold {
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif !important;
+  font-weight: 600;
+}
+.kc-numeral {
+  display: block;
+  font-size: 0.7em;
+  color: var(--red);
+  letter-spacing: 0.2em;
+  margin-bottom: 0.5cqw;
+}
+.kc-plus {
+  color: var(--red);
+  margin-left: 0.4cqw;
+}
+.kc-cash {
+  flex: none;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 7cqw;
+  color: var(--bone);
+  background: var(--red);
+  padding: 0.6cqw 1.6cqw 1cqw;
+  border-radius: 1.2cqw;
+  line-height: 1;
+}
+
+.kc-art {
+  position: relative;
+  flex: none;
+  aspect-ratio: 100 / 80;
+  border: 0.6cqw solid var(--ink);
+  overflow: hidden;
+}
+.kc-art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.kc-feed {
+  position: absolute;
+  left: 1.4cqw;
+  bottom: 1.2cqw;
+  display: flex;
+  gap: 0.6cqw;
+}
+.kc-feed svg {
+  width: 7cqw;
+  height: 7cqw;
+  filter: drop-shadow(0 0 0.4cqw rgba(0, 0, 0, 0.5));
+}
+
+.kc-text {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 5.3cqw;
+  line-height: 1.18;
+  text-align: center;
+  padding: 0 2cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1cqw;
+}
+.kc-text p {
+  margin: 0;
+}
+.kc-kw b {
+  font-weight: normal;
+  font-family: 'IM Fell English SC', Georgia, serif;
+  letter-spacing: 0.04em;
+}
+.kc-flavor {
+  font-style: italic;
+  font-size: 4.4cqw;
+  opacity: 0.78;
+  margin-top: 0.6cqw !important;
+}
+
+.kc-kws {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1cqw;
+  font-family: 'IM Fell English SC', Georgia, serif;
+  font-size: 7cqw;
+  line-height: 1;
+}
+
+.kc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 10cqw;
+  font-family: 'IM Fell English', Georgia, serif;
+}
+.kc-power,
+.kc-hold {
+  display: flex;
+  align-items: center;
+  gap: 0.6cqw;
+  font-size: 9cqw;
+  line-height: 1;
+}
+.kc-power svg,
+.kc-hold svg {
+  width: 6.4cqw;
+  height: 6.4cqw;
+}
+.kc-hold {
+  color: var(--ink);
+}
+.kc-hold svg {
+  color: var(--red);
+}
+.kc-hold.hurt {
+  color: var(--red);
+}
+.kc-type {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  font-size: 4.4cqw;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.kc-type svg {
+  width: 5.6cqw;
+  height: 5.6cqw;
+}
+.kc-type.wide {
+  width: 100%;
+  justify-content: center;
+}
+
+.kcard.suit-major .kc-frame {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 0.5cqw var(--red);
+}
+.kcard.kind-curse {
+  background-color: #cdbf9f;
+}
+.kcard.kind-curse .kc-art {
+  filter: contrast(1.2) brightness(0.92);
+}
+
+/* raised from the dead: a red seal in the corner */
+.kc-raised {
+  position: absolute;
+  right: -1.4cqw;
+  top: 13cqw;
+  width: 9cqw;
+  height: 9cqw;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 0.6cqw var(--bone);
+}
+.kc-raised::after {
+  content: '';
+  position: absolute;
+  inset: 2.2cqw;
+  border: 0.7cqw solid var(--bone);
+  border-radius: 50% 50% 30% 30%;
+}
+
+/* on the table: the picture and the numbers, big */
+.kcard.compact .kc-head {
+  min-height: 0;
+}
+.kcard.compact .kc-cost {
+  display: none;
+}
+.kcard.compact .kc-name {
+  font-size: 9.6cqw;
+}
+.kcard.compact .kc-cash {
+  display: none;
+}
+.kcard.compact .kc-art {
+  flex: 1;
+  aspect-ratio: auto;
+}
+.kcard.compact .kc-power,
+.kcard.compact .kc-hold {
+  font-size: 15cqw;
+}
+.kcard.compact .kc-power svg,
+.kcard.compact .kc-hold svg {
+  width: 10cqw;
+  height: 10cqw;
+}
+.kcard.compact .kc-type svg {
+  width: 9cqw;
+  height: 9cqw;
+}
+.kcard.compact .kc-foot {
+  min-height: 15cqw;
+}
+.kcard.compact .kc-frame {
+  inset: 2.4cqw;
+  padding: 1.2cqw;
+}
+.kcard.compact .kc-kws {
+  position: absolute;
+  left: 2cqw;
+  right: 2cqw;
+  bottom: 20cqw;
+}
+.kcard.compact .kc-kws span {
+  background: var(--ink);
+  color: var(--bone);
+  padding: 0.6cqw 1.6cqw 1.2cqw;
+  border-radius: 1cqw;
+  font-size: 8cqw;
+}

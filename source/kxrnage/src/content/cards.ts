@@ -124,7 +124,7 @@ add({
   up: { power: 1 },
   rarity: 'starter',
   flavor: 'Died on hold at 10:58 p.m. Still on hold.',
-  art: { motif: 'oldman', extra: ['phone'], red: 'eyes' },
+  art: { motif: 'oldman', red: 'eyes' },
 });
 
 // ---------------------------------------------------------------- the drowned (Cups)
