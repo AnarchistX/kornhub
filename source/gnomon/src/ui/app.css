@@ -322,6 +322,52 @@ input:focus-visible {
   animation: rise 0.4s ease-out;
 }
 
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 2;
+  max-width: calc(100% - 28px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--glass2);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(60, 50, 40, 0.12);
+  font-size: 13.5px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--ink2);
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: toast-in 0.3s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+}
+
+.won .spare {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0 8px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+  color: #9b6f8f;
+}
+
+.won .spare svg {
+  width: 15px;
+  height: 15px;
+  fill: #e0a33a;
+}
+
 .lesson .ok {
   display: block;
   margin-top: 6px;
@@ -521,6 +567,9 @@ input:focus-visible {
 }
 .chapter.p4 .roman {
   background: linear-gradient(160deg, #5b62b0, #3d4290);
+}
+.chapter.p5 .roman {
+  background: linear-gradient(160deg, #c99ab4, #a2718f);
 }
 
 .ch-title {

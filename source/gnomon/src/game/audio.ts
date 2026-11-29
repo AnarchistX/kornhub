@@ -2,7 +2,7 @@
 // in each chapter's key, birds in the morning and crickets at night, and quiet sounds for every
 // touch: a stone set down, a flower that's content, the day turning.
 
-const ROOTS = [60, 62, 57, 64, 58, 61]; // C, D, A, E, B flat, C sharp (MIDI)
+const ROOTS = [60, 62, 57, 64, 58, 65, 61]; // C, D, A, E, B flat, F, and C sharp for the daily (MIDI)
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16];
 const CHORDS = [
   [0, 4, 7, 11],

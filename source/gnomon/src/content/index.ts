@@ -51,7 +51,10 @@ export const CHAPTERS: Chapter[] = (raw as unknown as { id: string; title: strin
   levels: c.levels.map(unpack),
 }));
 
-export const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+
+/** The palette (and musical key) for the daily garden: the one after the chapters'. */
+export const DAILY_PALETTE = 6;
 
 /** Days since the first daily garden, in the player's own calendar. */
 export function dayIndex(d = new Date()): number {

@@ -19,26 +19,38 @@ garden so that, as the sun crosses the sky, each plant gets exactly the sun and 
   at night.
 - **Night.** Lanterns light their tile and two tiles each way; stones block the light.
 - **Fixed things.** Ruins cast shadows but can't be moved; ponds take no stone.
+- **Finished when every plant is happy.** Stones left in the basket don't matter. Most gardens
+  need every stone, but some offer one to spare: a stone the answer doesn't use, which has
+  nowhere to stand without spoiling a plant. Seeing that is the trick, and the win card says
+  "A stone to spare".
 
-Every garden has exactly one answer, checked by a solver. Placing and moving stones is free,
-so you can experiment; the depth comes from reasoning about three (or four) times of day at
-once, where one stone's shadow helps one plant and spoils another.
+Every garden has exactly one answer, checked by a solver, counting answers that leave stones in
+the basket. Placing and moving stones is free, so you can experiment; the depth comes from
+reasoning about three (or four) times of day at once, where one stone's shadow helps one plant
+and spoils another. A hint shows where a stone of the answer goes, or points at a placed stone
+that's in the way (wrong place, or not needed at all).
 
 ## Content
 
-- **Five chapters of ten gardens**, each teaching one idea with a hand-made or hand-picked first
+- **Six chapters of ten gardens**, each teaching one idea with a hand-made or hand-picked first
   garden and a one-line lesson, then climbing in difficulty:
   I First Light (single-time wishes), II High Sun (two-time wishes), III The Long Day (ruins,
-  ponds, ferns), IV Lichen (counting), V Nightfall (lanterns, moonflowers). A chapter opens
-  when six gardens of the one before are done.
+  ponds, ferns), IV Lichen (counting), V Nightfall (lanterns, moonflowers), VI Fallow (a stone
+  to spare in every garden: a tall one or a middling one the answer doesn't need). A chapter
+  opens when six gardens of the one before are done.
 - **Today's garden:** a new garden every day, the same for everyone, made in advance for
-  1,131 days (29 Nov 2026 to the end of 2029). Gentle on Monday, hardest at the weekend.
-  Streaks, best times, and a share line.
+  1,131 days (29 Nov 2026 to the end of 2029). Gentle on Monday, hardest at the weekend, and
+  a stone to spare every Wednesday (said up front). Streaks, best times, and a share line.
 
 Gardens are made backwards (`src/engine/generate.ts`): stand the stones, see where every shadow
 falls, plant a flower on every free tile wanting exactly what it gets, then pull flowers out one
-at a time while the answer stays unique. `scripts/levels.ts` builds the chapters and dailies;
-`scripts/verify.ts` re-checks every shipped garden.
+at a time while the answer stays unique. For a stone to spare, the answer simply doesn't use it,
+and uniqueness (stones in the basket counted) forces it to have no harmless tile; such gardens
+need more flowers. `scripts/levels.ts` builds the chapters and dailies; `scripts/verify.ts`
+re-checks every shipped garden, and `scripts/audit-spare.ts` checks, two independent ways, that
+no garden can be finished with fewer pieces than its answer uses. (The rule changed on day one
+from "place every stone": all 50 gardens and 1,131 dailies already shipped were audited and none
+had a second answer with a stone left over, so none changed.)
 
 ## Look and sound
 

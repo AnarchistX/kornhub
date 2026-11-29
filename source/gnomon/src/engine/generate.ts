@@ -1,10 +1,12 @@
 // Gardens are made backwards: stand the stones somewhere, see where their shadows fall through the
 // day, plant a flower on every free tile that wants exactly what it gets, then pull flowers out one
 // by one for as long as the answer stays unique. What's left is a small set of clues with one
-// solution.
+// solution. A garden is finished the moment every plant is happy, so "unique" counts answers that
+// leave stones in the basket too; a garden can also be made with a stone to spare, one the answer
+// doesn't use and that has nowhere harmless to stand.
 import { bits, lightMap, shadeMap, type Fixed, type Plant, type Puzzle, type Tile } from './garden';
 import { rng, shuffle, type Rng } from './rng';
-import { solve } from './solve';
+import { solve, type SolveResult } from './solve';
 
 export interface Spec {
   w: number;
@@ -21,7 +23,8 @@ export interface Spec {
   maxSunShare?: number;
   minPlants?: number;
   maxPlants?: number;
-  /** Every stone has to matter: reject gardens where the solution leaves a stone unconstrained. */
+  /** Stones offered that the answer doesn't use: how many (picked at random), or which heights. */
+  spare?: number | number[];
 }
 
 const pick = <T>(r: Rng, xs: T[]) => xs[Math.floor(r() * xs.length)];
@@ -63,8 +66,18 @@ function attemptOnce(spec: Spec, r: Rng, id: string): Puzzle | null {
     taken[t] = 1;
     fixed.push({ at: t, kind: 'ruin', h: 1 + Math.floor(r() * 2) });
   }
+  // the answer's stones: all of them, or all but the spare ones
+  const used = spec.stones.slice();
+  if (Array.isArray(spec.spare)) {
+    for (const h of spec.spare) {
+      const k = used.indexOf(h);
+      if (k < 0) throw new Error(`no stone of height ${h} to spare`);
+      used.splice(k, 1);
+    }
+  } else for (let i = 0; i < (spec.spare ?? 0); i++) used.splice(Math.floor(r() * used.length), 1);
+  const spare = used.length < spec.stones.length;
   const stones: { at: Tile; h: number }[] = [];
-  for (const sh of spec.stones) {
+  for (const sh of used) {
     const t = freeTile();
     if (t < 0) return null;
     taken[t] = 1;
@@ -96,9 +109,11 @@ function attemptOnce(spec: Spec, r: Rng, id: string): Puzzle | null {
   }
   if (base.lanterns && !cands.some((c) => c.moon)) return null;
 
-  // with every candidate planted, the hidden answer must be the only one
+  // with every candidate planted, the hidden answer must be the only one. When the answer uses every
+  // stone, the quick check only compares layouts that use every stone too; the finished garden is
+  // checked against the full rule at the end (see `loose`)
   let plants = cands.slice();
-  const check = (ps: Plant[]) => solve({ ...base, plants: ps }, 2, 600_000);
+  const check = (ps: Plant[]): SolveResult => solve({ ...base, plants: ps }, 2, spare ? 2_000_000 : 600_000, spare);
   const full = check(plants);
   if (full.count !== 1 || !full.complete) return null;
 
@@ -119,13 +134,22 @@ function attemptOnce(spec: Spec, r: Rng, id: string): Puzzle | null {
 
   const final: Puzzle = { ...base, plants: plants.sort((a, b) => a.at - b.at), solution: { stones, lanterns } };
   final.diff = rate(final);
+  // could it also be finished with a stone or lantern left in the basket? Then it has two answers
+  // under the game's rule: callers must skip it
+  if (!spare) {
+    const strict = solve(final, 2, 20_000_000, true);
+    if (strict.count !== 1 || !strict.complete) final.loose = true;
+  }
   return final;
 }
 
-/** How hard a garden is: how much a plain search has to try, plus size and clue count. */
+/** How hard a garden is: how much a plain search has to try. */
 export function rate(p: Puzzle): number {
-  const res = solve({ ...p }, 2, 4_000_000);
+  const res = solve({ ...p }, 2, 4_000_000, hasSpare(p));
   return Math.round(Math.log2(1 + res.nodes) * 10) / 10;
 }
+
+/** Does the garden's answer leave a stone (or lantern) in the basket? */
+const hasSpare = (p: Puzzle) => !!p.solution && (p.solution.stones.length < p.stones.length || p.solution.lanterns.length < p.lanterns);
 
 export { pick };

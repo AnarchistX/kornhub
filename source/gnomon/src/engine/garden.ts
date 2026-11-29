@@ -2,7 +2,8 @@
 // garden: in the morning the sun is in the east and shadows fall west; at noon it is high over
 // the far side and short shadows fall toward you (south); in the evening they fall east. A stone's shadow is as long as the stone is tall (half that, rounded
 // up, at noon). At night only lanterns give light, two tiles each way, stopped by stones.
-// Every plant wants a particular pattern of sun and shade through the day.
+// Every plant wants a particular pattern of sun and shade through the day. A garden is finished the
+// moment every plant is happy, whether or not every stone has been used.
 
 export const MORNING = 0;
 export const NOON = 1;
@@ -39,6 +40,8 @@ export interface Puzzle {
   solution?: Layout;
   name?: string;
   diff?: number; // how hard the solver found it
+  /** Made by the generator but unusable: another answer leaves a stone in the basket. */
+  loose?: boolean;
 }
 
 export interface Layout {
@@ -108,13 +111,15 @@ export function plantHappy(pl: Plant, shade: Uint8Array, light: Uint8Array | nul
   return s === pl.shade;
 }
 
-/** Is the garden finished: every plant happy? */
+/** Is the garden finished: every plant happy? Stones and lanterns left in the basket don't matter. */
 export function solved(p: Puzzle, lay: Layout): boolean {
-  if (lay.stones.length !== p.stones.length || lay.lanterns.length !== p.lanterns) return false;
   const sh = shadeMap(p, lay.stones);
   const li = p.lanterns ? lightMap(p, lay.stones, lay.lanterns) : null;
   return p.plants.every((pl) => plantHappy(pl, sh, li));
 }
+
+/** How many stones the garden's answer leaves in the basket. */
+export const spareStones = (p: Puzzle) => (p.solution ? p.stones.length - p.solution.stones.length : 0);
 
 /** Tiles where nothing can be placed: plants, ruins, ponds. */
 export function blocked(p: Puzzle): Uint8Array {

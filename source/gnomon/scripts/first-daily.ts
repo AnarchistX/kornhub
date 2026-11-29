@@ -10,7 +10,7 @@ const data = JSON.parse(readFileSync(path, 'utf8'));
 let best = null as ReturnType<typeof generate>;
 for (let k = 0; k < 12; k++) {
   const p = generate({ w: 6, h: 6, stones: [3, 2, 1], patterns: [0, 1, 2, 4, 3, 5, 6], maxSunShare: 0.4, minPlants: 4, maxPlants: 6 }, mix('daily-first', k));
-  if (p && (!best || Math.abs((p.diff ?? 0) - 9) < Math.abs((best.diff ?? 0) - 9))) best = p;
+  if (p && !p.loose && (!best || Math.abs((p.diff ?? 0) - 9) < Math.abs((best.diff ?? 0) - 9))) best = p;
 }
 if (!best) throw new Error('no first garden');
 const pk = {
@@ -24,7 +24,7 @@ const pk = {
   a: [best.solution!.stones.map((s) => [s.at, s.h]), best.solution!.lanterns],
   d: best.diff,
 };
-const check = solve(unpack(pk as never), 3, 40_000_000);
+const check = solve(unpack(pk as never), 3, 40_000_000, true);
 if (check.count !== 1) throw new Error('first garden not unique');
 data.days[0] = pk;
 writeFileSync(path, JSON.stringify(data));

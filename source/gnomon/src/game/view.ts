@@ -83,6 +83,18 @@ export const PALETTES: Palette[] = [
       [hex('#0e1333'), hex('#262c5c')],
     ],
   },
+  // VI Fallow: heather and stubble, late in the year
+  {
+    grass: [hex('#b4bd88'), hex('#a7b17c')],
+    soil: hex('#6e5040'),
+    rock: hex('#c4b6a6'),
+    sky: [
+      [hex('#e3b4c0'), hex('#f6e4e6')],
+      [hex('#a9c9e0'), hex('#eef4f7')],
+      [hex('#e69a76'), hex('#f5d3b6')],
+      [hex('#1a1638'), hex('#352f66')],
+    ],
+  },
   // daily: sage and slate
   {
     grass: [hex('#99c7a8'), hex('#8dbb9c')],
@@ -155,7 +167,8 @@ export class GardenView {
   showFree = false;
   /** Push the garden sideways, as a share of the width (for the share image). */
   shiftX = 0;
-  hint: { at: Tile; until: number } | null = null;
+  /** A hint: a ring where a piece belongs, or (lift) on a piece that's in the way. */
+  hint: { at: Tile; until: number; lift?: boolean } | null = null;
   onHappyChange?: (i: number, happy: boolean) => void;
 
   constructor(
@@ -493,15 +506,39 @@ export class GardenView {
 
     // the piece being placed
     if (this.ghost) this.drawGhost(this.ghost);
-    // a hint: a ring on the tile where a stone belongs
+    // a hint: a ring on the tile where a stone belongs, or a rose ring and a rising arrow over a
+    // piece that should come back to the basket
     if (this.hint && this.t < this.hint.until) {
-      const [cx, cy] = this.P((this.hint.at % p.w) + 0.5, Math.floor(this.hint.at / p.w) + 0.5);
+      const hn = this.hint;
+      const [cx, cy] = this.P((hn.at % p.w) + 0.5, Math.floor(hn.at / p.w) + 0.5);
       const k2 = 0.5 + 0.5 * Math.sin(this.t * 5);
-      c.strokeStyle = `rgba(255,255,255,${0.5 + 0.4 * k2})`;
+      c.strokeStyle = hn.lift ? `rgba(255,190,170,${0.6 + 0.35 * k2})` : `rgba(255,255,255,${0.5 + 0.4 * k2})`;
       c.lineWidth = Math.max(2, ts * 0.05);
       c.beginPath();
       c.ellipse(cx, cy, ts * (0.38 + 0.05 * k2), ts * this.K * (0.38 + 0.05 * k2), 0, 0, Math.PI * 2);
       c.stroke();
+      if (hn.lift) {
+        const st = this.layout.stones.find((x) => x.at === hn.at);
+        const top = cy - (st ? st.h * this.HZ * ts + ts * 0.18 : ts * 0.95) - ts * (0.22 + 0.1 * Math.abs(Math.sin(this.t * 3)));
+        const a = ts * 0.16;
+        c.save();
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.lineWidth = Math.max(2.5, ts * 0.07);
+        c.strokeStyle = 'rgba(70,40,40,0.25)';
+        c.beginPath();
+        c.moveTo(cx - a, top + a * 0.75 + 1.5);
+        c.lineTo(cx, top + 1.5);
+        c.lineTo(cx + a, top + a * 0.75 + 1.5);
+        c.stroke();
+        c.strokeStyle = 'rgba(255,236,228,0.95)';
+        c.beginPath();
+        c.moveTo(cx - a, top + a * 0.75);
+        c.lineTo(cx, top);
+        c.lineTo(cx + a, top + a * 0.75);
+        c.stroke();
+        c.restore();
+      }
     }
 
     // what each plant wants, always on top

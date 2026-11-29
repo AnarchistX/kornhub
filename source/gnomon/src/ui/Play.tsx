@@ -16,11 +16,15 @@ export interface PlayProps {
   onSolved: (time: number, hints: number) => void;
   onProgress: (l: Layout) => void;
   next?: { label: string; go: () => void } | null;
-  share?: (time: number, hints: number) => string;
+  share?: (time: number, hints: number, spare: number) => string;
   streak?: number;
 }
 
 const TIMES = ['Morning', 'Noon', 'Evening', 'Night'];
+const COUNT = ['No', 'A', 'Two', 'Three', 'Four', 'Five'];
+
+/** "A stone to spare", "Two stones to spare". */
+export const spareLine = (n: number) => `${COUNT[n] ?? n} stone${n === 1 ? '' : 's'} to spare`;
 
 function StoneGlyph({ h }: { h: number }) {
   const top = 30 - h * 7;
@@ -56,7 +60,9 @@ export function Play(props: PlayProps) {
   const history = useRef<Layout[]>([]);
   const [time, setTimeState] = useState(0);
   const [sel, setSel] = useState<Piece | null>(null);
-  const [won, setWon] = useState<{ time: number; hints: number } | null>(null);
+  const [won, setWon] = useState<{ time: number; hints: number; spare: number } | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef(0);
   const [lessonOpen, setLessonOpen] = useState(!!props.lesson);
   const [copied, setCopied] = useState(false);
   const hints = useRef(0);
@@ -105,7 +111,9 @@ export function Play(props: PlayProps) {
       if (!wonRef.current && solved(p, next)) {
         wonRef.current = true;
         const secs = (performance.now() - started.current) / 1000;
+        const spare = p.stones.length - next.stones.length;
         setSel(null);
+        setToast(null);
         view.current!.ghost = null;
         view.current!.showFree = false;
         setTimeout(() => {
@@ -113,7 +121,7 @@ export function Play(props: PlayProps) {
           sound.solved();
         }, 350);
         setTimeout(() => {
-          setWon({ time: secs, hints: hints.current });
+          setWon({ time: secs, hints: hints.current, spare });
           props.onSolved(secs, hints.current);
         }, 3200);
       }
@@ -250,18 +258,57 @@ export function Play(props: PlayProps) {
     commit({ stones: [], lanterns: [] });
   };
 
+  const say = (msg: string) => {
+    setToast(msg);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 2800);
+  };
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  // a hint shows where a piece of the answer goes, or which placed piece has to come back first
   const hint = () => {
     if (wonRef.current || !p.solution) return;
     const l = layoutRef.current;
-    // a piece of the answer that isn't in place yet
-    const s = p.solution.stones.find((st) => !l.stones.some((x) => x.at === st.at && x.h === st.h));
-    const lt = s ? null : p.solution.lanterns.find((t) => !l.lanterns.includes(t));
-    const at = s ? s.at : lt;
-    if (at === undefined || at === null) return;
-    hints.current++;
-    view.current!.hint = { at, until: view.current!.clock + 3.2 };
-    setSel(s ? { kind: 'stone', h: s.h } : { kind: 'lantern' });
-    sound.tap();
+    const sol = p.solution;
+    const v = view.current!;
+    const show = (at: Tile, lift: boolean, msg?: string) => {
+      hints.current++;
+      v.hint = { at, until: v.clock + 3.2, lift };
+      if (lift) setSel(null);
+      if (msg) say(msg);
+      sound.tap();
+    };
+    const right = (x: { at: Tile; h: number }) => sol.stones.some((st) => st.at === x.at && st.h === x.h);
+    const occupied = (t: Tile) => l.stones.some((x) => x.at === t) || l.lanterns.includes(t);
+    // a stone of the answer that isn't in place yet
+    const s = sol.stones.find((st) => !l.stones.some((x) => x.at === st.at && x.h === st.h));
+    if (s) {
+      if (occupied(s.at)) return show(s.at, true, 'Lift this one: a stone belongs here.');
+      // none that tall left in the basket: one of them is standing in the wrong place
+      if (l.stones.filter((x) => x.h === s.h).length >= p.stones.filter((h) => h === s.h).length) {
+        const wrong = l.stones.find((x) => x.h === s.h && !right(x));
+        if (wrong) return show(wrong.at, true, 'This stone belongs somewhere else.');
+      }
+      show(s.at, false);
+      setSel({ kind: 'stone', h: s.h });
+      return;
+    }
+    const lt = sol.lanterns.find((t) => !l.lanterns.includes(t));
+    if (lt !== undefined) {
+      if (occupied(lt)) return show(lt, true, 'Lift this one: a lantern belongs here.');
+      if (l.lanterns.length >= p.lanterns) {
+        const wrong = l.lanterns.find((t) => !sol.lanterns.includes(t));
+        if (wrong !== undefined) return show(wrong, true, 'This lantern belongs somewhere else.');
+      }
+      show(lt, false);
+      setSel({ kind: 'lantern' });
+      return;
+    }
+    // the whole answer is in place, so something extra is spoiling it
+    const extra = l.stones.find((x) => !right(x));
+    if (extra) return show(extra.at, true, 'This stone isn’t needed.');
+    const extraL = l.lanterns.find((t) => !sol.lanterns.includes(t));
+    if (extraL !== undefined) show(extraL, true, 'This lantern isn’t needed.');
   };
 
   // keys on a desktop: 1–4 for the time of day, Z to undo, H for a hint, Esc to put a stone down
@@ -281,7 +328,7 @@ export function Play(props: PlayProps) {
   }, [night]);
 
   const stoneKinds = [...left.stones.keys()].sort((a, b) => a - b);
-  const shareText = won && props.share ? props.share(won.time, won.hints) : null;
+  const shareText = won && props.share ? props.share(won.time, won.hints, won.spare) : null;
 
   return (
     <div className="screen play">
@@ -321,10 +368,23 @@ export function Play(props: PlayProps) {
             <span className="ok">Got it</span>
           </button>
         )}
+        {toast && !won && (
+          <div className="toast" role="status">
+            {toast}
+          </div>
+        )}
         {won && (
           <div className="won">
             <div className="kicker">{props.kicker}</div>
             <h2>The garden is content.</h2>
+            {won.spare > 0 && (
+              <p className="spare">
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path d="M12 2 C12.6 8.2 15.8 11.4 22 12 C15.8 12.6 12.6 15.8 12 22 C11.4 15.8 8.2 12.6 2 12 C8.2 11.4 11.4 8.2 12 2 Z" />
+                </svg>
+                {spareLine(won.spare)}
+              </p>
+            )}
             <p className="muted">
               {clock(won.time)}
               {won.hints ? ` · ${won.hints} hint${won.hints > 1 ? 's' : ''}` : ''}

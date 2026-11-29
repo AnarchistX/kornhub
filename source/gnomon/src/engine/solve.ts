@@ -1,5 +1,7 @@
 // Counts the ways to finish a garden, up to a limit. Used to make sure every puzzle has exactly one
-// answer, to rate how hard it is, and to give hints.
+// answer, to rate how hard it is, and to give hints. With `spare`, stones and lanterns may also stay
+// in the basket (the game's rule: a garden is finished the moment every plant is happy); without
+// it, every piece must be placed.
 import { blocked, castInto, LANTERN_REACH, noonLen, type Layout, type Puzzle, type Tile } from './garden';
 
 export interface SolveResult {
@@ -10,7 +12,7 @@ export interface SolveResult {
   complete: boolean;
 }
 
-export function solve(p: Puzzle, limit = 2, maxNodes = 4_000_000): SolveResult {
+export function solve(p: Puzzle, limit = 2, maxNodes = 4_000_000, spare = false): SolveResult {
   const W = p.w;
   const H = p.h;
   const N = W * H;
@@ -118,6 +120,7 @@ export function solve(p: Puzzle, limit = 2, maxNodes = 4_000_000): SolveResult {
   // night: lanterns on free tiles so every moonflower is lit
   const lanternsFor = (): void => {
     if (p.lanterns === 0) {
+      if (moons.length) return;
       count++;
       if (!first) first = { stones: placed.map((s) => ({ ...s })), lanterns: [] };
       return;
@@ -151,13 +154,19 @@ export function solve(p: Puzzle, limit = 2, maxNodes = 4_000_000): SolveResult {
       litBy.set(l, set);
     }
     const chosen: Tile[] = [];
+    const allLit = () => moons.every((m) => chosen.some((l) => litBy.get(l)!.has(m)));
+    const found = () => {
+      count++;
+      if (!first) first = { stones: placed.map((s) => ({ ...s })), lanterns: [...chosen] };
+    };
     const rec2 = (k: number, from: number) => {
       if (count >= limit) return;
       nodes++;
+      // with spare lanterns allowed, any set that lights every moonflower is an answer (and each
+      // lantern added to it is another, since light never hurts)
+      if (spare && allLit()) found();
       if (k === p.lanterns) {
-        for (const m of moons) if (!chosen.some((l) => litBy.get(l)!.has(m))) return;
-        count++;
-        if (!first) first = { stones: placed.map((s) => ({ ...s })), lanterns: [...chosen] };
+        if (!spare && allLit()) found();
         return;
       }
       for (let j = from; j < free.length; j++) {
@@ -190,6 +199,12 @@ export function solve(p: Puzzle, limit = 2, maxNodes = 4_000_000): SolveResult {
       for (let j = 0; j < fp.length; j += 2) cnt[fp[j + 1]][fp[j]]--;
       occ[at] = 0;
       if (count >= limit) return;
+    }
+    // or leave this stone, and the rest of the stones this tall, in the basket
+    if (spare) {
+      let j = k + 1;
+      while (j < hs.length && hs[j] === h) j++;
+      if (feasible(j)) rec(j, 0);
     }
   };
   rec(0, 0);

@@ -1,10 +1,10 @@
 // Screens: the title over a living garden, the chapters, a garden to solve, today's garden, settings.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CHAPTERS, daily, dayIndex, ROMAN } from '../content';
-import type { Layout, Puzzle } from '../engine/garden';
+import { CHAPTERS, DAILY_PALETTE, daily, dayIndex, ROMAN } from '../content';
+import { spareStones, type Layout, type Puzzle } from '../engine/garden';
 import { GardenView } from '../game/view';
 import { sound } from '../game/audio';
-import { Play } from './Play';
+import { Play, spareLine } from './Play';
 import { clock, load, save, streak, type Saved } from './store';
 import './app.css';
 
@@ -19,6 +19,7 @@ const LESSONS: Record<string, string> = {
   'long-day-1': 'Old ruins cast shadows too, and can’t be moved. Nothing stands in a pond. A fern wants shade all day.',
   'lichen-1': 'Lichen only counts. It wants shade exactly that many times a day, in any order. The pips show how many it has.',
   'nightfall-1': 'After dark only lanterns give light, two tiles each way. Stones stop the light. Moonflowers want lantern light at night.',
+  'fallow-1': 'You won’t always need every stone. A garden is finished the moment every plant is happy, whatever is left in the basket.',
 };
 
 const unlocked = (sv: Saved, ch: number) => ch === 0 || CHAPTERS[ch - 1].levels.filter((l) => sv.solved[l.id]).length >= 6;
@@ -103,9 +104,10 @@ export function App() {
       <Play
         key={today.id}
         puzzle={today}
-        palette={5}
+        palette={DAILY_PALETTE}
         kicker={`Today’s garden · №${todayIx + 1}`}
         title={date}
+        lesson={spareStones(today) ? `${spareLine(spareStones(today))} today: the garden won’t need every one.` : undefined}
         initial={sv.wip[today.id]}
         onBack={() => setRoute({ s: 'title' })}
         onProgress={(l: Layout) => update((s) => ({ ...s, wip: { ...s.wip, [today.id]: l } }))}
@@ -117,8 +119,8 @@ export function App() {
           })
         }
         streak={st2}
-        share={(time, hints) =>
-          `Gnomon №${todayIx + 1} — the garden is content in ${clock(time)}${hints ? `, ${hints} hint${hints > 1 ? 's' : ''}` : ', no hints'}${st2 > 1 ? ` · ${st2}-day streak` : ''} 🌿\nkxrnage.com/gnomon`
+        share={(time, hints, spare) =>
+          `Gnomon №${todayIx + 1} — the garden is content in ${clock(time)}${hints ? `, ${hints} hint${hints > 1 ? 's' : ''}` : ', no hints'}${spare ? `, ${spareLine(spare).toLowerCase()}` : ''}${st2 > 1 ? ` · ${st2}-day streak` : ''} 🌿\nkxrnage.com/gnomon`
         }
       />
     );
@@ -299,7 +301,7 @@ function Settings({ sv, update, onBack }: { sv: Saved; update: (f: (s: Saved) =>
         </div>
         <div className="card prose">
           <h2>How to play</h2>
-          <p>Place every stone so each plant gets the sun and shade it wants through the day.</p>
+          <p>Place stones so every plant gets the sun and shade it wants through the day. A garden is finished the moment every plant is happy, even if a stone is left in the basket.</p>
           <p>
             <b>Shadows</b> fall away from the sun: west in the morning, toward you at noon, east in the evening. A stone’s shadow is as long as the stone is tall, and half that (rounded up) at noon.
             Count the notches to see how tall a stone is.
