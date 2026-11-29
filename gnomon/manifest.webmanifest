@@ -1,7 +1,7 @@
 {
   "name": "Gnomon",
   "short_name": "Gnomon",
-  "description": "Stones, shadows, and a garden.",
+  "description": "Master the light.",
   "start_url": "/gnomon/",
   "scope": "/gnomon/",
   "display": "standalone",

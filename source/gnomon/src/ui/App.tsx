@@ -135,7 +135,7 @@ export function App() {
         <LiveGarden fixed={0.35} />
         <div className="og-text">
           <h1 className="logo">Gnomon</h1>
-          <p className="tag">Stones, shadows, and a garden</p>
+          <p className="tag">Master the light</p>
         </div>
       </div>
     );
@@ -151,7 +151,7 @@ export function App() {
       </a>
       <div className="title-block">
         <h1 className="logo">Gnomon</h1>
-        <p className="tag">A garden of light and shadow</p>
+        <p className="tag">Master the light</p>
       </div>
       <div className="title-menu">
         <button className="btn primary big" onClick={() => go({ s: 'play', ...nextUp })}>
