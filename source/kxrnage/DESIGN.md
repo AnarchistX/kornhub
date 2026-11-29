@@ -1,0 +1,115 @@
+# KXRNAGE — design
+
+Story and world: see `LORE.md`. This doc is how the game plays, and what the first playable
+build (one night as Kaz) contains. Numbers are starting points for tuning.
+
+## The loop
+
+- **A night is a run.** Dusk to dawn (11 p.m. to 6 a.m.), about 40 minutes. You cross the city
+  stop by stop on a transit map, choosing your route. Fights, a botánica (shop), an all-night
+  diner (rest), payphones and séances (events), a rival reader (elite), and a boss at the end
+  of the line. Die and the night is over; win and the story moves on.
+- **Your deck is the night.** You start with a small deck. Every fight you win, you raise one
+  of the dead you killed into it. By dawn your deck is the people you met on the way.
+- **Between nights:** a story scene and the late-night channel (fake commercials, bumps), then
+  unlocks (new cards in the pool, keepsakes, the next night).
+
+## A fight
+
+You against another reader (or the dead of a place, played by the same rules).
+
+- **Nerve** is your life. It carries across the night; the diner restores some. The opponent's
+  Nerve is per fight. Bring it to 0 to win.
+- **The table** has three lanes. Each lane has a **front** and a **back** space on each side.
+- **The dead** (units) have **Power** and **Hold**. Damage stays. At 0 Hold a unit dies and
+  leaves a **corpse** in its lane; its card goes to its owner's discard pile.
+- **Rites** (spells) do one thing and go to the discard pile.
+- **Breath** pays for cards: 2 on your first turn, one more each turn, up to 5.
+- **Corpses** are fuel. Each lane keeps a count, shared by both sides. A card with **Feed N**
+  eats N corpses from the lane it's played into (rites: from any lanes).
+- **Your turn:** gain Breath, draw 2 (you start with 5 in hand), play cards, end the turn.
+  Then each of your **front** units strikes, left to right: its Power hits the enemy front unit
+  in its lane, or the enemy reader if that space is empty. Back units don't strike; they wait
+  and support. At the end of every turn, a back unit with an empty space in front steps up.
+- **No retaliation:** each side's units strike at the end of their own turn.
+- **Their turn** is the same. The opponent holds a real hand you can't see, but you see their
+  **tells**: the spaces they mean to fill next turn, and whether a rite is coming. Reading
+  effects turn tells into the actual cards.
+- Hand limit 8; deck reshuffles from the discard pile when empty.
+
+### Keywords (first set)
+
+- **Guard** — enemy strikes at your reader in the neighbouring lanes hit this unit instead.
+- **Reach** — strikes from the back space too.
+- **Pierce** — strikes past the front unit: hits the back unit, or the reader if there is none.
+- **Restless** — the first time it dies, it gets back up with 1 Hold.
+- **Drown** — a unit it damages can't strike on its next turn.
+- **Mark** — a marked unit takes double damage from strikes.
+- **Feed N** — eats N corpses when played.
+- **Bought** — paid with cash ($) instead of Breath.
+
+### Kaz, the broker
+
+- **Cash ($)** is the night's money, for the botánica and for Kaz's Pentacles cards in fights.
+  Spending it to win a fight means less to spend at the shop.
+- **Commission:** +$1 whenever an enemy unit dies.
+- **Leverage** (Margin and friends): Breath now, paid back next turn.
+- **Buying the dead:** some cards take control of an enemy unit for cash.
+- Starts with 40 Nerve, $25, and 10 cards.
+
+## After a fight
+
+- **Raise:** pick one enemy card that died in the fight and add it to your deck (or don't).
+- **Cash:** about $15–25 (more from rivals).
+- Rivals also drop a **keepsake** (a passive charm); bosses offer a **Major Arcana**.
+
+## The night map
+
+- A transit map in the style of an old CTA map: rows of stops from the start to the boss, two
+  or three choices per row, connected by line segments. Each stop is a real place on the way.
+- Stop types: **Fight**, **Rival** (elite), **Botánica** (buy cards and keepsakes, burn a card
+  out of your deck), **Diner** (rest: heal 30%, or sit with a card: upgrade it), **Payphone**
+  (event), **Séance** (an event or a fight), **Boss**.
+- The clock moves about half an hour per stop; dawn is the boss.
+
+## Night 1 — Last Train Home (the first playable build)
+
+Kaz, December 1993. A client dies on the phone at 10:58 p.m., and the dead come up from the
+basements of LaSalle Street. Kaz has to get home to Back of the Yards. The route runs from the
+Board of Trade through Lower Wacker, Maxwell Street, the river and Bridgeport to the
+stockyards gate, where the **Hog Butcher for the World** is waiting. (The phrase is Carl
+Sandburg's, from *Chicago*, 1914.)
+
+- About 9 stops: ~5 fights, a rival (Precinct Captain Hennessy of the Machine), a botánica,
+  a diner, a payphone or two, the boss.
+- Content for the slice: Kaz's 10-card starter deck, ~16 kinds of enemy dead (all raisable),
+  ~20 cards for sale, 4 Major Arcana, ~8 keepsakes, ~6 events, intro and ending scenes, and a
+  late-night commercial break after dawn.
+
+## Look
+
+- 80% print: cards are black engravings on bone paper with blood red as the only colour (SVG:
+  hatching, stipple, anatomical motifs, ornate frames). Menus are Y2K/PS2-era: condensed type,
+  thin rules, translucent panels, scanlines.
+- 20% pixel: the city behind the table (skyline, the El, snow under sodium lights) as dark
+  pixel art in parallax layers.
+- 2.5D: the table is tilted in perspective; cards have depth and tilt toward the pointer; the
+  backdrop moves with the pointer or the phone.
+- All text in English. Swearing censored with asterisks.
+
+## Sound
+
+All synthesized in the browser: deep house in fights (Rhodes chords, warm kick, vinyl
+crackle), smooth late-night music in menus, jungle for the boss, ambient on the map. Card,
+strike, death and raise sounds.
+
+## Tech
+
+- Vite + React + TypeScript, like the other games. Built into the site's `/kxrnage/` folder.
+- `src/engine`: seeded RNG, card definitions, the fight rules as pure functions that emit an
+  event log (the screen animates the log), the opponent's AI (greedy with lookahead, planned
+  a turn ahead to make the tells), the night map, the run state.
+- `src/content`: cards, enemies, encounters, events, story text.
+- `src/art`: the engraving kit and the pixel backdrops. `src/audio`: the synth.
+- Saves in the browser: the night in progress (resume anywhere) and unlocks.
+- `scripts/sim.ts` plays thousands of fights with a bot to tune difficulty.

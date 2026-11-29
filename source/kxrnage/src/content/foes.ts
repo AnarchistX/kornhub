@@ -1,0 +1,169 @@
+// Who you fight on the first night: the dead of each place, one rival reader from the Machine,
+// and the thing waiting at the stockyards gate.
+import type { Ctx } from '../engine/types';
+
+export interface Foe {
+  id: string;
+  name: string;
+  tier: 'fight' | 'elite' | 'boss';
+  nerve: number;
+  deck: string[]; // card ids; a trailing + means upgraded
+  opening?: string[]; // cards it draws first
+  lanes?: string[];
+  breath?: number; // extra Breath every turn
+  cash: [number, number];
+  portrait: string; // art motif
+  intro: string;
+  start?: (c: Ctx) => void;
+  endTurn?: (c: Ctx) => void;
+}
+
+const F: Record<string, Foe> = {};
+const add = (f: Foe) => (F[f.id] = f);
+
+export function foe(id: string): Foe {
+  const f = F[id];
+  if (!f) throw new Error(`no foe ${id}`);
+  return f;
+}
+export const allFoes = () => Object.values(F);
+
+add({
+  id: 'basement',
+  name: 'The Flooded Basement',
+  tier: 'fight',
+  nerve: 18,
+  deck: ['drowned-temp', 'drowned-temp', 'drowned-temp', 'river-hand', 'river-hand', 'river-hand+', 'the-soaked', 'ward-voter', 'undertow'],
+  lanes: ['the file room', 'the stairwell', 'the boiler'],
+  cash: [12, 16],
+  portrait: 'drowned',
+  intro: 'The sub-basement flooded in April. The water went down. They didn’t.',
+});
+add({
+  id: 'lower-wacker',
+  name: 'Lower Wacker Drive',
+  tier: 'fight',
+  nerve: 20,
+  deck: ['wacker-thing', 'tunnel-rat', 'tunnel-rat', 'tunnel-rat+', 'alley-shiv', 'alley-shiv', 'alley-shiv+', 'river-hand', 'hit-man'],
+  lanes: ['the loading dock', 'the underpass', 'the river wall'],
+  cash: [14, 18],
+  portrait: 'eye',
+  intro: 'The street under the street. The city keeps things down here.',
+});
+add({
+  id: 'bond-pit',
+  name: 'The Bond Pit, After Hours',
+  tier: 'fight',
+  nerve: 21,
+  deck: ['floor-trader', 'floor-trader', 'floor-trader+', 'ward-voter', 'ward-voter', 'bagman', 'bagman', 'repo-man', 'cold-call'],
+  lanes: ['the pit', 'the steps', 'the board'],
+  cash: [16, 20],
+  portrait: 'trader',
+  intro: 'The bell rang at 2:00. Some of them never heard it.',
+});
+add({
+  id: 'maxwell',
+  name: 'Maxwell Street',
+  tier: 'fight',
+  nerve: 22,
+  deck: ['hot-dog-man', 'alley-shiv', 'alley-shiv', 'tunnel-rat', 'tunnel-rat', 'furnace-boy', 'furnace-boy+', 'cinders', 'repo-man'],
+  lanes: ['the stalls', 'the street', 'the alley'],
+  cash: [14, 18],
+  portrait: 'hotdog',
+  intro: 'Everything’s for sale on Maxwell Street. Tonight the stalls are selling back.',
+});
+add({
+  id: 'platform',
+  name: 'Roosevelt Platform',
+  tier: 'fight',
+  nerve: 23,
+  deck: ['third-rail', 'third-rail', 'third-rail+', 'furnace-boy', 'furnace-boy', 'ash-widow', 'el-conductor', 'cinders', 'ward-voter'],
+  lanes: ['the stairs', 'the platform', 'the tracks'],
+  cash: [14, 18],
+  portrait: 'burned',
+  intro: 'The last train left at 1:12. The platform isn’t empty.',
+});
+add({
+  id: 'bridgeport',
+  name: 'Bridgeport, 3 a.m.',
+  tier: 'fight',
+  nerve: 23,
+  deck: ['hit-man', 'hit-man', 'alley-shiv', 'alley-shiv', 'precinct-worker', 'ward-voter', 'ward-voter', 'the-soaked', 'goofer-dust', 'war-water'],
+  lanes: ['the tavern', 'the corner', 'the parish'],
+  cash: [16, 20],
+  portrait: 'fedora',
+  intro: 'Five mayors came from Bridgeport. So did the men who buried what the mayors didn’t want found.',
+});
+add({
+  id: 'river',
+  name: 'The River, Running Backwards',
+  tier: 'fight',
+  nerve: 22,
+  deck: ['river-hand', 'river-hand', 'river-hand+', 'the-soaked', 'the-soaked', 'drowned-temp', 'drowned-temp', 'undertow', 'hit-man'],
+  lanes: ['the bank', 'the bridge', 'the water'],
+  cash: [14, 18],
+  portrait: 'hand',
+  intro: 'In 1900 the city turned the river around. Things put in it come back.',
+});
+
+// ---------------------------------------------------------------- rival
+
+add({
+  id: 'hennessy',
+  name: 'Precinct Captain Hennessy',
+  tier: 'elite',
+  nerve: 34,
+  breath: 1,
+  deck: [
+    'ward-voter',
+    'ward-voter',
+    'ward-voter+',
+    'precinct-worker',
+    'precinct-worker+',
+    'floor-trader',
+    'floor-trader+',
+    'patronage',
+    'patronage',
+    'get-out-the-vote',
+    'envelope',
+    'hit-man',
+    'war-water',
+  ],
+  opening: ['get-out-the-vote'],
+  lanes: ['the polling place', 'the precinct', 'the bar'],
+  cash: [30, 36],
+  portrait: 'captain',
+  intro: 'Fifty-first Ward. He’s been registering the dead since Truman. He’d like a word about your vote.',
+});
+
+// ---------------------------------------------------------------- boss
+
+add({
+  id: 'butcher',
+  name: 'Hog Butcher for the World',
+  tier: 'boss',
+  nerve: 40,
+  breath: 1,
+  deck: ['stockyard-hog', 'stockyard-hog', 'stockyard-hog+', 'carcass', 'kill-floor-man', 'kill-floor-man', 'hook', 'render', 'the-butcher', 'furnace-boy', 'furnace-boy'],
+  opening: ['stockyard-hog', 'carcass'],
+  lanes: ['the pens', 'the kill floor', 'the gate'],
+  cash: [0, 0],
+  portrait: 'butcher',
+  intro: 'The Union Stock Yards closed in 1971. Nobody told the kill floor.',
+  start: (c) => {
+    for (let l = 0; l < 3; l++) c.addCorpses(l, 1);
+  },
+  endTurn: (c) => {
+    // the pens refill: wherever three corpses pile up, a hog gets up for him
+    for (let l = 0; l < 3; l++) {
+      if (c.f.lanes[l].corpses >= 3 && (!c.at(1, l, 0) || !c.at(1, l, 1))) {
+        c.takeCorpses(l, 3);
+        c.summon('stockyard-hog', 1, l);
+        c.say('Three corpses in the pens. A hog gets up.');
+      }
+    }
+  },
+});
+
+/** The ordinary fights of the first night, roughly easiest to hardest. */
+export const NIGHT1_FIGHTS = ['basement', 'lower-wacker', 'bond-pit', 'maxwell', 'platform', 'river', 'bridgeport'];

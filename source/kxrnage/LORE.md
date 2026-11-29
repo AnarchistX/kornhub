@@ -148,7 +148,7 @@ are placeholders.
   the meter (a resource that grows every turn you hold it).
 - **Her question:** where do the dead actually go?
 
-### Andre Fields — the Psychic (the Major Arcana)
+### Ja'Monte Washington — the Psychic (the Major Arcana)
 
 - 20, from Englewood on the South Side. Sophomore at UIC on a partial scholarship, studying
   accounting. Works the overnight shift on a 1-900 psychic line out of a strip-mall office on
@@ -160,7 +160,7 @@ are placeholders.
   things. So did he.
 - His grandmother came up from Mississippi with a deck of cards and set a plate for the dead
   at Sunday dinner. He used to be embarrassed by it.
-- The others have one kind of dead each. Andre hears from all of them, and from the city.
+- The others have one kind of dead each. Ja'Monte hears from all of them, and from the city.
 - **Plays like:** the Major Arcana. The only reader who can carry the city's big cards in
   numbers. Before each fight he lays a three-card spread (past, present, future) that bends
   the fight; he sees what's coming; and mid-fight the phone rings — a caller offering a deal,
@@ -169,10 +169,10 @@ are placeholders.
 
 ### How their stories cross
 
-- Kaz calls the line drunk at 3 a.m., and Andre reads him his own death.
+- Kaz calls the line drunk at 3 a.m., and Ja'Monte reads him his own death.
 - Birdie drives Kaz home the night something follows him out of the Board of Trade.
 - Lorraine catches the case when Kaz's boss is found in the river in dry clothes, and traces a
-  call from one of her victims to Andre's hotline.
+  call from one of her victims to Ja'Monte's hotline.
 - Birdie's dead fares start asking for Orion by name.
 - Teo's school sits on the tunnel junction the Exchange is digging toward.
 - All five are at the same 3 a.m. diner the night the lake freezes.
@@ -198,7 +198,7 @@ different seats and learn what each one knows.
 - Birdie: one dead fare after another asks for the same address on Wacker, the one that doesn't
   exist. It's on the old street level.
 - Teo: the boiler nearly goes out. Something knocks from under the school.
-- Andre: one of the dead callers is his grandmother, six years gone. She tells him not to go
+- Ja'Monte: one of the dead callers is his grandmother, six years gone. She tells him not to go
   downtown on the twentieth of March.
 
 **Act II — The Freeze (January–February)**
@@ -247,7 +247,7 @@ the news. That's where most of the Adult Swim humour lives.
 
 - Three lanes; corpses are fuel; you raise what you kill.
 - Enemies hold a real hand you can't see, but reading it is a power: Lorraine interrogates,
-  Andre sees ahead, and anyone can draw a card that shows what's coming.
+  Ja'Monte sees ahead, and anyone can draw a card that shows what's coming.
 
 ## Look and sound
 

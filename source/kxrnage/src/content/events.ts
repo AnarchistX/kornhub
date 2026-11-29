@@ -1,0 +1,310 @@
+// Payphones and séances: the strange little stops between fights. Each choice says what it costs
+// before you take it, unless the point is that you don't know.
+
+export interface EventApi {
+  rnd(): number;
+  hurt(n: number): void;
+  heal(n: number): void;
+  cash(n: number): void;
+  money(): number;
+  addCard(def: string, up?: boolean): void;
+  hasCard(def: string): boolean;
+  upgradeCard(def: string): boolean;
+  upgradeRandom(): string | null;
+  pick(kind: 'remove' | 'upgrade'): void;
+  fight(foe: string, bonusCash?: number): void;
+  keepsake(id: string): boolean;
+  hasKeepsake(id: string): boolean;
+}
+
+export interface Choice {
+  label: string;
+  hint?: string; // what it costs or gives, when that's known
+  can?: (a: EventApi) => boolean;
+  do: (a: EventApi) => string; // what happens, in a sentence or two
+}
+
+export interface Ev {
+  id: string;
+  kind: 'phone' | 'seance';
+  title: string;
+  text: string;
+  motif: string;
+  choices: Choice[];
+}
+
+const E: Record<string, Ev> = {};
+const add = (e: Ev) => (E[e.id] = e);
+export const event = (id: string) => E[id];
+export const allEvents = () => Object.values(E);
+
+add({
+  id: 'mother',
+  kind: 'phone',
+  title: 'Two Short, One Long',
+  motif: 'phone',
+  text: 'The payphone on the platform is ringing. You know the ring: two short, one long, the way your mother used to call the house. Your mother has been dead since 1986.',
+  choices: [
+    {
+      label: 'Answer it.',
+      hint: '−4 Nerve, a card from the river',
+      do: (a) => {
+        a.hurt(4);
+        a.addCard(a.rnd() < 0.5 ? 'undertow' : 'river-hand');
+        return 'She says your name the way she used to. She says she’s cold. She says the river’s in the walls now, Teddy, the river’s in all the walls. When you hang up your sleeve is wet to the elbow.';
+      },
+    },
+    {
+      label: 'Hang it up without listening.',
+      hint: 'Coins',
+      do: (a) => {
+        a.cash(10);
+        return 'The return slot coughs up coins. Old ones: Mercury dimes, a buffalo nickel, a 1919 penny gone green. Ten dollars, give or take. Nobody else on the platform looks up.';
+      },
+    },
+    {
+      label: 'Let it ring.',
+      do: () => 'It rings until the train comes. It’s still ringing when the doors close. It rings, very faintly, inside your coat, where you don’t keep a phone.',
+    },
+  ],
+});
+
+add({
+  id: 'hot-dog',
+  kind: 'phone',
+  title: 'No Ketchup',
+  motif: 'hotdog',
+  text: 'A hot dog stand is open at one in the morning, under a single bulb. The man behind the counter has been dead since 1959; you can tell because you can see the menu board through him. “Polish?” he says.',
+  choices: [
+    {
+      label: 'A Polish with everything.',
+      hint: '$4, +10 Nerve',
+      can: (a) => a.money() >= 4,
+      do: (a) => {
+        a.cash(-4);
+        a.heal(10);
+        return 'Onions, mustard, sport peppers. It’s the best thing you’ve eaten all year. You try not to think about which year it was made in.';
+      },
+    },
+    {
+      label: 'Ask for ketchup.',
+      hint: 'A fight',
+      do: (a) => {
+        a.fight('maxwell', 10);
+        return 'He goes very still. The grill stops hissing. Somewhere down the block, every stall on Maxwell Street opens at once.';
+      },
+    },
+    {
+      label: 'Keep walking.',
+      do: () => '“Your loss,” he says, to nobody, the way he’s said it every night since 1959.',
+    },
+  ],
+});
+
+add({
+  id: 'brother-lyle',
+  kind: 'phone',
+  title: 'Resurrection Hour',
+  motif: 'tv',
+  text: 'Every TV in the laundromat window is showing the same man: Brother Lyle, sweating through a white suit, holding up a bottle of lake water. “YOU,” he says, and points through the glass. “Man in the trench coat. Call now.”',
+  choices: [
+    {
+      label: 'Call the number.',
+      hint: '$15, burn a card from your deck',
+      can: (a) => a.money() >= 15,
+      do: (a) => {
+        a.cash(-15);
+        a.pick('remove');
+        return 'A woman takes your card number and says Brother Lyle will pray on it personally. Something in your deck goes quiet. You don’t remember which.';
+      },
+    },
+    {
+      label: 'Take a bottle from the display.',
+      hint: '−2 Nerve, Blessed Lake Water',
+      do: (a) => {
+        a.hurt(2);
+        a.addCard('lake-water');
+        return 'The label says DO NOT DRINK. The water says nothing. Something in it says your name, once, very quietly.';
+      },
+    },
+    {
+      label: 'Unplug the sets.',
+      do: () => 'You pull every plug in the place. Every set keeps playing. Brother Lyle smiles at you from all of them. You leave.',
+    },
+  ],
+});
+
+add({
+  id: 'pork-bellies',
+  kind: 'phone',
+  title: 'Bellies Are Up',
+  motif: 'pager',
+  text: 'Your pager goes off: BELLIES UP 911. You haven’t had a battery in it since Thanksgiving.',
+  choices: [
+    {
+      label: 'Buy.',
+      hint: '$15, could pay $35',
+      can: (a) => a.money() >= 15,
+      do: (a) => {
+        a.cash(-15);
+        if (a.rnd() < 0.6) {
+          a.cash(35);
+          return 'You call it in from a payphone that smells like the river. By the time you hang up you’re twenty dollars up. You don’t ask who filled the order.';
+        }
+        return 'Limit down before you’ve hung up. Somebody on the other end of the line laughs, wetly, and keeps your fifteen dollars.';
+      },
+    },
+    {
+      label: 'Sell short.',
+      hint: '+$12, and a Debt',
+      do: (a) => {
+        a.cash(12);
+        a.addCard('debt');
+        return 'You sell what you don’t own. You’re good at that. The pager buzzes once more: INTEREST.';
+      },
+    },
+    {
+      label: 'Throw it in the river.',
+      do: () => 'It beeps all the way down. It beeps after it hits the water. It’s still beeping when you’re two blocks away.',
+    },
+  ],
+});
+
+add({
+  id: 'commuter',
+  kind: 'phone',
+  title: 'Is This Wacker?',
+  motif: 'drowned',
+  text: 'A man sits down next to you on the El. He’s soaked through in December, and his shoes squelch. “Is this the stop for Wacker?” he asks. “I’ve been trying to get to Wacker since April.”',
+  choices: [
+    {
+      label: 'Tell him the truth: Wacker’s behind you.',
+      hint: 'He comes with you',
+      do: (a) => {
+        a.addCard('the-soaked');
+        return 'He nods, slowly, the way you nod at bad news you already knew. At the next stop he doesn’t get off. He gets in. Your deck is heavier by one wet card.';
+      },
+    },
+    {
+      label: 'Tell him yes, this is Wacker.',
+      hint: '+$8',
+      do: (a) => {
+        a.cash(8);
+        return 'He thanks you and steps off between stations. He leaves a damp five-dollar bill and three old quarters on the seat.';
+      },
+    },
+    {
+      label: 'Change cars.',
+      do: () => 'The next car is empty. The seat where you sit down is wet.',
+    },
+  ],
+});
+
+add({
+  id: 'voter',
+  kind: 'phone',
+  title: 'Fifty-First Ward',
+  motif: 'ballot',
+  text: 'A man in a car coat falls into step beside you and hands you a voter registration card. It has your name on it. WARD: 51. PRECINCT: 13. STATUS: DECEASED.',
+  choices: [
+    {
+      label: 'Sign it.',
+      hint: 'Two Ward Voters',
+      do: (a) => {
+        a.addCard('ward-voter');
+        a.addCard('ward-voter');
+        return '“Welcome to the 51st,” he says. “We take care of our own.” Two strangers start walking a block behind you, and keep it up.';
+      },
+    },
+    {
+      label: 'Ask what’s in it for you.',
+      hint: '+$20, and a Debt',
+      do: (a) => {
+        a.cash(20);
+        a.addCard('debt');
+        return 'He counts out twenty dollars in old bills. “Consider it an advance,” he says. “The Ward always collects.”';
+      },
+    },
+    {
+      label: 'Tear it up.',
+      hint: '−5 Nerve',
+      do: (a) => {
+        a.hurt(5);
+        return 'Every streetlight on the block goes out at once. When they come back on he’s gone, and somebody has written your name on the sidewalk in chalk.';
+      },
+    },
+  ],
+});
+
+// ---------------------------------------------------------------- séances
+
+add({
+  id: 'grandma',
+  kind: 'seance',
+  title: 'The Back Room',
+  motif: 'candle',
+  text: 'In the back room of a botánica, behind a curtain of plastic beads, a woman lights a seven-day candle and asks who you’d like to talk to. The room smells like Florida Water and wet plaster.',
+  choices: [
+    {
+      label: 'Your grandmother.',
+      hint: 'Her rosary, if she still has it',
+      do: (a) => {
+        if (a.keepsake('rosary')) return '“Teddy,” she says, in Polish, the way she said it when you were small and in trouble. When the candle gutters there’s a rosary on the table, still warm.';
+        const up = a.upgradeRandom();
+        return up ? `She’s already given you everything she had. She sits with your cards instead. Your ${up} feels steadier.` : 'She’s already given you everything she had. She just holds your hand until the candle goes out.';
+      },
+    },
+    {
+      label: 'Mr. Breen.',
+      hint: 'Upgrade Mr. Breen',
+      can: (a) => a.hasCard('mr-breen'),
+      do: (a) => {
+        a.upgradeCard('mr-breen');
+        return '“Teddy,” he says. “About my account.” You tell him the truth for once. He takes it better than you deserve. Mr. Breen is upgraded.';
+      },
+    },
+    {
+      label: 'Whoever’s waiting.',
+      hint: 'A fight, and +$20 after',
+      do: (a) => {
+        a.fight(a.rnd() < 0.5 ? 'river' : 'platform', 20);
+        return 'The candle goes out. Somebody else lights it.';
+      },
+    },
+  ],
+});
+add({
+  id: 'priest',
+  kind: 'seance',
+  title: 'Confession',
+  motif: 'saint',
+  text: 'A side door of St. Bridget’s is open at three in the morning. There’s a priest in the confessional who has been dead since the parish closed, and he’s waiting. “It’s been a long time,” he says. It has.',
+  choices: [
+    {
+      label: 'Confess.',
+      hint: 'Burn a card from your deck, heal 6',
+      do: (a) => {
+        a.heal(6);
+        a.pick('remove');
+        return 'You tell him about 1987. He listens to the whole thing. When you come out, something you were carrying isn’t there anymore.';
+      },
+    },
+    {
+      label: 'Steal from the poor box.',
+      hint: '+$25, a Haunting',
+      do: (a) => {
+        a.cash(25);
+        a.addCard('haunting');
+        return 'Twenty-five dollars in coins and one rosary bead. On the way out, the door of the confessional opens behind you, and stays open.';
+      },
+    },
+    {
+      label: 'Sit in the back pew a while.',
+      hint: '+6 Nerve',
+      do: (a) => {
+        a.heal(6);
+        return 'Nobody bothers you. For ten minutes nobody, living or dead, wants anything from you at all.';
+      },
+    },
+  ],
+});
