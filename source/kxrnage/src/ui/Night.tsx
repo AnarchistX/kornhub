@@ -785,6 +785,7 @@ const COMING = [
   { n: 3, title: 'Dry Clothes', who: 'Lorraine Bell, homicide', line: 'Kaz’s boss turns up in the river, in dry clothes.' },
   { n: 4, title: 'No Such Address', who: 'Birdie Hollis, the cab driver', line: 'Every dead fare asks for the same address on Wacker. It isn’t there.' },
   { n: 5, title: 'The Boiler', who: 'Teo Marín, the night janitor', line: 'When the boiler goes out, the burned come up the stairs.' },
+  { n: 6, title: 'Thaw', who: 'Act II · March 1994', line: 'Five readers, one date, and a delivery due on the first day of spring.' },
 ];
 
 export function NightsScreen({ done, onPlay, onBack }: { done: string[]; onPlay: (id: string) => void; onBack: () => void }) {

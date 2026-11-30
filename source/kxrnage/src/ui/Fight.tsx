@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { card } from '../content/cards';
 import { foe as foeDef } from '../content/foes';
 import { keepsake } from '../content/keepsakes';
-import { canDrive, canInterrogate, canPlay, choices, costOf, drive, driveTargets, endTurn, EVIDENCE_MAX, findUnit, hangUp, interrogate, INTERROGATE_COST, isRevealed, linePrice, METER_MAX, METER_PAY, pickUp, play, units, view, type Choice } from '../engine/fight';
+import { BOILER_BLOWS, BOILER_HOT, HEAT_PER_CORPSE, canDrive, canInterrogate, canPlay, canSweep, choices, costOf, drive, driveTargets, endTurn, EVIDENCE_MAX, findUnit, hangUp, interrogate, INTERROGATE_COST, isRevealed, linePrice, METER_MAX, METER_PAY, pickUp, play, sweep, units, view, type Choice } from '../engine/fight';
 import { caller } from '../content/callers';
 import { POSITIONS, tarot } from '../content/tarot';
 import { TarotArt } from './TarotFace';
@@ -12,7 +12,7 @@ import { createPortal } from 'react-dom';
 import type { Fight as FightState, FightEvent, Inst, Side, UnitView, View } from '../engine/types';
 import { finishFight, nodeById, type Run } from '../engine/run';
 import { themeFor, type Theme } from '../art/city';
-import { advise, bestDrive, bestPlay, preview, type Advice } from '../engine/ai';
+import { advise, bestDrive, bestPlay, bestSweep, preview, type Advice } from '../engine/ai';
 import { TIPS, type Tip } from '../content/tips';
 import type { LessonStep } from '../content/lesson';
 import { CardFace, Engraving, KW_TEXT } from './CardFace';
@@ -24,6 +24,10 @@ import { sfx } from '../audio/sfx';
 import { clockAt } from '../engine/run';
 
 const DUR: Partial<Record<FightEvent['t'], number>> = {
+  heat: 260,
+  sweep: 420,
+  blow: 1300,
+  scald: 560,
   meter: 300,
   drive: 400,
   interrogate: 520,
@@ -84,6 +88,9 @@ interface Anim {
   evid?: number; // Evidence just gained or lost, for the counter to flash
   meter?: number; // clicks just gained or spent
   drove?: { uid: number; dir: -1 | 1; swap?: number }; // a unit sliding in from the lane beside
+  heat?: number; // heat just gained or lost
+  blow?: boolean; // the boiler blowing: the whole table shakes
+  swept?: number; // the lane just swept
 }
 
 export function Fight({
@@ -164,6 +171,12 @@ export function Fight({
         return `You lean on ${nameOf(e.uid)}.`;
       case 'meter':
         return e.n > 0 ? null : `−${-e.n} off the meter.`;
+      case 'sweep':
+        return `You sweep up ${e.n === 1 ? 'a corpse' : `${e.n} corpses`} from ${f.lanes[e.lane].name}: into the boiler.`;
+      case 'blow':
+        return 'The boiler blows.';
+      case 'scald':
+        return 'The pipes scald their front row.';
       case 'drive':
         return `You drive ${nameOf(e.uid)} over to ${f.lanes[e.lane].name}${e.swap !== undefined ? `, and ${nameOf(e.swap)} the other way` : ''}.`;
       case 'call': {
@@ -296,6 +309,30 @@ export function Fight({
           setAnim({ meter: e.n });
           await wait(d);
           break;
+        case 'heat':
+          setShown(e.view!);
+          if (e.n > 0) sfx('stoke');
+          setAnim({ heat: e.n });
+          await wait(d);
+          break;
+        case 'sweep':
+          setShown(e.view!);
+          sfx('sweep');
+          setAnim({ swept: e.lane });
+          await wait(d);
+          break;
+        case 'blow':
+          setShown(e.view!);
+          sfx('blow');
+          setAnim({ blow: true, banner: 'The boiler blows' });
+          await wait(d);
+          break;
+        case 'scald':
+          setShown(e.view!);
+          sfx('scald');
+          setAnim({ say: 'The pipes scald their front row.' });
+          await wait(d);
+          break;
         case 'drive':
           setShown(e.view!);
           sfx('drive');
@@ -372,6 +409,15 @@ export function Fight({
       return { id: step.id, text: step.text, mode: d ? 'do' : 'read', focus: step.focus, anatomy: step.anatomy, doText };
     }
     const t = ((): Tip | null => {
+      if (f.hero === 'teo') {
+        if (!has('boiler')) return TIPS.boiler;
+        if (!has('sweep') && canSweep(f)) return TIPS.sweep;
+        if (!has('harvest') && f.foe === 'ceres') return TIPS.harvest;
+        if (!has('heat') && has('sweep') && f.r[0].hand.some((h) => (card(h.def).heat ?? 0) > 0)) return TIPS.heat;
+        if (!has('redline') && (f.heat ?? 0) >= BOILER_BLOWS - 2) return TIPS.redline;
+        if (!has('rite') && f.r[0].hand.some((h) => card(h.def).kind === 'rite' && canPlay(f, 0, h.iid))) return TIPS.rite;
+        return null;
+      }
       if (f.hero === 'birdie') {
         if (!has('meter')) return TIPS.meter;
         if (!has('drive') && canDrive(f)) return TIPS.drive;
@@ -503,6 +549,23 @@ export function Fight({
   useEffect(() => {
     if (!canQuestion) setAsking(false);
   }, [canQuestion]);
+  // Teo: once a turn (more with some cards), a lane's corpses go in the boiler
+  const [sweeping, setSweeping] = useState(false);
+  const canSweepNow = !busy && !splash && !blocked && f.heat !== undefined && canSweep(f);
+  const doSweep = (lane: number) => {
+    if (!canSweepNow) return;
+    const before = JSON.stringify(f);
+    const events = sweep(f, lane);
+    setSweeping(false);
+    if (!events.length) return;
+    history.current.push(before);
+    setSel(null);
+    setHint(null);
+    push(events);
+  };
+  useEffect(() => {
+    if (!canSweepNow) setSweeping(false);
+  }, [canSweepNow]);
   // Birdie: once a turn (more with some cards), one of hers into the lane beside it
   const [driving, setDriving] = useState(false);
   const [driver, setDriver] = useState<number | null>(null);
@@ -526,7 +589,14 @@ export function Fight({
     setSel(null);
     setHint(null);
     setDriver(null);
+    setSweeping(false);
     setDriving((d) => !d);
+  };
+  const toggleSweep = () => {
+    setSel(null);
+    setHint(null);
+    setDriving(false);
+    setSweeping((s) => !s);
   };
   useEffect(() => {
     if (!canDriveNow) {
@@ -563,6 +633,7 @@ export function Fight({
     sfx('tap');
     setDriving(false);
     setDriver(null);
+    setSweeping(false);
     if (sel === c.iid) {
       // a rite with nothing to aim at plays on a second tap
       const opts = choices(f, 0, c.iid);
@@ -616,6 +687,7 @@ export function Fight({
       if (u && u.side === 1) return question(u.uid);
       return setAsking(false);
     }
+    if (sweeping) return setSweeping(false);
     if (driving) {
       if (driver !== null && _side === 0 && driverUnit && rank === driverUnit.rank && driveTo.some((t) => t.lane === lane)) return doDrive(driver, lane);
       if (u && _side === 0 && u.uid !== driver && driveTargets(f, u.uid).length) {
@@ -707,8 +779,10 @@ export function Fight({
         setAsking(false);
         setDriving(false);
         setDriver(null);
+        setSweeping(false);
       }
       if ((e.key === 'd' || e.key === 'D') && f.meter !== undefined && (canDriveNow || driving)) toggleDrive();
+      if ((e.key === 's' || e.key === 'S') && f.heat !== undefined && (canSweepNow || sweeping)) toggleSweep();
       if ((e.key === 'i' || e.key === 'I') && f.evidence !== undefined && (canQuestion || asking)) {
         setSel(null);
         setAsking((a) => !a);
@@ -743,6 +817,8 @@ export function Fight({
         const ch = c && choices(f, 0, c.iid).find(choiceOk);
         if (c && ch) return playIt(c.iid, ch);
       }
+      const sw = f.heat !== undefined && canSweepNow ? bestSweep(f) : null;
+      if (sw) return doSweep(sw.lane);
       const b = bestPlay(f, 0);
       if (b) return playIt(b.iid, b.ch);
       const dr = f.meter !== undefined && canDriveNow ? bestDrive(f) : null;
@@ -884,7 +960,7 @@ export function Fight({
   };
 
   return (
-    <div className={`fight${sel !== null ? ' selecting' : ''}${driving ? ' driving' : ''}${dread ? ' dread' : ''}${lethal ? ' lethal' : ''}`}>
+    <div className={`fight${sel !== null ? ' selecting' : ''}${driving ? ' driving' : ''}${sweeping ? ' sweeping' : ''}${anim.blow ? ' blowing' : ''}${dread ? ' dread' : ''}${lethal ? ' lethal' : ''}`}>
       <div className="dread-edge" aria-hidden />
       <City theme={theme ?? themeFor(node?.place.name ?? '')} seed={run.path.length + 3} className="fight-city" />
       <div className="fight-shade" />
@@ -902,6 +978,7 @@ export function Fight({
           {Array.from({ length: Math.min(8, shown.foeHand) }, (_, i) => (
             <span key={i} className={`back${revealed ? ' open' : ''}`} />
           ))}
+          {hazard && hazard.lane === undefined && <span className={`hazard-pill${hazard.soon ? ' soon' : ''}`}>{hazard.tag}</span>}
           {riteTells.length > 0 && (
             <span className="rite-tell" title={revealed ? riteTells.map((p) => card(p.def).name).join(', ') : 'A rite is coming'}>
               {revealed ? riteTells.map((p) => card(p.def).name).join(' · ') : 'A rite is coming'}
@@ -969,6 +1046,17 @@ export function Fight({
           </div>
         )}
         {f.spread && <SpreadList f={f} compact />}
+        {f.heat !== undefined && (
+          <div className={`side-row big boiler-row${(shown.heat ?? 0) >= BOILER_HOT ? ' hot' : ''}`}>
+            <span className="lbl">The boiler</span>
+            <span>
+              {shown.heat ?? 0}
+              <small>
+                /{BOILER_BLOWS} · {(shown.heat ?? 0) >= BOILER_BLOWS - 2 ? 'near the red line' : (shown.heat ?? 0) >= BOILER_HOT ? 'hot: scalds their front row' : 'banked'}
+              </small>
+            </span>
+          </div>
+        )}
         {f.meter !== undefined && (
           <div className="side-row big meter-row">
             <span className="lbl">The meter</span>
@@ -981,9 +1069,9 @@ export function Fight({
           </div>
         )}
         {hazard && (
-          <div className="side-row flood-row">
-            <span className="lbl">The river</span>
-            <span>{hazard.soon ? `Rising under ${f.lanes[hazard.lane].name}. It comes up the turn after next.` : `Comes up through ${f.lanes[hazard.lane].name} at the end of their turn.`}</span>
+          <div className={`side-row hazard-row${hazard.lane !== undefined ? ' flood-row' : ''}${hazard.soon ? '' : ' now'}`}>
+            <span className="lbl">{hazard.label}</span>
+            <span>{hazard.text}</span>
           </div>
         )}
         {f.evidence !== undefined && (
@@ -1027,15 +1115,25 @@ export function Fight({
               {space(lane, 1, 1)}
               {space(lane, 1, 0)}
               <div
-                className={`lane-mid${sel !== null && options.some((o) => choiceOk(o) && o.lane === lane && o.uid === undefined && o.rank === undefined) ? ' target' : ''}${hazard?.lane === lane ? (hazard.soon ? ' flood-soon' : ' flood') : ''}`}
+                className={`lane-mid${sel !== null && options.some((o) => choiceOk(o) && o.lane === lane && o.uid === undefined && o.rank === undefined) ? ' target' : ''}${sweeping && shown.lanes[lane].corpses > 0 ? ' sweep-target' : ''}${anim.swept === lane ? ' swept' : ''}${hazard?.lane === lane ? (hazard.soon ? ' flood-soon' : ' flood') : ''}`}
                 data-lane={lane}
                 onClick={() => {
+                  if (sweeping) {
+                    if (shown.lanes[lane].corpses > 0) doSweep(lane);
+                    else setSweeping(false);
+                    return;
+                  }
                   const ch = options.find((o) => o.lane === lane && o.uid === undefined && o.rank === undefined);
                   if (ch) tryPlay(ch);
                 }}
               >
                 <span className="lane-name">{f.lanes[lane].name}</span>
-                {hazard?.lane === lane && <span className="flood-tag">{hazard.soon ? 'Water rising' : 'Floods on their turn'}</span>}
+                {hazard?.lane === lane && <span className="flood-tag">{hazard.tag}</span>}
+                {sweeping && shown.lanes[lane].corpses > 0 && (
+                  <span className={`sweep-tag${(shown.heat ?? 0) + shown.lanes[lane].corpses * HEAT_PER_CORPSE >= BOILER_BLOWS ? ' blows' : ''}`}>
+                    {(shown.heat ?? 0) + shown.lanes[lane].corpses * HEAT_PER_CORPSE >= BOILER_BLOWS ? 'She blows' : `+${shown.lanes[lane].corpses * HEAT_PER_CORPSE} heat`}
+                  </span>
+                )}
                 <span className="corpses" title={`${shown.lanes[lane].corpses} corpses`}>
                   {shown.lanes[lane].corpses > 0 && (
                     <>
@@ -1057,7 +1155,7 @@ export function Fight({
       </div>
 
       <footer className="me-bar">
-        <div className={`me-stats${shown.evidence !== undefined ? ' has-evid' : ''}${shown.meter !== undefined ? ' has-meter' : ''}`}>
+        <div className={`me-stats${shown.evidence !== undefined ? ' has-evid' : ''}${shown.meter !== undefined ? ' has-meter' : ''}${shown.heat !== undefined ? ' has-boiler' : ''}`}>
           {nerveBar(0)}
           <div className="breath" title="Breath">
             {Array.from({ length: Math.max(5, shown.breath) }, (_, i) => (
@@ -1073,6 +1171,15 @@ export function Fight({
               </svg>
               {shown.evidence}
               <small>/{EVIDENCE_MAX}</small>
+            </div>
+          )}
+          {shown.heat !== undefined && (
+            <div
+              className={`boiler${shown.heat >= BOILER_HOT ? ' hot' : ''}${shown.heat >= BOILER_BLOWS - 2 ? ' red' : ''}${anim.heat ? (anim.heat > 0 ? ' up' : ' down') : ''}`}
+              title={`The boiler: ${shown.heat}. From ${BOILER_HOT} up it scalds their front row at the end of your turn; at ${BOILER_BLOWS} it blows.`}
+            >
+              <Gauge heat={shown.heat} />
+              <b>{shown.heat}</b>
             </div>
           )}
           {shown.meter !== undefined && (
@@ -1133,6 +1240,24 @@ export function Fight({
                   <path d="M3 14.5 L5 12 M13 14.5 L11 12 M8 15 V12.5" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
                 </svg>
                 <span>{f.asked === f.r[0].turns ? 'Asked' : asking ? 'Pick one' : 'Interrogate'}</span>
+              </button>
+            )}
+            {f.heat !== undefined && (
+              <button
+                className={`sweep-btn${sweeping ? ' on' : ''}`}
+                disabled={!canSweepNow && !sweeping}
+                onClick={() => {
+                  sfx('tap');
+                  toggleSweep();
+                }}
+                title="Sweep a lane: its corpses go in the boiler, two heat each (S)"
+              >
+                <svg viewBox="0 0 16 16" aria-hidden>
+                  <path d="M11.5 1.5 L7 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                  <path d="M5.2 8.2 L9.4 10.6 L7.6 14.5 L2 11.6 Z" fill="currentColor" />
+                  <path d="M3.4 12.4 L2.6 14 M5.2 13.3 L4.6 15 M7 14.2 L6.6 15.6" stroke="currentColor" strokeWidth="0.9" />
+                </svg>
+                <span>{sweeping ? 'Pick a lane' : (f.sweeps ?? 0) > 1 ? `Sweep ×${f.sweeps}` : (f.sweeps ?? 0) === 0 && f.side === 0 ? 'Swept' : 'Sweep'}</span>
               </button>
             )}
             {f.meter !== undefined && (
@@ -1204,7 +1329,7 @@ export function Fight({
                   setZoom({ def: c.def, up: c.up, raised: c.raised });
                 }}
               >
-                <CardFace def={c.def} up={c.up} raised={c.raised} cost={k.breath} cash={k.cash || undefined} evidence={k.evidence || undefined} fare={k.fare || undefined} />
+                <CardFace def={c.def} up={c.up} raised={c.raised} cost={k.breath} cash={k.cash || undefined} evidence={k.evidence || undefined} fare={k.fare || undefined} heat={k.heat || undefined} />
               </button>
             );
           })}
@@ -1264,6 +1389,18 @@ export function Fight({
             ) : undefined
           }
         />
+      )}
+      {sweeping && (
+        <div className="hint sweeping">
+          <div className="hint-card">
+            <b>Sweep</b>
+            {verbed('Tap a lane with corpses in it. They go in the boiler, two heat each.')}
+          </div>
+          <div className="hint-do">
+            <span>{(f.sweeps ?? 0) > 1 ? `${f.sweeps} sweeps left this turn` : 'Once a turn'} · boiler {f.heat ?? 0}</span>
+            <button onClick={() => setSweeping(false)}>Cancel</button>
+          </div>
+        </div>
       )}
       {driving && (
         <div className="hint driving">
@@ -1332,7 +1469,9 @@ export function Fight({
             id: 'hint',
             text: hint.text,
             mode: 'hint',
-            focus: hint.drive
+            focus: hint.sweep !== undefined
+              ? [`lane:${hint.sweep}`, 'sweep']
+              : hint.drive
               ? [`uid:${hint.drive.uid}`, `space:${hint.drive.lane}-0-${findUnit(f, hint.drive.uid)?.rank ?? 0}`]
               : hint.iid !== undefined
                 ? [`iid:${hint.iid}`, ...(hint.ch?.uid !== undefined ? [`uid:${hint.ch.uid}`] : hint.ch?.rank !== undefined ? [`space:${hint.ch.lane}-0-${hint.ch.rank}`] : hint.ch?.lane !== undefined ? [`lane:${hint.ch.lane}`] : [])]
@@ -1340,7 +1479,7 @@ export function Fight({
           }}
           hidden={!!zoom || busy}
           onGot={() => setHint(null)}
-          onDo={hint.drive ? () => doDrive(hint.drive!.uid, hint.drive!.lane) : hint.iid !== undefined && hint.ch ? () => playIt(hint.iid!, hint.ch!) : undefined}
+          onDo={hint.sweep !== undefined ? () => doSweep(hint.sweep!) : hint.drive ? () => doDrive(hint.drive!.uid, hint.drive!.lane) : hint.iid !== undefined && hint.ch ? () => playIt(hint.iid!, hint.ch!) : undefined}
         />
       ) : (
         <Coach
@@ -1349,7 +1488,7 @@ export function Fight({
           hidden={!!zoom || phoneOpen || readingOpen || (note?.mode === 'do' && sel !== null)}
           onGot={advance}
           onSkip={lesson ? onSkipLesson : skipNotes}
-          skipLabel={lesson ? 'Skip the lesson' : elder === 'Eddie' || elder === 'Marv' ? 'Skip his notes' : 'Skip her notes'}
+          skipLabel={lesson ? 'Skip the lesson' : elder === 'Eddie' || elder === 'Marv' || elder === 'Gus' ? 'Skip his notes' : 'Skip her notes'}
         />
       )}
 
@@ -1447,6 +1586,30 @@ function HoverCard({ h }: { h: Hover }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** The boiler's dial: banked, hot from BOILER_HOT, the red line at BOILER_BLOWS. */
+function Gauge({ heat }: { heat: number }) {
+  const at = (v: number): [number, number] => {
+    const a = Math.PI - (Math.min(BOILER_BLOWS, v) / BOILER_BLOWS) * Math.PI;
+    return [20 + 15 * Math.cos(a), 20 - 15 * Math.sin(a)];
+  };
+  const arc = (a: number, b: number) => {
+    const [x0, y0] = at(a);
+    const [x1, y1] = at(b);
+    return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A 15 15 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  };
+  const [nx, ny] = at(heat);
+  const n = [20 + (nx - 20) * 0.85, 20 + (ny - 20) * 0.85];
+  return (
+    <svg viewBox="0 0 40 23" aria-hidden>
+      <path d={arc(0, BOILER_HOT)} fill="none" stroke="#3b2d27" strokeWidth="4" />
+      <path d={arc(BOILER_HOT, BOILER_BLOWS - 1)} fill="none" stroke="#c8661f" strokeWidth="4" />
+      <path d={arc(BOILER_BLOWS - 1, BOILER_BLOWS)} fill="none" stroke="#c8161f" strokeWidth="4" />
+      <line x1="20" y1="20" x2={n[0].toFixed(2)} y2={n[1].toFixed(2)} stroke="#ebe0c6" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="20" cy="20" r="2.2" fill="#ebe0c6" />
+    </svg>
   );
 }
 

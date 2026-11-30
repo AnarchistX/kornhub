@@ -2,7 +2,7 @@
 // Each one turns up the first time it's needed. Two of them, early in the first fight, wait for
 // you to actually do the thing.
 
-export type Focus = 'table' | 'hand' | 'end' | 'tells' | 'corpses' | 'cash' | 'nerve' | 'breath' | 'foe' | 'phone' | 'reading' | 'evidence' | 'interrogate' | 'meter' | 'drive' | 'flood';
+export type Focus = 'table' | 'hand' | 'end' | 'tells' | 'corpses' | 'cash' | 'nerve' | 'breath' | 'foe' | 'phone' | 'reading' | 'evidence' | 'interrogate' | 'meter' | 'drive' | 'flood' | 'boiler' | 'sweep' | 'harvest';
 
 export interface Tip {
   id: string;
@@ -156,6 +156,37 @@ export const TIPS: Record<string, Tip> = {
     mode: 'read',
     focus: 'flood',
     text: 'This is it, Birdie. The river’s under this street. Every other turn of his it comes up through one lane, left to right: everything of yours standing there goes under and takes two. The lane that’s next is lit. Drive them out of it.',
+  },
+  // Teo: Gus, in the pipes
+  boiler: {
+    id: 'boiler',
+    mode: 'read',
+    focus: 'boiler',
+    text: 'Kid, that dial is the boiler. From five up she’s hot, and at the end of your turn she scalds every one of theirs standing in front. Cards with a flame on them burn heat instead of Breath. Watch the needle: at ten she blows, and everything on the table takes three. You too.',
+  },
+  sweep: {
+    id: 'sweep',
+    mode: 'read',
+    focus: 'sweep',
+    text: 'When they go down they leave something behind. Once a turn, hit Sweep and pick a lane: everything lying there goes in the boiler, two heat apiece. A clean floor and a hot boiler. That’s the whole job.',
+  },
+  heat: {
+    id: 'heat',
+    mode: 'read',
+    focus: 'hand',
+    text: 'See the flame on that card? It runs on heat, not Breath. Spend it and you hit hard, but she cools down. Keep her at five or better if you want the pipes working for you.',
+  },
+  redline: {
+    id: 'redline',
+    mode: 'read',
+    focus: 'boiler',
+    text: 'Easy, kid. She’s close to the red line. At ten she blows: three to everything on the table, theirs and yours, and two to you. Sometimes that’s exactly what you want. Make sure it’s what you want.',
+  },
+  harvest: {
+    id: 'harvest',
+    mode: 'read',
+    focus: 'harvest',
+    text: 'That’s her, kid. Every third turn she takes in the harvest: anything of yours with two Hold or less gets cut down. The tag under her name says when. Keep your people healthy, or keep them off her table.',
   },
   // the rest of the night
   map: {

@@ -346,3 +346,56 @@ day the futures come due.
   Avenue; the coin jar under the driver's seat.
 - A new backdrop: inside the cab (the windshield, the mirror with eyes in it, the dash, the meter
   reading 19.93). The rest of the night uses the El, the river, the Loop and Lower Wacker.
+
+## Night 5 — The Boiler (Teo) · the end of Act I
+
+Monday, December 13, 1993. Teo Marín has cleaned the Chicago Board of Trade building every night since
+1968, from the boiler room to the roof. Gus Dombrowski, the building's stationary engineer until he lay
+down beside boiler number two in the winter of 1979, still talks to him through the pipes. At 10:52
+the boiler goes out, and the burned (the dead of the Fire of 1871) come up the stairs out of the freight
+tunnels, looking for a fire. The night climbs the building floor by floor. At 3 a.m. the freight
+elevator stops at a forty-fifth floor that isn't on the plans: a trading pit of faceless runners in red
+jackets, and a board: LOTS FOR SPRING DELIVERY, MARCH 20, 1994: KACZMAREK, T. / WASHINGTON, J. /
+BELL, L. / HOLLIS, B. / MARÍN, T. On the roof, Ceres, the faceless goddess of grain who has stood on the
+building since 1930, has turned around to face it. At dawn she's back where she always was, and four
+strangers are waiting in the lobby with the same address written down: Kaz, Ja'Monte, Lorraine and
+Birdie. "We've got till March." End of Act I.
+
+### How Teo plays
+
+- **The boiler** (a dial by his cash: banked, hot from 5, the red line at 10): it starts each fight at
+  3. From 5 up it's hot, and at the end of his turn it scalds every enemy front unit for 1. Cards with a
+  flame are paid in heat instead of Breath (Backdraft: 3 heat, 3 to a unit and 1 to the units beside
+  it; Blowdown; the Great Fire spends it all on their reader). At 10 the boiler **blows**: 3 to every
+  unit on the table, his included, 2 to him, and the fire's out (back to 0). Sometimes that's the move.
+- **Sweep** (once a turn, free; S): tap Sweep, then a lane with corpses in it: they go in the boiler,
+  2 heat each (`HEAT_PER_CORPSE`). While sweeping, each lit lane says what it would add, or "She blows".
+  Night Rounds gives another sweep; Mop and Bucket is a sweep on a card.
+- **His deck:** three Coal Heavers (+1 heat when they enter), the Night Watchman (Guard), the Elevator
+  Operator (Reach), two Pipe Wrenches (2, or 3 while she's hot), Night Rounds, Shovel Coal (+2 heat),
+  Backdraft. The supply room sells the Fire Axe, the Steam Radiator, Mop and Bucket, the Sprinkler
+  System (cools her down and heals), the Stationary Engineer, Fire Escape, Blowdown, the Water Tower,
+  Mrs. O'Leary's Cow and the Great Fire.
+- **Gus** teaches him from the pipes: the boiler, sweeping, the flame tag, the red line, the harvest.
+  Ask Gus also suggests sweeps (each lane tried through the end of his turn and their next one, like
+  Marv's drives).
+- Balance (`npx tsx scripts/night.ts 600 night5`): the bot wins about 41%, reaches Ceres 99% of the time
+  and beats her 42%; without sweeping (`... night5 x nosweep`) it wins about 39% at 300 nights, so the
+  boiler itself is most of it and the broom is the edge.
+
+### The night
+
+- Fights, from the bottom up: the Boiler Room (the burned, Clinker cools the boiler), the Freight
+  Tunnels, the Lobby after hours (Mrs. Wozniak, a Western Union boy from 1929), the Wheat Pit (the man
+  who cornered wheat in 1898), and Night 1's Bond Pit. The building's dead play an extra Breath a turn.
+  Rival: Superintendent Voss, who has run the building since 1961 and the forty-fifth floor since before
+  that (his Fire Marshals cool the boiler, his Pink Slips fire whatever's weak). Boss: Ceres on the roof.
+  Every third turn of hers the harvest comes: everything of his with 2 Hold or less is cut down. The
+  countdown is a tag under her name and a line in the side panel (foes can now name a hazard that isn't
+  lane-shaped).
+- House phones: car six stuck between floors since 1961, a margin call from October 1929, Nilda (his
+  wife, who died in 1990, calling at two to ask if he ate), and Detective Bell. Séances: the firebox;
+  Old St. Patrick's.
+- Two new backdrops: the boiler room (number two in the middle, its firebox flickering) and the roof
+  (Ceres against the sky, the city far below).
+- After Night 5, the nights list shows Act II, "Thaw", March 1994, as coming.

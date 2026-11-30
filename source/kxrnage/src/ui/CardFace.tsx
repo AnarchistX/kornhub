@@ -91,10 +91,11 @@ export interface FaceProps {
   cash?: number;
   evidence?: number; // Lorraine's cards: Evidence it costs
   fare?: number; // Birdie's cards: clicks of the meter it costs
+  heat?: number; // Teo's cards: heat out of the boiler
   className?: string;
 }
 
-export const CardFace = memo(function CardFace({ def, up, raised, compact, power, hold, maxHold, cost, cash, evidence, fare, className }: FaceProps) {
+export const CardFace = memo(function CardFace({ def, up, raised, compact, power, hold, maxHold, cost, cash, evidence, fare, heat, className }: FaceProps) {
   const d = card(def);
   const baseCost = up && d.up?.cost !== undefined ? d.up.cost : d.cost;
   const showCost = cost ?? baseCost;
@@ -137,6 +138,14 @@ export const CardFace = memo(function CardFace({ def, up, raised, compact, power
                 <path d="M3.5 5 H8.5 M3.5 7 H6.5" stroke="currentColor" strokeWidth="1.1" />
               </svg>
               {fare ?? (up && d.up?.fare !== undefined ? d.up.fare : d.fare)}
+            </span>
+          )}
+          {!!(heat ?? (up && d.up?.heat !== undefined ? d.up.heat : d.heat)) && (
+            <span className="kc-heat" title="Heat out of the boiler">
+              <svg viewBox="0 0 12 12" aria-hidden>
+                <path d="M6 1 Q9.5 4.5 8.8 7.6 Q8.2 10.6 6 11 Q3.8 10.6 3.2 7.6 Q2.8 5.6 4.6 3.6 Q4.8 5.6 6 6 Q5.2 3.4 6 1 Z" fill="currentColor" />
+              </svg>
+              {heat ?? (up && d.up?.heat !== undefined ? d.up.heat : d.heat)}
             </span>
           )}
         </div>

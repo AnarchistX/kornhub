@@ -75,7 +75,7 @@ function burst(dur: number, peak: number, filter: BiquadFilterType, freq: number
   s.stop(t + dur + 0.05);
 }
 
-export type Sfx = 'tap' | 'place' | 'rite' | 'strike' | 'hit' | 'hurt' | 'death' | 'cash' | 'turn' | 'end' | 'win' | 'lose' | 'raise' | 'buy' | 'page' | 'travel' | 'tv' | 'heart' | 'whisper' | 'note' | 'title' | 'ring' | 'hangup' | 'meter' | 'drive';
+export type Sfx = 'tap' | 'place' | 'rite' | 'strike' | 'hit' | 'hurt' | 'death' | 'cash' | 'turn' | 'end' | 'win' | 'lose' | 'raise' | 'buy' | 'page' | 'travel' | 'tv' | 'heart' | 'whisper' | 'note' | 'title' | 'ring' | 'hangup' | 'meter' | 'drive' | 'stoke' | 'sweep' | 'blow' | 'scald';
 
 export function sfx(name: Sfx) {
   if (!audio() || volume <= 0) return;
@@ -178,6 +178,28 @@ export function sfx(name: Sfx) {
       burst(0.02, 0.12, 'highpass', 2500);
       tone(1650, 0.04, 0.03, 'square', 0.01);
       burst(0.05, 0.05, 'bandpass', 1200, 0.03, 2);
+      break;
+    case 'stoke':
+      // the burners catching: a soft whump and a roar under it
+      burst(0.35, 0.09, 'lowpass', 300, 0, 0.7, 900);
+      tone(70, 0.3, 0.05, 'triangle', 0.02, 110);
+      break;
+    case 'sweep':
+      // a push broom on concrete, twice
+      burst(0.16, 0.08, 'highpass', 1800, 0, 0.6, 3600);
+      burst(0.16, 0.07, 'highpass', 1600, 0.2, 0.6, 3400);
+      break;
+    case 'blow':
+      // the boiler goes: a crack, a deep boom, the hiss after
+      burst(0.08, 0.3, 'highpass', 2000);
+      tone(42, 1.4, 0.3, 'sine', 0.02, 28);
+      burst(1.2, 0.22, 'lowpass', 700, 0.05, 0.6, 140);
+      burst(1.4, 0.06, 'highpass', 4000, 0.6, 0.6, 2400);
+      break;
+    case 'scald':
+      // steam through the pipes
+      burst(0.6, 0.08, 'highpass', 3000, 0, 0.5, 6000);
+      tone(220, 0.18, 0.02, 'square', 0.04, 180);
       break;
     case 'drive':
       // a Checker pulling out: the engine coming up, tires on wet pavement

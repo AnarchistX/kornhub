@@ -440,10 +440,14 @@ function HowTo({ onBack, notesRead, onResetNotes }: { onBack: () => void; notesR
           won pays $2 a click. Once a turn she can <b>drive</b>: tap Drive, then one of hers, then the lane beside it, and it moves over (if one of hers is standing there, they trade places).
         </p>
         <p>
+          <b>Teo</b> (Night 5) is the night janitor at the Board of Trade, and <b>the boiler</b> is his. Once a turn he can <b>sweep</b>: tap Sweep, then a lane, and its corpses go in the boiler, two heat each. From 5 up the boiler is
+          hot, and at the end of his turn it scalds every enemy front unit for 1. Cards with a flame are paid in heat instead of Breath. At 10 it blows: 3 to every unit on the table, his too, and 2 to him, and the fire is out.
+        </p>
+        <p>
           <b>The nights</b> come in order. Survive one to dawn and the next opens; you can play any night you’ve survived again from the title.
         </p>
         <p className="muted">
-          On a computer, hover over any card to read it big, click a card and then where it goes, right-click to zoom. E or Space ends your turn, Z undoes, H asks for advice, I interrogates (Lorraine), D drives (Birdie), Esc puts a card back. On a phone, tap a card: it grows so you can
+          On a computer, hover over any card to read it big, click a card and then where it goes, right-click to zoom. E or Space ends your turn, Z undoes, H asks for advice, I interrogates (Lorraine), D drives (Birdie), S sweeps (Teo), Esc puts a card back. On a phone, tap a card: it grows so you can
           read it, then tap where it goes. Tap a card on the table to read it. Wherever you choose a card (a reward, the botánica, an upgrade, the fire), it opens big first and you choose from there.
         </p>
         <p className="muted">

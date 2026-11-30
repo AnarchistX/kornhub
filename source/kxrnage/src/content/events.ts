@@ -903,3 +903,204 @@ add({
     },
   ],
 });
+
+// ---------------------------------------------------------------- Night 5: the house phones
+
+add({
+  id: 'car-six',
+  kind: 'phone',
+  title: 'Car Six',
+  motif: 'phone',
+  text: 'The emergency phone in the elevator bank rings. Car six is stuck between twenty and twenty-one. There has been nobody in car six since the cable let go in 1961. Somebody is pressing the alarm anyway.',
+  choices: [
+    {
+      label: 'Go up and open it.',
+      hint: 'A fight, +$12',
+      do: (a) => {
+        a.fight('lobby', 12);
+        return 'You crank the doors open with the hand key. Car six is full, shoulder to shoulder, everybody facing the front. They all get off on your floor.';
+      },
+    },
+    {
+      label: 'Talk them down.',
+      hint: 'Heal 5',
+      do: (a) => {
+        a.heal(5);
+        return 'You tell them the car is safe, the cable is new, the building is warm. They believe you. You almost believe you.';
+      },
+    },
+    {
+      label: 'Ask for the operator.',
+      hint: '−2 Nerve, Elevator Operator, upgraded',
+      do: (a) => {
+        a.hurt(2);
+        a.addCard('elevator-operator', true);
+        return '“Going up,” she says, and the car starts to move, and keeps moving, past twenty-one, past forty-four. Then it stops at your floor and she steps out to work for you.';
+      },
+    },
+  ],
+});
+add({
+  id: 'margin-desk',
+  kind: 'phone',
+  title: 'The Night Desk',
+  motif: 'phone',
+  text: 'A phone on the trading floor rings at the clearing desk. A trader, very polite, very far away: his margin call came in on the twenty-ninth of October, 1929, and he’d like to cover it now, if somebody would be so kind.',
+  choices: [
+    {
+      label: 'Take his money.',
+      hint: '+$14, −3 Nerve',
+      do: (a) => {
+        a.cash(14);
+        a.hurt(3);
+        return 'Fourteen dollars in silver certificates come up the pneumatic tube from nowhere. You can hear him thanking you as you hang up. You can hear him falling as you hang up.';
+      },
+    },
+    {
+      label: 'Tell him the market closed.',
+      hint: 'Upgrade a random card',
+      do: (a) => {
+        const n = a.upgradeRandom();
+        return `“Closed,” he says. “Well. Thank you. Thank you for telling me.” The line goes quiet in a way that sounds like rest.${n ? ` ${n} comes back stronger.` : ''}`;
+      },
+    },
+    {
+      label: 'Let it ring.',
+      do: () => 'You let it ring. It rings until the bell starts the market tomorrow. It has been ringing since 1929.',
+    },
+  ],
+});
+add({
+  id: 'nilda',
+  kind: 'phone',
+  title: 'Nilda',
+  motif: 'phone',
+  text: 'The phone at the security desk rings and it’s his wife, who died in 1990, calling the way she always called, at two, to ask if he ate. “Teo. It’s cold. Is the building cold? Our apartment is cold.”',
+  choices: [
+    {
+      label: 'Talk with her a while.',
+      hint: 'Heal 8',
+      do: (a) => {
+        a.heal(8);
+        return 'You tell her about the boiler. She tells you about her sister. Neither of you says anything about 1990. It’s the best twenty minutes of the night.';
+      },
+    },
+    {
+      label: 'Ask her what’s on the roof.',
+      hint: '−3 Nerve, The Great Fire',
+      do: (a) => {
+        a.hurt(3);
+        a.addCard('great-fire');
+        return '“The lady, Teo. The tall one with no face. She’s turned around. She’s looking at the building now.” A pause. “Burn it out of her, mi amor. Burn it all out of her.”';
+      },
+    },
+    {
+      label: 'Tell her to go back to sleep.',
+      do: () => 'She says she will. She says she’s proud of you. The dial tone sounds like her humming.',
+    },
+  ],
+});
+add({
+  id: 'detective-call',
+  kind: 'phone',
+  title: 'A Detective',
+  motif: 'phone',
+  text: 'An outside line rings at the security desk at 2:30 in the morning. “This is Detective Bell, Chicago Police, homicide. Is this the night man at the Board of Trade? I have a ledger here with your building’s address in it. And your name.”',
+  choices: [
+    {
+      label: 'Tell her everything.',
+      hint: '−2 Nerve, upgrade 2 random cards',
+      do: (a) => {
+        a.hurt(2);
+        const x = a.upgradeRandom();
+        const y = a.upgradeRandom();
+        return `You tell her about the boiler, the burned, the floor that isn’t there. She doesn’t laugh. She says she’ll be there at six.${x || y ? ` ${[x, y].filter(Boolean).join(' and ')} come back stronger.` : ''}`;
+      },
+    },
+    {
+      label: 'Ask what ledger.',
+      hint: 'Heal 4',
+      do: (a) => {
+        a.heal(4);
+        return '“A cab driver brought it in,” she says. “Somebody bought every dead fare in this city by the pound, for delivery in March. Your name is the last line.” You find you are sitting down.';
+      },
+    },
+    {
+      label: 'Hang up.',
+      do: () => 'You hang up. It rings again. You let it. Somewhere across the city a detective writes your name down twice and underlines it.',
+    },
+  ],
+});
+
+// ---------------------------------------------------------------- Night 5: séances
+
+add({
+  id: 'firebox',
+  kind: 'seance',
+  title: 'The Firebox',
+  motif: 'flame',
+  text: 'Boiler two, at three in the morning, with the door open. In the fire you can see the city as it was the night of October 8, 1871: wooden sidewalks, wooden streets, a wind out of the southwest, and a lantern in a barn on DeKoven Street.',
+  choices: [
+    {
+      label: 'Feed it something of yours.',
+      hint: 'Burn a card from your deck',
+      do: (a) => {
+        a.pick('remove');
+        return 'You give the fire something you were carrying. It takes it and roars, and for a second the whole boiler room smells like 1871: pine and prairie and smoke.';
+      },
+    },
+    {
+      label: 'Warm your hands.',
+      hint: 'Heal 6',
+      do: (a) => {
+        a.heal(6);
+        return 'You hold your hands to it the way you did your first night in 1968, when Gus showed you the burners and told you a building is a living thing. It’s still true.';
+      },
+    },
+    {
+      label: 'Look closer.',
+      hint: '−2 Nerve, upgrade 2 random cards',
+      do: (a) => {
+        a.hurt(2);
+        const x = a.upgradeRandom();
+        const y = a.upgradeRandom();
+        return `You look until your eyes water. In the fire, a woman in a nightgown is leading a cow out of a barn. She looks right at you.${x || y ? ` ${[x, y].filter(Boolean).join(' and ')} come back stronger.` : ''}`;
+      },
+    },
+  ],
+});
+add({
+  id: 'old-st-pats',
+  kind: 'seance',
+  title: 'Old St. Patrick’s',
+  motif: 'candle',
+  text: 'Adams and Des Plaines, at a quarter to four. Old St. Patrick’s is the oldest church in Chicago: the Fire of 1871 came within a few blocks and turned away. The side door is open. It’s always open, for the night shift.',
+  choices: [
+    {
+      label: 'Light a candle for Nilda.',
+      hint: '−$5, heal 6',
+      can: (a) => a.money() >= 5,
+      do: (a) => {
+        a.cash(-5);
+        a.heal(6);
+        return 'Five dollars, one candle. You stay until it’s burning on its own. She liked this church. She said the windows looked like the inside of a kaleidoscope.';
+      },
+    },
+    {
+      label: 'Ask for water against the fire.',
+      hint: 'Sprinkler System, upgraded',
+      do: (a) => {
+        a.addCard('sprinkler', true);
+        return 'You fill your thermos at the font. It seems wrong. It seems right. It’s still cold when you get back to LaSalle Street, and it stays cold.';
+      },
+    },
+    {
+      label: 'Pray.',
+      hint: 'Upgrade a card',
+      do: (a) => {
+        a.pick('upgrade');
+        return 'You haven’t since 1990. You aren’t sure you remember how. You do it anyway, and something you carry comes back stronger for it.';
+      },
+    },
+  ],
+});

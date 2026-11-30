@@ -38,6 +38,8 @@ export interface FightSetup {
   evidence?: boolean;
   /** Birdie: the meter runs, and she can drive. */
   meter?: boolean;
+  /** Teo: the boiler is lit, and he can sweep. */
+  boiler?: boolean;
 }
 
 export function newFight(s: FightSetup): { f: Fight; events: FightEvent[] } {
@@ -84,6 +86,10 @@ export function newFight(s: FightSetup): { f: Fight; events: FightEvent[] } {
   if (s.meter) {
     f.meter = 0;
     f.drives = 0;
+  }
+  if (s.boiler) {
+    f.heat = BOILER_START;
+    f.sweeps = 0;
   }
   if (s.spread?.length) f.spread = s.spread.slice(0, 3);
   if (!s.ordered) {
@@ -141,6 +147,8 @@ export function view(f: Fight): View {
     evidence: f.evidence,
     meter: f.meter,
     drives: f.drives,
+    heat: f.heat,
+    sweeps: f.sweeps,
     hand: f.r[0].hand.map((c) => ({ ...c })),
     foeHand: f.r[1].hand.length,
     deck: [f.r[0].deck.length, f.r[1].deck.length],
@@ -210,13 +218,14 @@ function unplace(f: Fight, u: Unit) {
 // ---------------------------------------------------------------- cards in hand
 
 /** What playing a card would cost right now. */
-export function costOf(f: Fight, side: Side, c: Inst): { breath: number; cash: number; feed: number; evidence: number; fare: number } {
+export function costOf(f: Fight, side: Side, c: Inst): { breath: number; cash: number; feed: number; evidence: number; fare: number; heat: number } {
   const d = card(c.def);
   const breath = c.up && d.up?.cost !== undefined ? d.up.cost : d.cost;
   let cash = c.up && d.up?.cash !== undefined ? d.up.cash : (d.cash ?? 0);
   if (side === 0) for (const k of f.keepsakes) cash = keepsake(k)?.cash?.(cash) ?? cash;
   const fare = c.up && d.up?.fare !== undefined ? d.up.fare : (d.fare ?? 0);
-  return { breath, cash: side === 0 ? cash : 0, feed: d.feed ?? 0, evidence: side === 0 ? (d.evidence ?? 0) : 0, fare: side === 0 ? fare : 0 };
+  const heat = c.up && d.up?.heat !== undefined ? d.up.heat : (d.heat ?? 0);
+  return { breath, cash: side === 0 ? cash : 0, feed: d.feed ?? 0, evidence: side === 0 ? (d.evidence ?? 0) : 0, fare: side === 0 ? fare : 0, heat: side === 0 ? heat : 0 };
 }
 
 export function corpsesTotal(f: Fight) {
@@ -235,6 +244,7 @@ export function canPlay(f: Fight, side: Side, iid: number): boolean {
   if (k.cash > f.cash) return false;
   if (k.evidence > (f.evidence ?? 0)) return false;
   if (k.fare > (f.meter ?? 0)) return false;
+  if (k.heat > (f.heat ?? 0)) return false;
   return choices(f, side, iid).length > 0;
 }
 
@@ -301,6 +311,7 @@ export function play(f: Fight, side: Side, iid: number, ch: Choice): FightEvent[
   }
   if (k.evidence) gainEvidence(f, -k.evidence);
   if (k.fare) gainMeter(f, -k.fare);
+  if (k.heat) gainHeat(f, -k.heat);
   if (d.kind === 'dead') {
     const lane = ch.lane!;
     if (k.feed) {
@@ -416,6 +427,7 @@ function readerTurnStart(f: Fight) {
     f.drives = 1;
     gainMeter(f, 1);
   }
+  if (f.heat !== undefined) f.sweeps = 1;
   if (f.spread) {
     const pos: [0 | 1 | 2, 'past' | 'present' | 'future'][] = [
       [0, 'past'],
@@ -544,6 +556,71 @@ export function drive(f: Fight, uid: number, lane: number): FightEvent[] {
   emit(f, { t: 'drive', uid, from, lane, swap: mate?.uid });
   card(u.def).drove?.(ctx(f, 0, u, u.up, null, lane));
   if (mate && onTable(f, mate)) card(mate.def).drove?.(ctx(f, 0, mate, mate.up, null, from));
+  checkEnd(f);
+  return leave();
+}
+
+// ---------------------------------------------------------------- Teo: the boiler and the broom
+
+/** The boiler starts each fight banked low; from HOT up it scalds their front row at the end of his turn; at BLOWS it blows. */
+export const BOILER_START = 3;
+export const BOILER_HOT = 5;
+export const BOILER_BLOWS = 10;
+/** What a blowout does: to every unit on the table, and to him. */
+export const BLOW_DAMAGE = 3;
+export const BLOW_HURT = 2;
+/** What a corpse is worth in the boiler. */
+export const HEAT_PER_CORPSE = 2;
+
+function gainHeat(f: Fight, n: number) {
+  if (f.heat === undefined || n === 0) return;
+  const next = Math.max(0, f.heat + n);
+  const d = next - f.heat;
+  if (!d) return;
+  f.heat = next;
+  emit(f, { t: 'heat', n: d });
+  if (f.heat >= BOILER_BLOWS) blow(f);
+}
+
+/** The boiler blows: the fire's out, everything on the table takes 3 (his too), and so does he, a little. */
+function blow(f: Fight) {
+  const was = f.heat ?? 0;
+  f.heat = 0;
+  emit(f, { t: 'blow' });
+  emit(f, { t: 'heat', n: -was });
+  for (const u of units(f)) damageUnit(f, u, BLOW_DAMAGE);
+  hitReader(f, 0, BLOW_HURT);
+}
+
+/** From HOT up, at the end of his turn, the pipes scald every one of theirs standing in front. */
+function scald(f: Fight) {
+  const fronts = f.lanes.map((l) => l.units[1][0]).filter((u): u is Unit => !!u);
+  if (!fronts.length) return;
+  emit(f, { t: 'scald' });
+  for (const u of fronts) damageUnit(f, u, 1);
+}
+
+/** A lane's corpses go in the boiler: a click of heat each. */
+function sweepLane(f: Fight, lane: number): number {
+  const l = f.lanes[lane];
+  if (!l || l.corpses <= 0 || f.heat === undefined) return 0;
+  const n = l.corpses;
+  l.corpses = 0;
+  emit(f, { t: 'sweep', lane, n });
+  gainHeat(f, n * HEAT_PER_CORPSE);
+  return n;
+}
+
+export function canSweep(f: Fight): boolean {
+  return f.heat !== undefined && !f.over && f.side === 0 && (f.sweeps ?? 0) > 0 && f.lanes.some((l) => l.corpses > 0);
+}
+
+/** Once a turn (more with some cards) he sweeps up a lane: its corpses go in the boiler. */
+export function sweep(f: Fight, lane: number): FightEvent[] {
+  if (!canSweep(f) || !((f.lanes[lane]?.corpses ?? 0) > 0)) return [];
+  depth++;
+  f.sweeps = (f.sweeps ?? 1) - 1;
+  sweepLane(f, lane);
   checkEnd(f);
   return leave();
 }
@@ -762,6 +839,10 @@ function endOfTurn(f: Fight, side: Side) {
   }
   strikePhase(f, side);
   if (f.over) return;
+  if (side === 0 && f.heat !== undefined && f.heat >= BOILER_HOT) {
+    scald(f);
+    if (f.over) return;
+  }
   stepUp(f);
   for (const c of f.r[side].hand.slice()) card(c.def).held?.(ctx(f, side, null, c.up ?? false));
   for (const u of units(f, side)) {
@@ -943,6 +1024,12 @@ export function ctx(f: Fight, side: Side, self: Unit | null, up = self?.up ?? fa
     evidence: () => f.evidence ?? 0,
     gainMeter: (n) => gainMeter(f, n),
     meter: () => f.meter ?? 0,
+    gainHeat: (n) => gainHeat(f, n),
+    heat: () => f.heat ?? 0,
+    moreSweeps: (n) => {
+      if (side === 0 && f.sweeps !== undefined) f.sweeps += n;
+    },
+    sweep: (lane) => (side === 0 ? sweepLane(f, lane) : 0),
     moreDrives: (n) => {
       if (side === 0 && f.drives !== undefined) f.drives += n;
     },

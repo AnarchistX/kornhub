@@ -21,8 +21,8 @@ export interface Foe {
   endTurn?: (c: Ctx) => void;
   /** Its turns, decided in advance (the lesson): what it plays, and where, on its 1st, 2nd... turn. */
   script?: { def: string; lane?: number; rank?: Rank }[][];
-  /** A lane the place itself is about to do something to, for the screen to warn about (soon: not this coming turn, the one after). */
-  hazard?: (f: Fight) => { lane: number; soon: boolean } | null;
+  /** What the place itself is about to do, for the screen to warn about: a lane (if it's lane-shaped), whether it's this coming turn or later, a line for the side panel and a short tag. */
+  hazard?: (f: Fight) => { lane?: number; soon: boolean; label: string; text: string; tag: string } | null;
 }
 
 const F: Record<string, Foe> = {};
@@ -494,8 +494,111 @@ add({
   },
   hazard: (f) => {
     const next = f.r[1].turns + 1; // his coming turn
-    if (floodLane(next) >= 0) return { lane: floodLane(next), soon: false };
-    return floodLane(next + 1) >= 0 ? { lane: floodLane(next + 1), soon: true } : null;
+    const now = floodLane(next);
+    if (now >= 0) return { lane: now, soon: false, label: 'The river', text: `Comes up through ${f.lanes[now].name} at the end of their turn.`, tag: 'Floods on their turn' };
+    const later = floodLane(next + 1);
+    return later >= 0 ? { lane: later, soon: true, label: 'The river', text: `Rising under ${f.lanes[later].name}. It comes up the turn after next.`, tag: 'Water rising' } : null;
+  },
+});
+
+// ---------------------------------------------------------------- Night 5: the Board of Trade
+
+add({
+  id: 'boiler-room',
+  name: 'The Boiler Room',
+  tier: 'fight',
+  nerve: 22,
+  breath: 1,
+  deck: ['ash-walker', 'ash-walker', 'ash-walker+', 'furnace-boy', 'furnace-boy', 'third-rail', 'clinker', 'clinker', 'cinders'],
+  lanes: ['boiler one', 'boiler two', 'the coal bin'],
+  cash: [12, 16],
+  portrait: 'burned',
+  intro: 'Three floors under LaSalle Street. Boiler two has gone cold for the first time since 1930, and the burned are coming up out of the tunnels to stand around it.',
+  lines: { start: 'It’s cold, Teo. Why is it cold?', hurt: 'Light it. Light it. LIGHT IT.', low: 'We were warm once. All at once.' },
+});
+add({
+  id: 'tunnels',
+  name: 'The Freight Tunnels',
+  tier: 'fight',
+  nerve: 24,
+  breath: 1,
+  deck: ['motorman', 'motorman', 'motorman+', 'ash-walker', 'ash-walker', 'tunnel-rat', 'tunnel-rat', 'drowned-temp', 'river-hand', 'undertow'],
+  lanes: ['the coal spur', 'the main line', 'the river breach'],
+  cash: [14, 18],
+  portrait: 'conductor',
+  intro: 'Sixty miles of narrow-gauge tunnel under the Loop, forty feet down. The river came in through here last April. The burned came in behind it.',
+  lines: { start: 'All aboard. All aboard for nowhere.', hurt: 'Mind the third rail. There isn’t one. Mind it anyway.', low: 'End of the line, mister. Everybody walks from here.' },
+});
+add({
+  id: 'lobby',
+  name: 'The Lobby, After Hours',
+  tier: 'fight',
+  nerve: 24,
+  breath: 1,
+  deck: ['cleaning-woman', 'cleaning-woman', 'messenger', 'messenger', 'messenger+', 'bellhop', 'bellhop', 'doorman', 'ward-voter', 'war-water'],
+  lanes: ['the LaSalle Street doors', 'the elevator bank', 'the security desk'],
+  cash: [16, 20],
+  portrait: 'widow',
+  intro: 'Marble, brass, and a ceiling forty feet up. The night guard went home sick at eleven. The lobby is full anyway.',
+  lines: { start: 'You missed a spot, Marín.', hurt: 'I had this floor for thirty-six years. Thirty-six!', low: 'Somebody will have to mop you up, too.' },
+});
+add({
+  id: 'wheat-pit',
+  name: 'The Wheat Pit',
+  tier: 'fight',
+  nerve: 25,
+  breath: 1,
+  deck: ['wheat-corner', 'floor-trader', 'floor-trader', 'floor-trader+', 'runner', 'runner', 'cold-caller', 'cold-caller', 'margin'],
+  lanes: ['the top step', 'the pit', 'the quote board'],
+  cash: [16, 20],
+  portrait: 'trader',
+  intro: 'An octagon of steps on the trading floor, where wheat has been bought and sold by hand since 1930. The closing bell rang at 1:15 this afternoon. They didn’t hear it.',
+  lines: { start: 'WHEAT. WHO’S SELLING WHEAT.', hurt: 'Limit down! Limit down!', low: 'Everybody gets cornered in the end, janitor.' },
+});
+
+add({
+  id: 'voss',
+  name: 'Superintendent Voss',
+  tier: 'elite',
+  nerve: 40,
+  breath: 1,
+  deck: ['night-guard', 'night-guard', 'night-guard+', 'fire-marshal', 'fire-marshal', 'time-clock', 'time-clock', 'pink-slip', 'hit-man', 'alley-shiv', 'alley-shiv', 'precinct-worker'],
+  opening: ['fire-marshal'],
+  lanes: ['the time clock', 'his office', 'the freight elevator'],
+  cash: [28, 34],
+  portrait: 'captain',
+  intro: 'He has run the Board of Trade building since 1961, and the forty-fifth floor since before that. He signs Teo’s paycheck. He reads the dead too; he reads them for the Exchange.',
+  lines: { start: 'Marín. You’re off your floor.', hurt: 'Twenty-five years, and this is how you thank me.', low: 'You’re fired, Marín. Effective forever.' },
+});
+
+/** Every third turn of hers the harvest comes: whatever of his has 2 Hold or less is cut down. */
+const harvestTurn = (turn: number) => turn > 0 && turn % 3 === 0;
+add({
+  id: 'ceres',
+  name: 'Ceres',
+  tier: 'boss',
+  nerve: 45,
+  breath: 1,
+  deck: ['red-jacket', 'red-jacket', 'red-jacket', 'red-jacket+', 'sheaf', 'sheaf', 'scythe', 'scythe', 'goddess', 'floor-trader', 'floor-trader', 'contract'],
+  opening: ['red-jacket', 'scythe'],
+  lanes: ['the north parapet', 'the pedestal', 'the south parapet'],
+  cash: [0, 0],
+  portrait: 'ceres',
+  intro: 'Six hundred feet over LaSalle Street, on top of the Board of Trade, stands the goddess of grain: thirty-one feet of aluminum with no face, put up in 1930 and never once looked at closely. Tonight she has turned around to face the building.',
+  lines: { start: 'Everything planted comes up in the spring, Teodoro.', hurt: 'You cannot burn a harvest that has not been sown.', low: 'I take delivery on the twentieth of March. I will take you with the rest.' },
+  endTurn: (c) => {
+    if (!harvestTurn(c.f.r[1].turns)) return;
+    const cut = c.units(c.other()).filter((u) => u.hold <= 2);
+    c.say(cut.length ? 'The harvest comes: everything of yours with 2 Hold or less is cut down.' : 'The harvest comes, and finds nothing of yours ripe.');
+    cut.forEach((u) => c.destroy(u));
+  },
+  hazard: (f) => {
+    const next = f.r[1].turns + 1; // her coming turn
+    const k = [0, 1, 2].find((d) => harvestTurn(next + d)) ?? 0;
+    const ripe = f.lanes.reduce((a, l) => a + l.units[0].filter((u) => u && u.hold <= 2).length, 0);
+    const now = ripe ? ` Right now that’s ${ripe} of yours.` : ' Right now nothing of yours is that low.';
+    if (k === 0) return { soon: false, label: 'The harvest', text: `At the end of her turn, everything of yours with 2 Hold or less is cut down.${now}`, tag: 'Harvest on her turn' };
+    return { soon: true, label: 'The harvest', text: `In ${k + 1} turns, everything of yours with 2 Hold or less is cut down.${now}`, tag: `Harvest in ${k + 1} turns` };
   },
 });
 

@@ -21,6 +21,9 @@ const SEL: Record<Focus | 'undo' | 'ask' | 'anatomy', string> = {
   evidence: '.me-stats .evid, .side-me .evid-row',
   interrogate: '.interrogate-btn',
   meter: '.me-stats .meter, .side-me .meter-row',
+  boiler: '.me-stats .boiler, .side-me .boiler-row',
+  sweep: '.sweep-btn',
+  harvest: '.hazard-pill, .side-me .hazard-row',
   drive: '.drive-btn',
   flood: '.lane-mid.flood, .lane-mid.flood-soon',
   phone: '.phone-btn',
@@ -180,16 +183,16 @@ export function Coach({
   );
 }
 
-export type Elder = 'Grandma' | 'Nana' | 'Eddie' | 'Marv';
+export type Elder = 'Grandma' | 'Nana' | 'Eddie' | 'Marv' | 'Gus';
 
 /** Who teaches each reader. */
-export const elderOf = (hero: string): Elder => (hero === 'jamonte' ? 'Nana' : hero === 'lorraine' ? 'Eddie' : hero === 'birdie' ? 'Marv' : 'Grandma');
+export const elderOf = (hero: string): Elder => (hero === 'jamonte' ? 'Nana' : hero === 'lorraine' ? 'Eddie' : hero === 'birdie' ? 'Marv' : hero === 'teo' ? 'Gus' : 'Grandma');
 
 function NoteCard({ note, onGot, onSkip, skipLabel, onDo, elder = 'Grandma' }: { note: Note; onGot: (id: string) => void; onSkip?: () => void; skipLabel?: string; onDo?: () => void; elder?: Elder }) {
   return (
     <div className={`gnote-card${note.mode === 'hint' ? ' advice' : ''}`} key={note.id + note.text}>
       <div className="gnote-kicker">
-        <span>{note.mode === 'hint' ? `${elder} says` : elder === 'Nana' ? 'Nana, on the line' : elder === 'Eddie' ? 'Eddie, from the back seat' : elder === 'Marv' ? 'Marv, on the radio' : 'In Grandma’s hand'}</span>
+        <span>{note.mode === 'hint' ? `${elder} says` : elder === 'Nana' ? 'Nana, on the line' : elder === 'Eddie' ? 'Eddie, from the back seat' : elder === 'Marv' ? 'Marv, on the radio' : elder === 'Gus' ? 'Gus, in the pipes' : 'In Grandma’s hand'}</span>
         {onSkip && note.mode !== 'hint' && (
           <button className="gnote-skip" onClick={onSkip}>
             {skipLabel}

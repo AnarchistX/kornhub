@@ -37,7 +37,7 @@ export interface CardDef {
   target?: Target;
   art: Art;
   /** What upgrading changes, beyond the effect reading `c.up`. */
-  up?: { cost?: number; cash?: number; power?: number; hold?: number; kw?: Kw[]; fare?: number };
+  up?: { cost?: number; cash?: number; power?: number; hold?: number; kw?: Kw[]; fare?: number; heat?: number };
   /** Arcana number for the Major Arcana. */
   numeral?: string;
   /** Rites: the effect. Dead: when it enters the table. */
@@ -72,6 +72,8 @@ export interface CardDef {
   fare?: number;
   /** Dead: when Birdie drives it into another lane. */
   drove?: (c: Ctx) => void;
+  /** Teo: heat it takes out of the boiler, spent when played. */
+  heat?: number;
 }
 
 /** One card in a deck. */
@@ -163,6 +165,9 @@ export interface Fight {
   /** Birdie: the meter (0 to 8), and how many more times she can drive this turn. */
   meter?: number;
   drives?: number;
+  /** Teo: the boiler (it blows at 10), and how many more times he can sweep this turn. */
+  heat?: number;
+  sweeps?: number;
 }
 
 export interface CallState {
@@ -199,6 +204,8 @@ export interface View {
   evidence?: number;
   meter?: number;
   drives?: number;
+  heat?: number;
+  sweeps?: number;
   hand: Inst[];
   foeHand: number;
   deck: [number, number];
@@ -232,6 +239,10 @@ export type FightEvent = (
   | { t: 'interrogate'; uid: number }
   | { t: 'meter'; n: number }
   | { t: 'drive'; uid: number; from: number; lane: number; swap?: number }
+  | { t: 'heat'; n: number }
+  | { t: 'sweep'; lane: number; n: number }
+  | { t: 'blow' }
+  | { t: 'scald' }
   | { t: 'end'; result: 'won' | 'lost' }
 ) & { view?: View };
 
@@ -281,6 +292,11 @@ export interface Ctx {
   moreDrives(n: number): void;
   /** Drag a front unit to the back of its lane, if the space behind it is empty. */
   drag(u: Unit): boolean;
+  /** Teo's boiler: add (or, for the other side, take away) heat; how hot it is; sweep a lane into it (how many corpses went in). */
+  gainHeat(n: number): void;
+  heat(): number;
+  moreSweeps(n: number): void;
+  sweep(lane: number): number;
   units(side?: Side): Unit[];
   at(side: Side, lane: number, rank: Rank): Unit | null;
   power(u: Unit): number;

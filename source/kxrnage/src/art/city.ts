@@ -3,7 +3,7 @@
 // different rates with the pointer or the phone's tilt, plus a live layer for snow, the El,
 // flickering neon and sodium light.
 
-export type Theme = 'loop' | 'river' | 'under' | 'yards' | 'office' | 'room' | 'el' | 'market' | 'diner' | 'botanica' | 'church' | 'hotline' | 'street63' | 'post' | 'morgue' | 'cab';
+export type Theme = 'loop' | 'river' | 'under' | 'yards' | 'office' | 'room' | 'el' | 'market' | 'diner' | 'botanica' | 'church' | 'hotline' | 'street63' | 'post' | 'morgue' | 'cab' | 'boiler' | 'roof';
 
 export const W = 320;
 export const H = 180;
@@ -234,6 +234,7 @@ const FONT: Record<string, string[]> = {
   V: ['101', '101', '101', '101', '010'],
   W: ['101', '101', '111', '111', '101'],
   Y: ['101', '101', '010', '010', '010'],
+  '1': ['010', '110', '010', '010', '111'],
   '2': ['110', '001', '010', '100', '111'],
   '4': ['101', '101', '111', '001', '001'],
   ' ': ['000', '000', '000', '000', '000'],
@@ -758,6 +759,172 @@ function interior(theme: Theme, seed: number): HTMLCanvasElement[] {
     g2.stroke();
     return [back, front];
   }
+  if (theme === 'boiler') {
+    // three floors under LaSalle Street: brick, pipe, two old boilers, and the coal bin nobody uses
+    dither(g, 0, 0, W, H, '#0b0707', '#1b0f0b', 5);
+    for (let y = 6; y < 150; y += 6)
+      for (let x = (y / 6) % 2 ? 0 : 7; x < W; x += 14) {
+        g.fillStyle = r() < 0.5 ? '#170d0b' : '#140b0a';
+        g.fillRect(x, y, 13, 5);
+      }
+    // pipes along the ceiling, with flanges and drops
+    for (const [y, t] of [
+      [14, 6],
+      [26, 4],
+      [36, 3],
+    ] as [number, number][]) {
+      g.fillStyle = '#2b2321';
+      g.fillRect(0, y, W, t);
+      g.fillStyle = '#463936';
+      g.fillRect(0, y, W, 1);
+      for (let x = 18; x < W; x += 46) {
+        g.fillStyle = '#3a2f2c';
+        g.fillRect(x, y - 1, 3, t + 2);
+      }
+    }
+    for (const [x, to] of [
+      [36, 50],
+      [158, 44],
+      [262, 140],
+    ] as [number, number][]) {
+      g.fillStyle = '#2b2321';
+      g.fillRect(x, 20, 4, to - 20);
+    }
+    // the two boilers, a firebox door in each, and a gauge on top
+    for (const [cx, label, half] of [
+      [38, 1, 44],
+      [160, 2, 56],
+    ] as [number, number, number][]) {
+      const top = label === 2 ? 44 : 50;
+      g.fillStyle = '#1f1715';
+      g.fillRect(cx - half, top, half * 2, 142 - top);
+      g.fillStyle = '#2c2220';
+      g.fillRect(cx - half, top, half * 2, 3);
+      for (let x = cx - half + 4; x < cx + half - 2; x += 8) {
+        g.fillStyle = '#3d312d';
+        g.fillRect(x, top + 6, 1, 1);
+        g.fillRect(x, 136, 1, 1);
+      }
+      // the firebox: a door with a glowing grate
+      const fy = label === 2 ? 80 : 92;
+      g.fillStyle = '#0d0807';
+      g.fillRect(cx - 17, fy, 34, 28);
+      g.fillStyle = label === 2 ? '#c8521c' : '#a8441a';
+      g.fillRect(cx - 13, fy + 4, 26, 20);
+      g.fillStyle = label === 2 ? '#ffb347' : '#e0702a';
+      g.fillRect(cx - 9, fy + 10, 18, 9);
+      g.fillStyle = '#0d0807';
+      for (let x = cx - 13; x < cx + 13; x += 4) g.fillRect(x, fy + 4, 1, 20);
+      // the pressure gauge
+      const gx = cx + half - 18;
+      const gy = top + 14;
+      g.fillStyle = '#c9c1ad';
+      g.beginPath();
+      g.arc(gx, gy, 7, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#0d0807';
+      g.beginPath();
+      g.arc(gx, gy, 5.5, Math.PI, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#c9c1ad';
+      g.fillRect(gx - 5, gy, 11, 2);
+      g.strokeStyle = C.red;
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(gx, gy);
+      g.lineTo(gx + (label === 2 ? 4 : -3), gy - 5);
+      g.stroke();
+      pixelText(g, label === 2 ? 'NO 2' : 'NO 1', cx - 7, fy - 9, '#7b6a55');
+    }
+    // the floor, and the coal bin
+    g2.fillStyle = '#0c0807';
+    g2.fillRect(0, 142, W, 38);
+    g2.fillStyle = '#211613';
+    g2.fillRect(0, 142, W, 1);
+    g2.fillStyle = '#070505';
+    for (let i = 0; i < 60; i++) {
+      const x = 290 + Math.floor(r() * 34);
+      const y = 132 + Math.floor(r() * 14);
+      g2.fillRect(x, y, 2 + Math.floor(r() * 3), 2);
+    }
+    // a shovel against the bin
+    g2.fillStyle = '#2a2220';
+    g2.fillRect(284, 96, 2, 44);
+    g2.fillRect(281, 138, 8, 6);
+    return [back, front];
+  }
+  if (theme === 'roof') {
+    // six hundred feet up: the sky, the city lights a long way down, and her
+    dither(g, 0, 0, W, H, C.sky0, '#2a1830', 7);
+    for (let i = 0; i < 70; i++) {
+      g.fillStyle = r() < 0.2 ? C.warm : '#7d79a0';
+      g.globalAlpha = 0.35 + r() * 0.55;
+      g.fillRect(Math.floor(r() * W), Math.floor(r() * 90), 1, 1);
+    }
+    g.globalAlpha = 1;
+    // the tops of everything else, far below
+    for (let x = -4; x < W; ) {
+      const w = 8 + Math.floor(r() * 18);
+      const h = 6 + Math.floor(r() * 22);
+      g.fillStyle = C.far;
+      g.fillRect(x, 150 - h, w, h + 30);
+      windows(g, r, x, 150 - h, w, h, 0.3, [C.amber, C.farLit, C.warm]);
+      x += w + Math.floor(r() * 3);
+    }
+    // the pyramid roof she stands on
+    g.fillStyle = '#16131c';
+    g.beginPath();
+    g.moveTo(150, 132);
+    g.lineTo(200, 104);
+    g.lineTo(250, 132);
+    g.fill();
+    g.fillStyle = '#232030';
+    g.fillRect(188, 98, 24, 8);
+    // Ceres: robe, a sheaf in one arm, a bag in the other hand, and no face
+    const SKIN = '#8e93a6';
+    const SHADE = '#5d6274';
+    g.fillStyle = SKIN;
+    g.beginPath();
+    g.moveTo(190, 98);
+    g.lineTo(193, 40);
+    g.lineTo(207, 40);
+    g.lineTo(212, 98);
+    g.fill();
+    g.fillStyle = SHADE;
+    for (let x = 194; x < 210; x += 4) g.fillRect(x, 50, 1, 46);
+    g.fillStyle = SKIN;
+    g.beginPath();
+    g.ellipse(200, 33, 5, 7, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = SHADE;
+    g.fillRect(196, 26, 8, 3);
+    // the sheaf, held up against her shoulder
+    g.fillStyle = SKIN;
+    g.fillRect(186, 44, 6, 3);
+    for (let k = 0; k < 6; k++) {
+      g.fillRect(180 + k, 14 + (k % 3) * 2, 1, 32);
+      g.fillStyle = '#b3b2a0';
+      g.fillRect(179 + k, 12 + (k % 3) * 2, 3, 5);
+      g.fillStyle = SKIN;
+    }
+    // the bag of corn, hanging from her other hand
+    g.fillRect(208, 46, 7, 3);
+    g.fillRect(212, 49, 2, 12);
+    g.fillStyle = SHADE;
+    g.fillRect(209, 60, 9, 10);
+    // the parapet, and snow on it
+    g2.fillStyle = '#100e14';
+    g2.fillRect(0, 150, W, 30);
+    for (let x = 0; x < W; x += 24) {
+      g2.fillStyle = '#18151d';
+      g2.fillRect(x, 150, 23, 3);
+    }
+    g2.fillStyle = '#d9d6e2';
+    g2.globalAlpha = 0.6;
+    for (let x = 0; x < W; x += 2) if (r() < 0.7) g2.fillRect(x, 149, 2, 1);
+    g2.globalAlpha = 1;
+    return [back, front];
+  }
   if (theme === 'botanica' || theme === 'church') {
     dither(g, 0, 0, W, H, '#0c0a0e', '#1c1214', 4);
     // shelves of seven-day candles
@@ -786,8 +953,10 @@ export function scene(theme: Theme, seed = 1): Scene {
   const hit = cache.get(key);
   if (hit) return hit;
   let s: Scene;
-  if (['office', 'room', 'diner', 'botanica', 'church', 'hotline', 'morgue', 'cab'].includes(theme)) {
-    s = { layers: interior(theme, seed), theme, lamps: [], elY: null, signs: [] };
+  if (['office', 'room', 'diner', 'botanica', 'church', 'hotline', 'morgue', 'cab', 'boiler', 'roof'].includes(theme)) {
+    // the boiler room's fireboxes flicker like lamps do
+    const lamps: [number, number][] = theme === 'boiler' ? [[38, 104], [160, 93]] : [];
+    s = { layers: interior(theme, seed), theme, lamps, elY: null, signs: [] };
   } else {
     const sk = skyline(theme, seed);
     const near = street(theme, seed, sk.mbase);
@@ -814,6 +983,12 @@ export function scene(theme: Theme, seed = 1): Scene {
 /** Which scene a place on the map looks like. */
 export function themeFor(place: string): Theme {
   const p = place.toLowerCase();
+  // Night 5: the Board of Trade
+  if (p.includes('boiler') || p.includes('sub-basement') || p.includes('machine room')) return 'boiler';
+  if (p.includes('the roof')) return 'roof';
+  if (p.includes('freight tunnels') || p.includes('loading dock')) return 'under';
+  if (p.includes('st. patrick')) return 'church';
+  if (/lobby|security desk|supply room|trading floor|bond pit|wheat pit|visitors|floor$|superintendent|freight elevator|boardroom|dining room/.test(p)) return 'office';
   // Night 4: the night shift
   if (p.includes('south water') || p.includes('lower michigan')) return 'under';
   if (p.includes('cab company') || p.includes('lake street el') || p.includes('taylor street') || p.includes('halsted')) return 'el';

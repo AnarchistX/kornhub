@@ -4,7 +4,7 @@
 // the same code plays your side in the balance simulator.
 import { card } from '../content/cards';
 import { foe as foeDef } from '../content/foes';
-import { canDrive, canPlay, choices, costOf, drive, driveTargets, endTurnOnly, findUnit, other, play, power, startTurn, strikeTarget, takeEvents, turnBreath, units, type Choice } from './fight';
+import { BOILER_BLOWS, BOILER_HOT, HEAT_PER_CORPSE, canDrive, canPlay, canSweep, choices, costOf, drive, driveTargets, endTurnOnly, findUnit, other, play, power, startTurn, strikeTarget, sweep, takeEvents, turnBreath, units, type Choice } from './fight';
 import type { Fight, FightEvent, PlanStep, Rank, Side } from './types';
 
 export function clone(f: Fight): Fight {
@@ -46,6 +46,12 @@ export function evaluate(f: Fight, side: Side): number {
   if (side === 0) s += f.cash * 0.12;
   // Birdie's meter: every click pays $2 at the end, or buys a Fare card now
   if (f.meter !== undefined) s += (side === 0 ? 1 : -1) * f.meter * 0.3;
+  // Teo's boiler: heat buys cards, and from HOT up it scalds their front row every turn; near the red line it's a risk
+  if (f.heat !== undefined) {
+    const h = f.heat;
+    const v = h * 0.2 + (h >= BOILER_HOT ? 1.2 : 0) - (h >= BOILER_BLOWS - 2 ? 0.6 : 0);
+    s += side === 0 ? v : -v;
+  }
   return s;
 }
 
@@ -59,6 +65,21 @@ function throughTheirTurn(g: Fight): number {
     if (!g.over) endTurnOnly(g, 1);
   }
   return evaluate(g, 0);
+}
+
+/** Teo's best sweep right now, if one is worth it: each lane tried on a copy, through his end of turn and their next one. */
+export function bestSweep(f: Fight, threshold = 0.3): { lane: number; gain: number } | null {
+  if (!canSweep(f)) return null;
+  const base = throughTheirTurn(clone(f));
+  let best: { lane: number; gain: number } | null = null;
+  for (let lane = 0; lane < f.lanes.length; lane++) {
+    if (f.lanes[lane].corpses <= 0) continue;
+    const g = clone(f);
+    sweep(g, lane);
+    const gain = throughTheirTurn(g) - base;
+    if (gain > threshold && (!best || gain > best.gain)) best = { lane, gain };
+  }
+  return best;
 }
 
 /** Birdie's best drive right now, if one is worth it: each is tried on a copy, through her end of turn and their next one. */
@@ -242,6 +263,8 @@ export interface Advice {
   ch?: Choice;
   /** Birdie: a drive, not a card. */
   drive?: { uid: number; lane: number };
+  /** Teo: a lane to sweep, not a card. */
+  sweep?: number;
 }
 
 const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -252,15 +275,19 @@ export function advise(f: Fight): Advice {
   if (!b) {
     const dr = bestDrive(f, 0.8);
     if (dr) return adviseDrive(f, dr, before);
+    const sw = bestSweep(f, 0.5);
+    if (sw) return adviseSweep(f, sw.lane, before);
     if (before.win) return { text: 'You don’t need anything else. End your turn and finish them.' };
-    if (before.lethal) return { text: `Nothing in your hand saves you this turn, ${f.hero === 'jamonte' ? 'baby' : f.hero === 'lorraine' ? 'Lo' : f.hero === 'birdie' ? 'honey' : 'Teddy'}. End it, and hope I’m wrong.` };
+    if (before.lethal) return { text: `Nothing in your hand saves you this turn, ${f.hero === 'jamonte' ? 'baby' : f.hero === 'lorraine' ? 'Lo' : f.hero === 'birdie' ? 'honey' : f.hero === 'teo' ? 'kid' : 'Teddy'}. End it, and hope I’m wrong.` };
     const cost = before.me > 0 ? ` It will cost you ${before.me}.` : '';
     if (!f.r[0].hand.some((h) => canPlay(f, 0, h.iid))) return { text: `${f.r[0].breath === 0 ? 'You’re out of Breath.' : 'Nothing in your hand fits the Breath you have left.'} End your turn.${cost}` };
     return { text: `Nothing in your hand is worth playing right now. End your turn.${cost}` };
   }
-  // a drive that does more than any card
+  // a drive or a sweep that does more than any card
   const dr = bestDrive(f, 0.8);
   if (dr && dr.gain > b.gain) return adviseDrive(f, dr, before);
+  const sw = bestSweep(f, 0.5);
+  if (sw && sw.gain > b.gain) return adviseSweep(f, sw.lane, before);
   const c = f.r[0].hand.find((h) => h.iid === b.iid)!;
   const d = card(c.def);
   const g = clone(f);
@@ -304,6 +331,46 @@ export function advise(f: Fight): Advice {
   }
   if (!why.length) why.push(d.text ? `${(c.up && d.upText) || d.text}` : 'It leaves the table better for you.');
   return { text: `${d.name}${where ? `, ${where}` : ''}. ${why.join(' ')}`, iid: b.iid, ch: b.ch };
+}
+
+/** What a move (not a card) changes between the table now and the table after it, in words. */
+function moveReasons(f: Fight, g: Fight, before: Preview, after: Preview): string[] {
+  const why: string[] = [];
+  const mine = (p: Preview) => Object.keys(p.dies).map(Number).filter((uid) => findUnit(f, uid)?.side === 0);
+  const spared = mine(before).filter((uid) => after.dies[uid] === undefined && findUnit(g, uid));
+  const theirsLater = Object.keys(after.dies)
+    .map(Number)
+    .filter((uid) => before.dies[uid] === undefined && findUnit(g, uid)?.side === 1)
+    .map((uid) => card(findUnit(g, uid)!.def).name);
+  const goneNow = units(f, 1)
+    .filter((x) => !findUnit(g, x.uid))
+    .map((x) => card(x.def).name);
+  if (after.win && !before.win) return ['That finishes them.'];
+  if (before.lethal && !after.lethal) why.push('Without it, they kill you this turn.');
+  if (goneNow.length) why.push(`It puts down their ${list(goneNow)} right now.`);
+  if (spared.length) why.push(`Your ${list(spared.map((uid) => card(findUnit(f, uid)!.def).name))} doesn’t go down.`);
+  if (theirsLater.length) why.push(`Their ${list(theirsLater)} goes down.`);
+  const saved = before.me - after.me;
+  const extra = after.them - before.them;
+  if (saved > 0) why.push(`It saves you ${saved} Nerve.`);
+  if (extra > 0) why.push(`It hits them for ${extra} more.`);
+  return why;
+}
+
+/** Gus's advice when the move is a sweep: which lane, how much heat, what it does. */
+function adviseSweep(f: Fight, lane: number, before: Preview): Advice {
+  const n = f.lanes[lane].corpses;
+  const h0 = f.heat ?? 0;
+  const g = clone(f);
+  sweep(g, lane);
+  const after = preview(g);
+  const why: string[] = [];
+  const h1 = h0 + n * HEAT_PER_CORPSE;
+  if (h1 >= BOILER_BLOWS) why.push('And she blows: three to everything on the table.');
+  else if (h0 < BOILER_HOT && h1 >= BOILER_HOT) why.push('That gets her hot, and she scalds their front row at the end of your turn.');
+  why.push(...moveReasons(f, g, before, after));
+  if (why.length === 0) why.push(`That’s ${n * HEAT_PER_CORPSE} more heat for your cards.`);
+  return { text: `Sweep up ${f.lanes[lane].name}: ${n === 1 ? 'one corpse goes' : `${n} corpses go`} in the boiler. ${why.join(' ')}`, sweep: lane };
 }
 
 /** Marv's advice when the move is a drive: which one, where to, and what it changes. */

@@ -2938,11 +2938,547 @@ add({
   art: { motif: 'marketman', red: 'scale', bg: 'water' },
 });
 
+// ---------------------------------------------------------------- Teo
+
+add({
+  id: 'coal-heaver',
+  name: 'Coal Heaver',
+  suit: 'wands',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  text: 'When this enters, the boiler goes up 1.',
+  up: { power: 1 },
+  rarity: 'starter',
+  who: 'teo',
+  play: (c) => c.side === 0 && c.gainHeat(1),
+  flavor: 'Shoveled coal into the Board of Trade’s boilers from 1930 until the oil burners came in. Still shows up for his shift.',
+  art: { motif: 'heaver', red: 'coal', bg: 'fire' },
+});
+add({
+  id: 'night-watchman',
+  name: 'The Night Watchman',
+  suit: 'wands',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 4,
+  kw: ['guard'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'starter',
+  who: 'teo',
+  flavor: 'Walked the floors of the old Board of Trade the night of the Fire, October 1871. Went back in for the ledgers.',
+  art: { motif: 'watchman', red: 'lantern', bg: 'fire' },
+});
+add({
+  id: 'elevator-operator',
+  name: 'Elevator Operator',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 3,
+  kw: ['reach'],
+  text: '',
+  up: { hold: 2 },
+  rarity: 'starter',
+  who: 'teo',
+  flavor: 'Ran the express car to forty-four from 1930 to 1961. Still calls the floors.',
+  art: { motif: 'operator', red: 'dial', bg: 'arch' },
+});
+add({
+  id: 'pipe-wrench',
+  name: 'Pipe Wrench',
+  suit: 'wands',
+  kind: 'rite',
+  cost: 1,
+  target: 'anyUnit',
+  text: 'Deal 2 to a unit, or 3 if the boiler is at 5 or more.',
+  upText: 'Deal 3 to a unit, or 4 if the boiler is at 5 or more.',
+  rarity: 'starter',
+  who: 'teo',
+  play: (c) => c.target && c.damage(c.target, (c.up ? 3 : 2) + (c.heat() >= 5 ? 1 : 0)),
+  flavor: 'Twenty-four inches, Ridgid, 1952. Gus’s. Fixes most things. Ends the rest.',
+  art: { motif: 'wrench', red: 'jaw', bg: 'rays' },
+});
+add({
+  id: 'night-rounds',
+  name: 'Night Rounds',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  text: 'Draw 2. You can sweep one more time this turn.',
+  upText: 'Draw 3. You can sweep one more time this turn.',
+  rarity: 'starter',
+  who: 'teo',
+  play: (c) => {
+    c.draw(c.side, c.up ? 3 : 2);
+    c.moreSweeps(1);
+  },
+  flavor: 'Forty-four floors, two hundred and twelve offices, nine hundred wastebaskets. He knows every one by sound.',
+  art: { motif: 'keyring', red: 'tag', bg: 'grid' },
+});
+add({
+  id: 'shovel-coal',
+  name: 'Shovel Coal',
+  suit: 'wands',
+  kind: 'rite',
+  cost: 0,
+  text: 'The boiler goes up 2.',
+  upText: 'The boiler goes up 2. Draw 1.',
+  rarity: 'starter',
+  who: 'teo',
+  play: (c) => {
+    c.gainHeat(2);
+    if (c.up) c.draw(c.side, 1);
+  },
+  flavor: 'The building burns oil now. There’s still a coal bin in the sub-basement, and it’s never empty.',
+  art: { motif: 'shovel', red: 'coal', bg: 'fire' },
+});
+add({
+  id: 'backdraft',
+  name: 'Backdraft',
+  suit: 'wands',
+  kind: 'rite',
+  cost: 0,
+  heat: 3,
+  target: 'enemyUnit',
+  text: 'Costs 3 heat. Deal 3 to a unit and 1 to the units beside it.',
+  upText: 'Costs 3 heat. Deal 4 to a unit and 2 to the units beside it.',
+  rarity: 'starter',
+  who: 'teo',
+  play: (c) => {
+    const t = c.target;
+    if (!t) return;
+    const { side, rank, lane } = t;
+    c.damage(t, c.up ? 4 : 3);
+    for (const dl of [-1, 1]) {
+      const u = c.at(side, lane + dl, rank);
+      if (u) c.damage(u, c.up ? 2 : 1);
+    }
+  },
+  flavor: 'Open the firebox door too fast and the fire comes out to see who’s there.',
+  art: { motif: 'flame', extra: ['skull'], red: 'ember', bg: 'fire' },
+});
+add({
+  id: 'teo',
+  name: 'Teo Marín',
+  suit: 'wands',
+  kind: 'dead',
+  cost: 3,
+  power: 3,
+  hold: 4,
+  kw: ['guard'],
+  text: 'When this enters, deal 1 to every enemy front unit.',
+  rarity: 'token',
+  token: true,
+  raise: false,
+  play: (c) => fronts(c, c.other()).forEach((u) => c.damage(u, 1)),
+  flavor: 'Twenty-five years on the night shift. He always did leave the building warmer than he found it.',
+  art: { motif: 'janitor', red: 'keys', bg: 'fire' },
+});
+
+// what the supply room on four has on the shelf for him
+add({
+  id: 'fire-axe',
+  name: 'Fire Axe',
+  suit: 'wands',
+  kind: 'rite',
+  cost: 1,
+  target: 'anyUnit',
+  text: 'Deal 3 to a unit. If it dies, the boiler goes up 1.',
+  upText: 'Deal 4 to a unit. If it dies, the boiler goes up 1.',
+  rarity: 'common',
+  who: 'teo',
+  play: (c) => {
+    if (!c.target) return;
+    c.damage(c.target, c.up ? 4 : 3);
+    if (c.target.hold <= 0) c.gainHeat(1);
+  },
+  flavor: 'IN CASE OF FIRE, BREAK GLASS. The glass has been broken since 1958. Nobody can say who did it.',
+  art: { motif: 'axe', red: 'blade', bg: 'rays' },
+});
+add({
+  id: 'radiator',
+  name: 'Steam Radiator',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 0,
+  hold: 5,
+  kw: ['guard'],
+  text: 'At the end of your turn, if the boiler is at 5 or more, heal 1 Hold on each of yours.',
+  up: { hold: 2 },
+  rarity: 'common',
+  who: 'teo',
+  endTurn: (c) => {
+    if (c.side !== 0 || c.heat() < 5) return;
+    c.units(c.side).forEach((u) => c.heal(u, 1));
+  },
+  flavor: 'Knocks all night like somebody wants in.',
+  art: { motif: 'radiator', red: 'steam', bg: 'plain' },
+});
+add({
+  id: 'mop-bucket',
+  name: 'Mop and Bucket',
+  suit: 'none',
+  kind: 'rite',
+  cost: 0,
+  target: 'lane',
+  text: 'Sweep a lane: its corpses go in the boiler. Draw 1.',
+  upText: 'Sweep a lane: its corpses go in the boiler, and 1 more heat. Draw 1.',
+  rarity: 'common',
+  who: 'teo',
+  can: (c) => (c.f.lanes[c.lane]?.corpses ?? 0) > 0,
+  play: (c) => {
+    c.sweep(c.lane);
+    if (c.up) c.gainHeat(1);
+    c.draw(c.side, 1);
+  },
+  flavor: 'Hot water, pine oil, and twenty-five years of not asking what it was.',
+  art: { motif: 'bucket', red: 'water', bg: 'grid' },
+});
+add({
+  id: 'sprinkler',
+  name: 'Sprinkler System',
+  suit: 'cups',
+  kind: 'rite',
+  cost: 1,
+  text: 'The boiler goes down 3. Heal 3 Hold on each unit of yours.',
+  upText: 'The boiler goes down 3. Heal 4 Hold on each unit of yours.',
+  rarity: 'common',
+  who: 'teo',
+  play: (c) => {
+    c.gainHeat(-3);
+    c.units(c.side).forEach((u) => c.heal(u, c.up ? 4 : 3));
+  },
+  flavor: 'Installed after the Fire of 1871, tested in 1934, and never since. It works. It always works.',
+  art: { motif: 'waves', extra: ['flame'], red: 'hand', bg: 'grid' },
+});
+add({
+  id: 'engineer',
+  name: 'The Stationary Engineer',
+  suit: 'wands',
+  kind: 'dead',
+  cost: 3,
+  power: 2,
+  hold: 4,
+  text: 'At the end of your turn, the boiler goes up 1.',
+  up: { power: 1 },
+  rarity: 'uncommon',
+  who: 'teo',
+  endTurn: (c) => c.side === 0 && c.gainHeat(1),
+  flavor: 'Licensed by the City of Chicago, 1946. Reads a pressure gauge the way a priest reads Latin.',
+  art: { motif: 'heaver', red: 'gauge', bg: 'fire' },
+});
+add({
+  id: 'fire-escape',
+  name: 'Fire Escape',
+  suit: 'none',
+  kind: 'rite',
+  cost: 0,
+  target: 'ownUnit',
+  text: 'Return a unit of yours to your hand. The boiler goes up 1.',
+  upText: 'Return a unit of yours to your hand. The boiler goes up 1. Draw 1.',
+  rarity: 'uncommon',
+  who: 'teo',
+  play: (c) => {
+    if (c.target) c.bounce(c.target);
+    c.gainHeat(1);
+    if (c.up) c.draw(c.side, 1);
+  },
+  flavor: 'Down the back of the building to Van Buren Street, rung by iron rung, in the dark, in the snow.',
+  art: { motif: 'ladder', red: 'x', bg: 'stars' },
+});
+add({
+  id: 'blowdown',
+  name: 'Blowdown',
+  suit: 'wands',
+  kind: 'rite',
+  cost: 1,
+  heat: 4,
+  text: 'Costs 4 heat. Deal 2 to every enemy unit.',
+  upText: 'Costs 3 heat. Deal 2 to every enemy unit.',
+  up: { heat: 3 },
+  rarity: 'uncommon',
+  who: 'teo',
+  play: (c) => c.units(c.other()).forEach((u) => c.damage(u, 2)),
+  flavor: 'Open the blowdown valve and the boiler clears its throat. Stand back. Everybody stand back.',
+  art: { motif: 'flame', extra: ['star'], red: 'ember', bg: 'rays' },
+});
+add({
+  id: 'water-tower',
+  name: 'The Water Tower',
+  suit: 'none',
+  kind: 'dead',
+  cost: 3,
+  power: 0,
+  hold: 8,
+  kw: ['guard'],
+  text: '',
+  up: { hold: 2 },
+  rarity: 'uncommon',
+  who: 'teo',
+  flavor: 'Michigan Avenue, 1869. The Fire of 1871 went around it. Everything goes around it.',
+  art: { motif: 'watertower', red: 'flame', bg: 'stars' },
+});
+add({
+  id: 'oleary-cow',
+  name: 'Mrs. O’Leary’s Cow',
+  suit: 'wands',
+  kind: 'dead',
+  cost: 3,
+  power: 3,
+  hold: 4,
+  text: 'When this dies, deal 2 to every enemy unit.',
+  up: { power: 1 },
+  rarity: 'rare',
+  who: 'teo',
+  death: (c) => c.units(c.other()).forEach((u) => c.damage(u, 2)),
+  flavor: 'DeKoven Street, October 8, 1871. She didn’t kick over any lantern. Nobody has ever believed her.',
+  art: { motif: 'cow', red: 'lantern', bg: 'fire' },
+});
+add({
+  id: 'great-fire',
+  name: 'The Great Fire',
+  suit: 'wands',
+  kind: 'rite',
+  cost: 1,
+  text: 'Spend all the heat: deal 2 to their reader for each.',
+  upText: 'Spend all the heat: deal 3 to their reader for each.',
+  rarity: 'rare',
+  who: 'teo',
+  can: (c) => c.heat() > 0,
+  play: (c) => {
+    const n = c.heat();
+    c.gainHeat(-n);
+    c.hitReader(c.other(), n * (c.up ? 3 : 2));
+  },
+  flavor: 'Three square miles, three hundred dead, a hundred thousand homeless, and the city rebuilt on top of the ashes in two years flat.',
+  art: { motif: 'flame', extra: ['skull', 'grave'], red: 'ember', bg: 'fire' },
+});
+
+// ---------------------------------------------------------------- the dead of the Board of Trade
+
+// the boiler room, and the burned coming up out of the tunnels
+add({
+  id: 'ash-walker',
+  name: 'The Burned',
+  suit: 'wands',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  kw: ['restless'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'A clerk from the old Board of Trade, October 9, 1871. He’s still carrying the ledger. It’s still on fire.',
+  art: { motif: 'burned', red: 'eyes', bg: 'fire' },
+});
+add({
+  id: 'clinker',
+  name: 'Clinker',
+  suit: 'wands',
+  kind: 'rite',
+  cost: 1,
+  text: 'The other reader’s boiler goes down 2. Draw 1.',
+  upText: 'The other reader’s boiler goes down 3. Draw 1.',
+  rarity: 'enemy',
+  play: (c) => {
+    c.gainHeat(-(c.up ? 3 : 2));
+    c.draw(c.side, 1);
+  },
+  flavor: 'What’s left in the firebox when the fire goes out. Heavy, black, and it remembers being warm.',
+  art: { motif: 'cauldron', extra: ['skull'] },
+});
+add({
+  id: 'motorman',
+  name: 'Tunnel Motorman',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 3,
+  kw: ['reach'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Drove a freight train under the Loop for the Chicago Tunnel Company. The tunnels closed in 1959. He didn’t.',
+  art: { motif: 'conductor', extra: ['keys'], red: 'lantern', bg: 'grid' },
+});
+
+// the lobby, after hours
+add({
+  id: 'cleaning-woman',
+  name: 'Mrs. Wozniak',
+  suit: 'none',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 3,
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Night shift, 1931 to 1967. Trained the man who trained Teo. She doesn’t think much of Teo.',
+  art: { motif: 'widow', extra: ['keys'] },
+});
+add({
+  id: 'messenger',
+  name: 'Western Union Boy',
+  suit: 'swords',
+  kind: 'dead',
+  cost: 1,
+  power: 2,
+  hold: 1,
+  kw: ['pierce'],
+  text: '',
+  up: { hold: 1 },
+  rarity: 'enemy',
+  flavor: 'October 1929. A telegram for a man on the twenty-second floor. He’s still trying to deliver it.',
+  art: { motif: 'kid', extra: ['envelope'], red: 'jacket' },
+});
+
+// the wheat pit
+add({
+  id: 'wheat-corner',
+  name: 'The Man Who Cornered Wheat',
+  suit: 'pentacles',
+  kind: 'dead',
+  cost: 3,
+  power: 3,
+  hold: 4,
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Tried to corner the wheat market in 1898. The wheat won.',
+  art: { motif: 'trader', extra: ['coin'], red: 'tie' },
+});
+
+// Superintendent Voss
+add({
+  id: 'night-guard',
+  name: 'Night Guard',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 3,
+  kw: ['guard'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'elite',
+  flavor: 'Pinkerton, 1930. Hired to keep the strikers out of the lobby. Nobody told him which side he was on now.',
+  art: { motif: 'cop', red: 'badge' },
+});
+add({
+  id: 'fire-marshal',
+  name: 'Fire Marshal',
+  suit: 'none',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  text: 'When this enters, the other reader’s boiler goes down 3.',
+  up: { hold: 1 },
+  rarity: 'elite',
+  play: (c) => c.gainHeat(-3),
+  flavor: 'Signs off on the boiler every January. Signed off on it in January of 1979, too, the week before Gus.',
+  art: { motif: 'captain', extra: ['flame'], red: 'badge' },
+});
+add({
+  id: 'time-clock',
+  name: 'Time Clock',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  text: 'The other reader has 1 less Breath next turn. Draw 1.',
+  upText: 'The other reader has 1 less Breath next turn. Draw 2.',
+  rarity: 'elite',
+  play: (c) => {
+    c.owe(c.other(), 1);
+    c.draw(c.side, c.up ? 2 : 1);
+  },
+  flavor: 'PUNCH IN. PUNCH OUT. It has kept Teo’s hours since 1968. It has kept some other hours, too.',
+  art: { motif: 'watch', red: 'hand', bg: 'grid' },
+});
+add({
+  id: 'pink-slip',
+  name: 'Pink Slip',
+  suit: 'pentacles',
+  kind: 'rite',
+  cost: 2,
+  target: 'enemyUnit',
+  text: 'Destroy a unit with 2 Power or less.',
+  upText: 'Destroy a unit with 2 Power or less. Draw 1.',
+  rarity: 'elite',
+  can: (c) => !!c.target && c.power(c.target) <= 2,
+  play: (c) => {
+    if (c.target) c.destroy(c.target);
+    if (c.up) c.draw(c.side, 1);
+  },
+  flavor: 'Effective immediately. Effective forever.',
+  art: { motif: 'paper', red: 'seal' },
+});
+
+// the roof
+add({
+  id: 'sheaf',
+  name: 'Sheaf of Wheat',
+  suit: 'pentacles',
+  kind: 'dead',
+  cost: 2,
+  power: 1,
+  hold: 4,
+  kw: ['guard'],
+  text: '',
+  up: { hold: 2 },
+  rarity: 'boss',
+  flavor: 'Bound in 1930, the year she went up. It hasn’t gone to seed. It’s waiting.',
+  art: { motif: 'wheat', red: 'band', bg: 'rays' },
+});
+add({
+  id: 'scythe',
+  name: 'Scythe',
+  suit: 'swords',
+  kind: 'rite',
+  cost: 1,
+  target: 'enemyUnit',
+  text: 'Deal 2 to a unit. If it has 2 Hold or less left, it’s cut down.',
+  upText: 'Deal 3 to a unit. If it has 2 Hold or less left, it’s cut down.',
+  rarity: 'boss',
+  play: (c) => {
+    if (!c.target) return;
+    c.damage(c.target, c.up ? 3 : 2);
+    if (c.target.hold > 0 && c.target.hold <= 2) c.destroy(c.target);
+  },
+  flavor: 'What the harvest is for.',
+  art: { motif: 'scythe', red: 'blade', bg: 'moon' },
+});
+add({
+  id: 'goddess',
+  name: 'Ceres',
+  suit: 'major',
+  kind: 'dead',
+  cost: 5,
+  power: 5,
+  hold: 9,
+  kw: ['reach'],
+  text: 'When this enters, every unit of the other reader’s loses 1 Hold.',
+  rarity: 'boss',
+  play: (c) => c.units(c.other()).forEach((u) => c.damage(u, 1)),
+  flavor: 'Thirty-one feet of aluminum, a sheaf of wheat, a bag of corn, and no face, because the sculptor knew nobody would ever see it.',
+  art: { motif: 'ceres', red: 'eyes', bg: 'stars' },
+});
+
 export const STARTER: Record<string, string[]> = {
   kaz: ['runner', 'runner', 'runner', 'bagman', 'bagman', 'cold-call', 'cold-call', 'margin', 'grease', 'tip-sheet', 'mr-breen'],
   jamonte: ['night-caller', 'night-caller', 'night-caller', 'lonely-heart', 'collect-call', 'collect-call', 'hold-music', 'cold-reading', 'orion', 'accounting'],
   lorraine: ['one-of-nineteen', 'one-of-nineteen', 'one-of-nineteen', 'case-fourteen', 'eddie-ruiz', 'service-revolver', 'service-revolver', 'hard-questions', 'warrant', 'canvass'],
   birdie: ['dead-fare', 'dead-fare', 'dead-fare', 'wet-man', 'angie', 'riptide', 'riptide', 'hit-and-run', 'radio-call', 'old-coins'],
+  teo: ['coal-heaver', 'coal-heaver', 'coal-heaver', 'night-watchman', 'elevator-operator', 'pipe-wrench', 'pipe-wrench', 'night-rounds', 'shovel-coal', 'backdraft'],
 };
 
 /** What the botánica stocks, by rarity. */

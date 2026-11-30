@@ -1305,6 +1305,287 @@ export const MOTIFS: Record<string, M> = {
       <path d="M 40 76 h 7 M 53 76 h 7" stroke={INK} strokeWidth="2.4" />
     </g>
   ),
+
+  // ---------------------------------------------------------------- Night 5
+  heaver: (red) => {
+    const [l, r] = hands(50, 1, 'swing');
+    return (
+      <g>
+        {/* a steam pipe along the ceiling, and its gauge */}
+        <path d="M 0 7 H 100" stroke={INK} strokeWidth="3" />
+        <path d="M 14 7 V 14" stroke={INK} strokeWidth="2" />
+        <circle cx="14" cy="19" r="6" fill={PAPER} stroke={INK} strokeWidth="1.2" />
+        <path d="M 14 19 L 18 15" stroke={red === 'gauge' ? RED : INK} strokeWidth="1.4" />
+        <Ground w={26} />
+        <Figure coat="apron" head="face" hat="cap" arms="swing" />
+        {/* the coal shovel, loaded */}
+        <path d={`M ${l[0]} ${l[1]} L ${r[0] + 12} ${r[1] - 3}`} stroke={INK} strokeWidth="2" />
+        <path d={`M ${r[0] + 10} ${r[1] - 8} L ${r[0] + 23} ${r[1] - 10} L ${r[0] + 23} ${r[1] + 1} L ${r[0] + 11} ${r[1] + 2} Z`} fill={INK} />
+        {[
+          [r[0] + 14, r[1] - 10],
+          [r[0] + 18, r[1] - 11.5],
+          [r[0] + 21, r[1] - 10],
+          [r[0] + 16, r[1] - 13.5],
+        ].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="2" fill={red === 'coal' ? RED : INK} stroke={PAPER} strokeWidth="0.4" />
+        ))}
+      </g>
+    );
+  },
+  watchman: (red) => {
+    const [l] = hands(50, 1, 'hold');
+    return (
+      <g>
+        {/* October 1871: the fire behind him */}
+        {flameShape(12, 78, 34, 9, hatchLight)}
+        {flameShape(86, 78, 40, 10, hatchLight)}
+        {flameShape(94, 78, 22, 6, hatch)}
+        <Ground w={24} />
+        <Figure coat="coat" head="old" hat="peaked" arms="hold" />
+        {/* the lantern */}
+        <path d={`M ${l[0]} ${l[1]} V ${l[1] + 4}`} stroke={INK} strokeWidth="1" />
+        <path d={`M ${l[0] - 3.6} ${l[1] + 4} H ${l[0] + 3.6} L ${l[0] + 3} ${l[1] + 13} H ${l[0] - 3} Z`} fill={red === 'lantern' ? RED : PAPER} stroke={INK} strokeWidth="0.9" />
+        <path d={`M ${l[0] - 4.2} ${l[1] + 13.5} H ${l[0] + 4.2}`} stroke={INK} strokeWidth="1.6" />
+      </g>
+    );
+  },
+  operator: (red) => (
+    <g>
+      {/* the floor dial over the doors */}
+      <path d="M 26 18 A 20 20 0 0 1 66 18 Z" fill={PAPER} stroke={INK} strokeWidth="1.2" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => {
+        const a = Math.PI - (i / 6) * Math.PI;
+        return <path key={i} d={`M ${46 + Math.cos(a) * 16} ${18 - Math.sin(a) * 16} L ${46 + Math.cos(a) * 19} ${18 - Math.sin(a) * 19}`} stroke={INK} strokeWidth="0.8" />;
+      })}
+      <path d="M 46 18 L 58 8" stroke={red === 'dial' ? RED : INK} strokeWidth="1.8" />
+      {/* the gate, folded back */}
+      <path d="M 70 22 V 78 M 96 22 V 78" stroke={INK} strokeWidth="1.2" />
+      {[24, 34, 44, 54, 64].map((y) => (
+        <path key={y} d={`M 70 ${y} L 96 ${y + 10} M 96 ${y} L 70 ${y + 10}`} stroke={INK} strokeWidth="0.7" />
+      ))}
+      <Ground w={20} x={40} />
+      <Figure x={40} coat="suit" head="face" hat="peaked" />
+    </g>
+  ),
+  wrench: (red) => (
+    <g transform="rotate(-32 50 44)">
+      {/* the handle */}
+      <path d="M 6 40 H 64 V 48 H 6 Q 2 44 6 40 Z" fill={INK} />
+      <circle cx="10" cy="44" r="1.6" fill={PAPER} />
+      <Gouge d="M 16 42.5 H 60" w={0.6} />
+      {/* the heel jaw, the hook jaw, the teeth */}
+      <path d="M 62 37 H 84 V 44 H 70 V 50 H 62 Z" fill={INK} />
+      <path d="M 68 24 H 90 V 31 H 77 V 35 H 68 Z" fill={red === 'jaw' ? RED : INK} />
+      {[79, 82, 85, 88].map((x) => (
+        <path key={x} d={`M ${x} 31 l 1.2 2 l 1.2 -2`} fill="none" stroke={red === 'jaw' ? RED_DARK : INK} strokeWidth="0.8" />
+      ))}
+      {[72, 75, 78, 81].map((x) => (
+        <path key={x} d={`M ${x} 37 l 1.2 -2 l 1.2 2`} fill="none" stroke={INK} strokeWidth="0.8" />
+      ))}
+      {/* the knurled nut */}
+      <rect x="64" y="33" width="9" height="4" fill={hatch} stroke={INK} strokeWidth="0.6" />
+    </g>
+  ),
+  keyring: (red) => (
+    <g>
+      <circle cx="46" cy="24" r="14" fill="none" stroke={INK} strokeWidth="2.4" />
+      {/* keys off the ring, every shape a building needs */}
+      {[-56, -28, 0, 26, 52].map((deg, i) => {
+        const a = (deg * Math.PI) / 180 + Math.PI / 2;
+        const x = 46 + Math.cos(a) * 14;
+        const y = 24 + Math.sin(a) * 14;
+        return (
+          <g key={i} transform={`rotate(${deg} ${x} ${y})`}>
+            <circle cx={x} cy={y + 5} r={i % 2 ? 3 : 3.8} fill={PAPER} stroke={INK} strokeWidth="1.1" />
+            <path d={`M ${x} ${y + 8.6} V ${y + 30 - (i % 2) * 6}`} stroke={INK} strokeWidth="2.2" />
+            <path d={`M ${x} ${y + 25 - (i % 2) * 6} h 4 M ${x} ${y + 29 - (i % 2) * 6} h ${i % 3 ? 3 : 5}`} stroke={INK} strokeWidth="1.6" />
+          </g>
+        );
+      })}
+      {/* the tag */}
+      <path d="M 60 14 L 82 8 L 86 21 L 64 27 Z" fill={red === 'tag' ? RED : PAPER} stroke={INK} strokeWidth="0.9" />
+      <circle cx="63.5" cy="19" r="1.2" fill={INK} />
+      <path d="M 68 17 L 80 13.6 M 69 21 L 78 18.4" stroke={red === 'tag' ? PAPER : INK} strokeWidth="0.6" />
+    </g>
+  ),
+  janitor: (red) => {
+    const [l, r] = hands(50, 1, 'hold');
+    return (
+      <g>
+        <Ground w={28} />
+        <Figure coat="jacket" head="old" hat="cap" arms="hold" />
+        {/* the push broom */}
+        <path d={`M ${l[0] - 3} ${l[1] - 15} L ${r[0] + 10} 73`} stroke={INK} strokeWidth="2" />
+        <path d={`M ${r[0] - 1} 71 H ${r[0] + 23} V 75 H ${r[0] - 1} Z`} fill={INK} />
+        {Array.from({ length: 9 }, (_, i) => (
+          <path key={i} d={`M ${r[0] + 0.5 + i * 2.7} 75 v 2.6`} stroke={INK} strokeWidth="0.8" />
+        ))}
+        {/* the keys on his belt */}
+        <circle cx="41" cy="55" r="3" fill="none" stroke={red === 'keys' ? RED : PAPER} strokeWidth="1.3" />
+        <path d="M 40 58 l -1 5 M 42.5 58 l 1 4" stroke={red === 'keys' ? RED : PAPER} strokeWidth="1.1" />
+      </g>
+    );
+  },
+  axe: (red) => (
+    <g>
+      {/* the glass case, broken */}
+      <rect x="16" y="6" width="68" height="70" fill="none" stroke={INK} strokeWidth="1.4" />
+      <path d="M 28 6 L 38 28 L 22 42 M 38 28 L 58 20 L 84 28 M 58 20 L 64 6 M 22 62 L 34 76" fill="none" stroke={INK} strokeWidth="0.6" />
+      <g transform="rotate(-36 50 44)">
+        <rect x="47" y="8" width="6" height="68" rx="2" fill={hatch} stroke={INK} strokeWidth="1.1" />
+        <path d="M 53 12 Q 74 8 76 26 Q 66 21 53 25 Z" fill={red === 'blade' ? RED : INK} stroke={INK} strokeWidth="0.8" />
+        <path d="M 47 13 L 33 18 L 47 23 Z" fill={INK} />
+      </g>
+    </g>
+  ),
+  radiator: (red) => (
+    <g>
+      {/* steam off the top */}
+      {[30, 48, 66].map((x) => (
+        <path key={x} d={`M ${x} 22 q -4 -5 0 -9 q 4 -4 0 -9`} fill="none" stroke={INK} strokeWidth="0.8" opacity="0.7" />
+      ))}
+      {Array.from({ length: 9 }, (_, i) => (
+        <g key={i}>
+          <rect x={16 + i * 7} y="24" width="6" height="46" rx="3" fill={INK} />
+          <Gouge d={`M ${19 + i * 7} 28 V 66`} w={0.6} />
+        </g>
+      ))}
+      <rect x="14" y="68" width="66" height="4" fill={INK} />
+      <path d="M 16 72 v 5 M 76 72 v 5" stroke={INK} strokeWidth="2" />
+      {/* the valve and its wheel */}
+      <path d="M 80 60 H 92" stroke={INK} strokeWidth="3" />
+      <circle cx="90" cy="52" r="5.5" fill="none" stroke={red === 'steam' ? RED : INK} strokeWidth="1.6" />
+      <path d="M 90 46.5 V 57.5 M 84.5 52 H 95.5" stroke={red === 'steam' ? RED : INK} strokeWidth="1" />
+      <path d="M 90 57.5 V 60" stroke={INK} strokeWidth="1.6" />
+    </g>
+  ),
+  bucket: (red) => (
+    <g>
+      {/* the mop, leaning in */}
+      <path d="M 74 4 L 54 44" stroke={INK} strokeWidth="2.2" />
+      <path d="M 24 42 H 76 L 70 74 H 30 Z" fill={INK} />
+      <path d="M 26 48 H 74 M 27.5 58 H 72.5" stroke={PAPER} strokeWidth="0.7" />
+      <ellipse cx="50" cy="42" rx="26" ry="3.6" fill={red === 'water' ? RED : hatchLight} stroke={INK} strokeWidth="1" />
+      {/* the wringer, and its handle */}
+      <path d="M 18 30 H 40 V 42 H 18 Z" fill={hatch} stroke={INK} strokeWidth="1" />
+      <path d="M 18 34 L 6 24" stroke={INK} strokeWidth="2" />
+      {/* the mop head going down into it */}
+      {Array.from({ length: 7 }, (_, i) => (
+        <path key={i} d={`M ${50 + i * 1.6} 42 q ${i % 2 ? 2 : -2} -4 ${2 + i * 0.4} -6`} fill="none" stroke={INK} strokeWidth="1.1" />
+      ))}
+      <circle cx="34" cy="76" r="2.5" fill={INK} />
+      <circle cx="66" cy="76" r="2.5" fill={INK} />
+    </g>
+  ),
+  ladder: (red) => (
+    <g>
+      {/* the back wall of the building, its windows, and the iron zig-zagging down it */}
+      <rect x="4" y="2" width="92" height="76" fill={hatchLight} stroke={INK} strokeWidth="0.8" />
+      {[6, 30, 54].map((y, i) => (
+        <g key={y}>
+          <rect x="12" y={y} width="12" height="14" fill={i === 1 && red === 'x' ? RED : INK} />
+          <rect x="76" y={y} width="12" height="14" fill={INK} />
+          <path d={`M 8 ${y + 19} H 92`} stroke={INK} strokeWidth="1.8" />
+          <path d={`M 8 ${y + 14} H 92 M 8 ${y + 14} V ${y + 19} M 92 ${y + 14} V ${y + 19}`} stroke={INK} strokeWidth="0.7" />
+        </g>
+      ))}
+      {[
+        [32, 25, 68, 49],
+        [68, 49, 32, 73],
+      ].map(([x0, y0, x1, y1], i) => (
+        <g key={i}>
+          <path d={`M ${x0} ${y0} L ${x1} ${y1} M ${x0 + 4} ${y0} L ${x1 + 4} ${y1}`} stroke={INK} strokeWidth="1.3" />
+          {Array.from({ length: 6 }, (_, k) => {
+            const t = (k + 0.5) / 6;
+            const x = x0 + (x1 - x0) * t;
+            const y = y0 + (y1 - y0) * t;
+            return <path key={k} d={`M ${x} ${y} h 4`} stroke={INK} strokeWidth="1" />;
+          })}
+        </g>
+      ))}
+    </g>
+  ),
+  watertower: (red) => (
+    <g>
+      {flameShape(10, 79, 30, 8, red === 'flame' ? redHatch : hatchLight)}
+      {flameShape(90, 79, 26, 7, red === 'flame' ? redHatch : hatchLight)}
+      {/* limestone, castellated: the base, four turrets, the tower, the spire */}
+      <path d="M 20 78 V 48 H 80 V 78 Z" fill={hatchLight} stroke={INK} strokeWidth="1.2" />
+      {[20, 32, 62, 74].map((x) => (
+        <g key={x}>
+          <rect x={x} y="40" width="6" height="10" fill={PAPER} stroke={INK} strokeWidth="0.9" />
+          <path d={`M ${x} 40 l 3 -6 l 3 6`} fill={INK} />
+        </g>
+      ))}
+      <path d="M 40 48 V 20 H 60 V 48 Z" fill={hatchLight} stroke={INK} strokeWidth="1.2" />
+      {[40, 44, 48, 52, 56].map((x) => (
+        <rect key={x} x={x} y="17" width="2.6" height="3" fill={INK} />
+      ))}
+      <path d="M 44 17 L 50 2 L 56 17 Z" fill={INK} />
+      {[
+        [47, 26],
+        [47, 36],
+      ].map(([x, y]) => (
+        <path key={y} d={`M ${x} ${y + 7} V ${y + 2} Q ${x + 3} ${y - 1} ${x + 6} ${y + 2} V ${y + 7} Z`} fill={INK} />
+      ))}
+      <path d="M 44 78 V 64 Q 50 58 56 64 V 78 Z" fill={INK} />
+      {[26, 68].map((x) => (
+        <path key={x} d={`M ${x} 70 V 60 Q ${x + 3} 56 ${x + 6} 60 V 70 Z`} fill={INK} />
+      ))}
+    </g>
+  ),
+  cow: (red) => (
+    <g>
+      <Ground w={38} />
+      {/* the cow, side on, patched */}
+      <path d="M 22 40 Q 24 30 36 30 H 68 Q 78 30 78 40 V 52 Q 78 58 72 58 H 30 Q 22 58 22 50 Z" fill={PAPER} stroke={INK} strokeWidth="1.3" />
+      <path d="M 40 31 Q 50 40 44 50 Q 36 46 38 34 Z M 60 33 Q 70 36 66 46 Q 58 44 60 33 Z M 70 48 Q 76 50 74 56 L 66 57 Z" fill={INK} />
+      <path d="M 24 38 L 10 42 Q 6 44 8 50 L 12 55 Q 16 56 22 50 Z" fill={PAPER} stroke={INK} strokeWidth="1.2" />
+      <path d="M 18 39 Q 14 32 18 30 M 22 38 Q 24 32 28 32" fill="none" stroke={INK} strokeWidth="1.3" />
+      <circle cx="15" cy="44" r="1.2" fill={INK} />
+      <ellipse cx="9" cy="51" rx="2.6" ry="2" fill={hatch} stroke={INK} strokeWidth="0.6" />
+      {[30, 38, 62, 70].map((x) => (
+        <rect key={x} x={x} y="57" width="4.5" height="19" fill={INK} />
+      ))}
+      <path d="M 78 40 Q 86 46 84 62" fill="none" stroke={INK} strokeWidth="1.2" />
+      <path d="M 82 60 l 2 4 l 2 -4 Z" fill={INK} />
+      <path d="M 48 58 Q 52 64 56 58" fill={PAPER} stroke={INK} strokeWidth="0.9" />
+      {/* the lantern, kicked over, and what it started */}
+      <g transform="rotate(68 90 72)">
+        <path d="M 86 66 H 94 L 93 76 H 87 Z" fill={red === 'lantern' ? RED : PAPER} stroke={INK} strokeWidth="0.8" />
+        <path d="M 86 66 Q 90 61 94 66" fill="none" stroke={INK} strokeWidth="0.8" />
+      </g>
+      {flameShape(95, 78, 14, 4, red === 'lantern' ? redHatch : hatch)}
+    </g>
+  ),
+  wheat: (red) => (
+    <g>
+      {/* a sheaf: the stalks, bound at the waist, the ears fanned out on top */}
+      {Array.from({ length: 13 }, (_, i) => {
+        const t = (i - 6) / 6;
+        const tx = 50 + t * 28;
+        const ty = 16 + Math.abs(t) * 8;
+        const bx = 50 + t * 13;
+        return (
+          <g key={i}>
+            <path d={`M ${bx} 77 Q 50 47 ${tx} ${ty}`} fill="none" stroke={INK} strokeWidth="1" />
+            <ellipse cx={tx} cy={ty - 4} rx="2.1" ry="5.2" transform={`rotate(${t * 28} ${tx} ${ty - 4})`} fill={INK} />
+            <path d={`M ${tx} ${ty - 9} l ${t * 3} -6`} stroke={INK} strokeWidth="0.5" />
+          </g>
+        );
+      })}
+      <path d="M 39 45 Q 50 49 61 45 L 61 51 Q 50 55 39 51 Z" fill={red === 'band' ? RED : PAPER} stroke={INK} strokeWidth="0.9" />
+    </g>
+  ),
+  scythe: (red) => (
+    <g>
+      {/* the snath and its two grips, and the blade */}
+      <path d="M 30 79 Q 38 42 58 10" fill="none" stroke={INK} strokeWidth="2.6" />
+      <path d="M 35 58 l 9 2 M 45 33 l 8 3" stroke={INK} strokeWidth="2" />
+      <path d="M 57 9 Q 80 4 95 24 Q 79 15 60 17 Z" fill={red === 'blade' ? RED : INK} stroke={INK} strokeWidth="0.8" />
+      <Gouge d="M 64 12 Q 78 9 88 18" w={0.6} />
+    </g>
+  ),
 };
 
 /** Small props drawn beside the main motif. */

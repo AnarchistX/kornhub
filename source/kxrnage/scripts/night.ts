@@ -1,8 +1,8 @@
 // npx tsx scripts/night.ts [runs] [night] — a bot plays whole nights: picks a route, raises the dead,
 // shops, rests, answers payphones, and fights with the same one-play lookahead as the opponent.
 // Reports how far it gets. A player who plans ahead should do better.
-import { bestDrive, greedyTurn } from '../src/engine/ai';
-import { canDrive, canInterrogate, drive, endTurn, hangUp, interrogate, pickUp, power, units } from '../src/engine/fight';
+import { bestDrive, bestSweep, greedyTurn } from '../src/engine/ai';
+import { canDrive, canInterrogate, canSweep, drive, endTurn, hangUp, interrogate, pickUp, power, sweep, units } from '../src/engine/fight';
 import { buy, canUpgrade, choose, eventChoiceAvailable, finishFight, leaveEvent, leaveReward, leaveShop, newRun, nodeById, pickCard, raiseCard, reachable, readCards, rest, sitWithCard, startBurn, takeKeepsake, travel, type Run } from '../src/engine/run';
 import type { Fight } from '../src/engine/types';
 import { card } from '../src/content/cards';
@@ -59,7 +59,17 @@ function driveAround(f: Fight) {
     stat.drives++;
   }
 }
-const stat = { calls: 0, paid: 0, fights: 0, evidence: 0, drives: 0, meter: 0 };
+// Teo: sweep whenever a sweep is worth it (each lane tried through the rest of the turn)
+const SWEEP = !process.argv.includes('nosweep');
+function sweepAround(f: Fight) {
+  for (let k = 0; SWEEP && k < 3 && canSweep(f); k++) {
+    const s = bestSweep(f);
+    if (!s) return;
+    sweep(f, s.lane);
+    stat.sweeps++;
+  }
+}
+const stat = { calls: 0, paid: 0, fights: 0, evidence: 0, drives: 0, meter: 0, sweeps: 0, heat: 0 };
 const value = (def: string, up?: boolean) => {
   const d = card(def);
   if (d.kind === 'curse') return -10;
@@ -92,8 +102,14 @@ function play(seed: number) {
         while (!f.over && g++ < 60) {
           phone(f);
           ask(f);
+          if (f.heat !== undefined) sweepAround(f);
           greedyTurn(f, 0);
           if (f.over) break;
+          if (f.heat !== undefined) {
+            sweepAround(f);
+            greedyTurn(f, 0);
+            if (f.over) break;
+          }
           if (f.meter !== undefined) {
             driveAround(f);
             greedyTurn(f, 0);
@@ -106,6 +122,7 @@ function play(seed: number) {
         stat.paid += f.call?.paid ?? 0;
         stat.evidence += f.evidence ?? 0;
         if (f.over === 'won') stat.meter += f.meter ?? 0;
+        stat.heat += f.heat ?? 0;
         finishFight(run);
         break;
       }
@@ -173,4 +190,5 @@ console.log(`won ${Math.round((won / N) * 100)}% | reached the boss ${Math.round
 console.log('died at row:', [...diedAt.entries()].sort((a, b) => a[0] - b[0]).map(([r, n]) => `${r}:${n}`).join(' '));
 console.log(`final deck ${(res.reduce((a, r) => a + r.deck, 0) / N).toFixed(1)} cards, raised ${(res.reduce((a, r) => a + r.raised, 0) / N).toFixed(1)}, keepsakes ${(res.reduce((a, r) => a + r.keepsakes, 0) / N).toFixed(1)}`);
 if (stat.paid) console.log(`the line paid $${(stat.paid / stat.fights).toFixed(1)} a fight`);
+if (stat.sweeps) console.log(`swept ${(stat.sweeps / stat.fights).toFixed(1)} times a fight; the boiler ended fights at ${(stat.heat / stat.fights).toFixed(1)}`);
 if (stat.drives || stat.meter) console.log(`drove ${(stat.drives / stat.fights).toFixed(1)} times a fight; ${(stat.meter / stat.fights).toFixed(1)} clicks left on the meter a fight`);

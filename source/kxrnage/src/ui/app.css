@@ -3444,3 +3444,252 @@ html[data-reduced='1'] *::after {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
   pointer-events: none;
 }
+
+/* ================================================================ Night 5: Teo */
+:root {
+  --ember: #e0702a;
+}
+.sweep-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid rgba(224, 112, 42, 0.55);
+  background: rgba(224, 112, 42, 0.08);
+  font-family: var(--cond);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f0a060;
+  white-space: nowrap;
+}
+.sweep-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.sweep-btn:disabled {
+  opacity: 0.35;
+}
+.sweep-btn.on {
+  color: #17120f;
+  border-color: var(--ember);
+  background: var(--ember);
+  box-shadow: 0 0 14px rgba(224, 112, 42, 0.55);
+}
+@media (max-width: 640px) {
+  .sweep-btn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+    background: rgba(8, 6, 10, 0.88);
+  }
+  .sweep-btn.on {
+    background: var(--ember);
+  }
+}
+/* sweeping: the lanes with corpses in them light up */
+.lane-mid.sweep-target {
+  background: rgba(224, 112, 42, 0.28);
+  border-color: var(--ember);
+  box-shadow: 0 0 16px rgba(224, 112, 42, 0.45);
+  cursor: pointer;
+  animation: sweeppulse 1.1s ease-in-out infinite;
+}
+@keyframes sweeppulse {
+  50% {
+    background: rgba(224, 112, 42, 0.14);
+  }
+}
+.lane-mid.swept .corpses {
+  animation: swept 0.42s ease-in;
+}
+@keyframes swept {
+  to {
+    transform: translateY(14px) scale(0.4);
+    opacity: 0;
+  }
+}
+.hint.sweeping {
+  border-color: rgba(224, 112, 42, 0.5);
+  border-left-color: var(--ember);
+}
+.hint.sweeping .hint-do {
+  color: #f0a060;
+}
+/* the boiler: a pressure dial and the number */
+.me-stats.has-boiler {
+  grid-template-columns: minmax(80px, 1fr) auto auto auto auto auto auto;
+}
+@media (max-width: 640px) {
+  .me-stats.has-boiler {
+    grid-template-columns: minmax(70px, 1fr) auto auto auto auto;
+  }
+}
+.boiler {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 1px 6px 2px 4px;
+  background: #120a08;
+  border: 1px solid #3a2219;
+  border-radius: 3px;
+}
+.boiler svg {
+  width: 34px;
+  height: 20px;
+  display: block;
+}
+.boiler line {
+  transition: all 0.25s ease-out;
+}
+.boiler b {
+  font-family: var(--mono);
+  font-weight: normal;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--bone3);
+  min-width: 0.7em;
+  text-align: center;
+}
+.boiler.hot b {
+  color: #ff9a3c;
+  text-shadow: 0 0 6px rgba(255, 154, 60, 0.6);
+}
+.boiler.red {
+  border-color: var(--red);
+  animation: redline 0.9s ease-in-out infinite;
+}
+.boiler.red b {
+  color: #ff5a3a;
+}
+@keyframes redline {
+  50% {
+    box-shadow: 0 0 12px rgba(200, 22, 31, 0.7);
+  }
+}
+.boiler.up b {
+  animation: heatup 0.3s ease-out;
+}
+.boiler.down b {
+  animation: heatdown 0.3s ease-out;
+}
+@keyframes heatup {
+  40% {
+    transform: scale(1.35);
+    color: #ffd08a;
+  }
+}
+@keyframes heatdown {
+  40% {
+    transform: scale(0.8);
+    color: #9fc4ff;
+  }
+}
+.side-row.boiler-row span:last-child {
+  color: var(--bone3);
+}
+.side-row.boiler-row.hot span:last-child {
+  color: #ff9a3c;
+}
+.side-row.boiler-row small {
+  color: var(--bone3);
+}
+/* a card paid in heat: a flame in the corner */
+.kc-heat {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6cqw;
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-weight: 600;
+  font-size: 7cqw;
+  line-height: 1;
+  color: #ffb067;
+  background: #2a1208;
+  border: 0.4cqw solid #6e2c10;
+  padding: 0.6cqw 1.4cqw 0.8cqw;
+  border-radius: 1.2cqw;
+}
+.kc-heat svg {
+  width: 5.6cqw;
+  height: 5.6cqw;
+}
+/* the boiler blowing: the table jumps and the room goes orange */
+.fight.blowing .table-wrap {
+  animation: blowshake 0.6s cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+.fight.blowing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 70%, rgba(255, 170, 80, 0.55), rgba(200, 60, 20, 0.25) 45%, transparent 75%);
+  animation: blowflash 1.2s ease-out forwards;
+}
+@keyframes blowshake {
+  10% {
+    transform: translate(-8px, 5px);
+  }
+  25% {
+    transform: translate(7px, -6px);
+  }
+  40% {
+    transform: translate(-5px, 3px);
+  }
+  60% {
+    transform: translate(3px, -2px);
+  }
+}
+@keyframes blowflash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* a warning that isn't lane-shaped (the harvest): a tag under their name */
+.hazard-pill {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffd08a;
+  border: 1px solid rgba(240, 177, 74, 0.6);
+  background: rgba(240, 177, 74, 0.14);
+  padding: 2px 5px;
+  white-space: nowrap;
+  animation: blink 1.6s ease-in-out infinite;
+}
+.hazard-pill.soon {
+  animation: none;
+  opacity: 0.8;
+}
+.side-row.hazard-row span:last-child {
+  color: #ffd08a;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: right;
+}
+.side-row.hazard-row.flood-row span:last-child {
+  color: #9fc4ff;
+}
+.sweep-tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffd08a;
+  white-space: nowrap;
+}
+.sweep-tag.blows {
+  color: #fff;
+  background: var(--red);
+  padding: 1px 4px;
+  animation: blink 0.9s ease-in-out infinite;
+}
