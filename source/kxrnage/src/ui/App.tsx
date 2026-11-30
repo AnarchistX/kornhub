@@ -84,7 +84,12 @@ export function App() {
     setScreen(s);
   };
 
-  const done = sv.done ?? [];
+  // testers can open a later night straight away with ?night=2; it isn't saved as played
+  const testNight = (() => {
+    const n = Number(new URLSearchParams(location.search).get('night'));
+    return n > 1 ? NIGHTS[n - 1] : undefined;
+  })();
+  const done = [...new Set([...(sv.done ?? []), ...(testNight ? NIGHTS.slice(0, NIGHTS.indexOf(testNight)).map((x) => x.id) : [])])];
   const nextNight = NIGHTS.find((n) => !done.includes(n.id)) ?? NIGHTS[NIGHTS.length - 1];
   const startNight = (id: string = nextNight.id) => {
     unlock();
@@ -167,7 +172,7 @@ export function App() {
             run: null,
             nights: sv.nights + 1,
             best: mins !== null && (sv.best === null || mins < sv.best) ? mins : sv.best,
-            done: done.includes(night) ? done : [...done, night],
+            done: [...new Set([...(sv.done ?? []), night])],
           });
           setScreen({ s: 'channel', night });
         }}
