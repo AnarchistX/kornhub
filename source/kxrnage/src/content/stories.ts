@@ -2,10 +2,12 @@
 // scenes that play partway through (Night 2: the call at 3 a.m.).
 import { CHANNEL_NIGHT1, NIGHT1_DAWN, NIGHT1_INTRO, type Beat, type Spot } from './story';
 import { CHANNEL_NIGHT2, KAZ_CALLS, NIGHT2_DAWN, NIGHT2_INTRO } from './story2';
+import { CASE_FOURTEEN, CHANNEL_NIGHT3, NIGHT3_DAWN, NIGHT3_INTRO } from './story3';
 
 export const STORIES: Record<string, { intro: Beat[]; dawn: Beat[]; channel: Spot[] }> = {
   night1: { intro: NIGHT1_INTRO, dawn: NIGHT1_DAWN, channel: CHANNEL_NIGHT1 },
   night2: { intro: NIGHT2_INTRO, dawn: NIGHT2_DAWN, channel: CHANNEL_NIGHT2 },
+  night3: { intro: NIGHT3_INTRO, dawn: NIGHT3_DAWN, channel: CHANNEL_NIGHT3 },
 };
 
-export const INTERLUDES: Record<string, Beat[]> = { 'kaz-calls': KAZ_CALLS };
+export const INTERLUDES: Record<string, Beat[]> = { 'kaz-calls': KAZ_CALLS, 'case-fourteen': CASE_FOURTEEN };

@@ -255,6 +255,7 @@ export function startFight(run: Run, foe: string, bonus: number, spread: string[
     sight: n.sight,
     spread,
     callers: n.callers,
+    evidence: n.evidence,
   });
   run.fight = f;
   run.fightBonus = bonus;

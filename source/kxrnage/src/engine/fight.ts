@@ -34,6 +34,8 @@ export interface FightSetup {
   spread?: string[];
   /** Ja'Monte: who might call during this fight. */
   callers?: string[];
+  /** Lorraine: she builds a case (Evidence) and can interrogate. */
+  evidence?: boolean;
 }
 
 export function newFight(s: FightSetup): { f: Fight; events: FightEvent[] } {
@@ -73,6 +75,10 @@ export function newFight(s: FightSetup): { f: Fight; events: FightEvent[] } {
     quiet: false,
   };
   if (s.sight) f.sight = true;
+  if (s.evidence) {
+    f.evidence = 0;
+    f.asked = -1;
+  }
   if (s.spread?.length) f.spread = s.spread.slice(0, 3);
   if (!s.ordered) {
     shuffle(rand(f), f.r[0].deck);
@@ -126,6 +132,7 @@ export function view(f: Fight): View {
     breath: f.r[0].breath,
     debt: f.r[0].debt,
     cash: f.cash,
+    evidence: f.evidence,
     hand: f.r[0].hand.map((c) => ({ ...c })),
     foeHand: f.r[1].hand.length,
     deck: [f.r[0].deck.length, f.r[1].deck.length],
@@ -195,12 +202,12 @@ function unplace(f: Fight, u: Unit) {
 // ---------------------------------------------------------------- cards in hand
 
 /** What playing a card would cost right now. */
-export function costOf(f: Fight, side: Side, c: Inst): { breath: number; cash: number; feed: number } {
+export function costOf(f: Fight, side: Side, c: Inst): { breath: number; cash: number; feed: number; evidence: number } {
   const d = card(c.def);
   const breath = c.up && d.up?.cost !== undefined ? d.up.cost : d.cost;
   let cash = c.up && d.up?.cash !== undefined ? d.up.cash : (d.cash ?? 0);
   if (side === 0) for (const k of f.keepsakes) cash = keepsake(k)?.cash?.(cash) ?? cash;
-  return { breath, cash: side === 0 ? cash : 0, feed: d.feed ?? 0 };
+  return { breath, cash: side === 0 ? cash : 0, feed: d.feed ?? 0, evidence: side === 0 ? (d.evidence ?? 0) : 0 };
 }
 
 export function corpsesTotal(f: Fight) {
@@ -217,6 +224,7 @@ export function canPlay(f: Fight, side: Side, iid: number): boolean {
   const k = costOf(f, side, c);
   if (k.breath > f.r[side].breath) return false;
   if (k.cash > f.cash) return false;
+  if (k.evidence > (f.evidence ?? 0)) return false;
   return choices(f, side, iid).length > 0;
 }
 
@@ -281,6 +289,7 @@ export function play(f: Fight, side: Side, iid: number, ch: Choice): FightEvent[
     f.cash -= k.cash;
     emit(f, { t: 'cash', n: -k.cash });
   }
+  if (k.evidence) gainEvidence(f, -k.evidence);
   if (d.kind === 'dead') {
     const lane = ch.lane!;
     if (k.feed) {
@@ -427,6 +436,44 @@ function ring(f: Fight) {
   call.pool.push(id); // back of the queue: they call again later
   call.ringing = id;
   emit(f, { t: 'call', what: 'ring', caller: id });
+}
+
+// ---------------------------------------------------------------- Lorraine: the case
+
+export const EVIDENCE_MAX = 6;
+
+function gainEvidence(f: Fight, n: number) {
+  if (f.evidence === undefined || n === 0) return;
+  const next = Math.max(0, Math.min(EVIDENCE_MAX, f.evidence + n));
+  const d = next - f.evidence;
+  if (!d) return;
+  f.evidence = next;
+  emit(f, { t: 'evidence', n: d });
+}
+
+/** Once a turn she can lean on one of theirs. It takes a Breath. */
+export const INTERROGATE_COST = 1;
+export function canInterrogate(f: Fight): boolean {
+  return f.evidence !== undefined && !f.over && f.side === 0 && f.asked !== f.r[0].turns && f.r[0].breath >= INTERROGATE_COST && units(f, 1).length > 0;
+}
+
+/** Interrogate one of theirs: it's marked, their hand is shown this turn, and the case grows. */
+export function interrogate(f: Fight, uid: number): FightEvent[] {
+  const u = findUnit(f, uid);
+  if (!canInterrogate(f) || !u || u.side !== 1) return [];
+  depth++;
+  f.asked = f.r[0].turns;
+  f.r[0].breath -= INTERROGATE_COST;
+  emit(f, { t: 'breath', side: 0, n: f.r[0].breath });
+  emit(f, { t: 'interrogate', uid });
+  if (!u.marked) {
+    u.marked = true;
+    emit(f, { t: 'mark', uid });
+  }
+  gainEvidence(f, 1);
+  f.revealed = f.turn;
+  emit(f, { t: 'reveal' });
+  return leave();
 }
 
 /** What the current caller costs a turn: Orion on the table takes the edge off, so does the Priestess. */
@@ -602,6 +649,9 @@ function die(f: Fight, u: Unit) {
     f.r[u.owner].discard.push(inst);
     if (u.owner === 1 && d.raise !== false && !f.killed.some((k) => k.iid === u.iid)) f.killed.push(inst);
   }
+  // Lorraine's case: a marked one of theirs going down is evidence
+  if (u.side === 1 && u.marked && f.evidence !== undefined) gainEvidence(f, 1);
+  for (const w of units(f)) card(w.def).onDeath?.(ctx(f, w.side, w, w.up, null, w.lane), u);
   // Kaz's commission: a dollar for every enemy that goes down
   if (u.side === 1 && f.hero === 'kaz') {
     f.cash += 1;
@@ -817,6 +867,8 @@ export function ctx(f: Fight, side: Side, self: Unit | null, up = self?.up ?? fa
       if (side !== 0 || !id) return;
       for (let i = 0; i < n && !f.over; i++) caller(id).tick(ctx(f, 0, null));
     },
+    gainEvidence: (n) => gainEvidence(f, n),
+    evidence: () => f.evidence ?? 0,
     payNerve: (n) => {
       const rd = f.r[side];
       const paid = Math.min(n, rd.nerve - 1);

@@ -1680,7 +1680,7 @@ add({
   rarity: 'boss',
   play: (c) => c.units(c.other()).forEach((u) => c.damage(u, c.up ? 2 : 1)),
   flavor: 'Airtight. Soundproof. A gas line nobody asked about.',
-  art: { motif: 'keys', extra: ['skull'], red: 'gas', bg: 'bars' },
+  art: { motif: 'vault', extra: ['skull'], red: 'gas', bg: 'bars' },
 });
 add({
   id: 'the-doctor',
@@ -1697,9 +1697,600 @@ add({
   art: { motif: 'doctor', red: 'gloves', bg: 'rays' },
 });
 
+// ---------------------------------------------------------------- Lorraine
+
+add({
+  id: 'one-of-nineteen',
+  name: 'One of the Nineteen',
+  suit: 'swords',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  text: 'When this enters, gain 1 Evidence.',
+  up: { power: 1 },
+  rarity: 'starter',
+  who: 'lorraine',
+  play: (c) => c.side === 0 && c.gainEvidence(1),
+  flavor: 'Case open since 1984. Rides in the back. Never complains about her driving.',
+  art: { motif: 'ghost', red: 'x', bg: 'bars' },
+});
+add({
+  id: 'case-fourteen',
+  name: 'Case Fourteen',
+  suit: 'swords',
+  kind: 'dead',
+  cost: 1,
+  power: 2,
+  hold: 1,
+  kw: ['pierce'],
+  text: '',
+  up: { hold: 1 },
+  rarity: 'starter',
+  who: 'lorraine',
+  flavor: 'Male, about fifteen, 66th Place, 1991. He still won’t tell her his name.',
+  art: { motif: 'kid', red: 'jacket', bg: 'bars' },
+});
+add({
+  id: 'eddie-ruiz',
+  name: 'Eddie Ruiz, Badge 7731',
+  suit: 'swords',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 4,
+  kw: ['guard'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'starter',
+  who: 'lorraine',
+  flavor: 'Her partner. Shot on Cermak Road, 1986. He still takes the passenger seat.',
+  art: { motif: 'cop', red: 'badge', bg: 'rays' },
+});
+add({
+  id: 'service-revolver',
+  name: 'Service Revolver',
+  suit: 'swords',
+  kind: 'rite',
+  cost: 1,
+  target: 'anyUnit',
+  text: 'Deal 2 to a unit, or 4 if it’s marked.',
+  upText: 'Deal 3 to a unit, or 6 if it’s marked.',
+  rarity: 'starter',
+  who: 'lorraine',
+  play: (c) => c.target && c.damage(c.target, (c.up ? 3 : 2) * (c.target.marked ? 2 : 1)),
+  flavor: 'Smith & Wesson Model 10. Fired twice in nineteen years. Both times on the record.',
+  art: { motif: 'revolver', red: 'flash', bg: 'rays' },
+});
+add({
+  id: 'hard-questions',
+  name: 'Hard Questions',
+  suit: 'swords',
+  kind: 'rite',
+  cost: 1,
+  target: 'enemyUnit',
+  text: 'Mark a unit. See their hand. Gain 1 Evidence.',
+  upText: 'Mark a unit. See their hand. Gain 2 Evidence.',
+  rarity: 'starter',
+  who: 'lorraine',
+  play: (c) => {
+    if (c.target) c.mark(c.target);
+    if (c.side === 0) {
+      c.reveal();
+      c.gainEvidence(c.up ? 2 : 1);
+    }
+  },
+  flavor: 'Where were you on the night of April 13th? Dead? Where were you before that?',
+  art: { motif: 'lamp', red: 'bulb', bg: 'plain' },
+});
+add({
+  id: 'warrant',
+  name: 'Warrant',
+  suit: 'swords',
+  kind: 'rite',
+  cost: 1,
+  evidence: 3,
+  target: 'enemyUnit',
+  text: 'Costs 3 Evidence. Destroy a marked unit.',
+  upText: 'Costs 3 Evidence. Destroy a marked unit. Draw 1.',
+  rarity: 'starter',
+  who: 'lorraine',
+  can: (c) => !!c.target?.marked,
+  play: (c) => {
+    if (c.target) c.destroy(c.target);
+    if (c.up) c.draw(c.side, 1);
+  },
+  flavor: 'Signed by a judge who owes her a favor, at 2 a.m., in his bathrobe.',
+  art: { motif: 'paper', extra: ['badge'], red: 'seal' },
+});
+add({
+  id: 'canvass',
+  name: 'Canvass the Block',
+  suit: 'swords',
+  kind: 'rite',
+  cost: 1,
+  text: 'Draw 2. Gain 1 Evidence.',
+  upText: 'Draw 3. Gain 1 Evidence.',
+  rarity: 'starter',
+  who: 'lorraine',
+  play: (c) => {
+    c.draw(c.side, c.up ? 3 : 2);
+    if (c.side === 0) c.gainEvidence(1);
+  },
+  flavor: 'Nobody saw anything. Everybody saw something. The dead saw all of it.',
+  art: { motif: 'eye', extra: ['keys'], red: 'iris', bg: 'grid' },
+});
+add({
+  id: 'lorraine',
+  name: 'Lorraine Bell',
+  suit: 'swords',
+  kind: 'dead',
+  cost: 3,
+  power: 3,
+  hold: 4,
+  text: 'When this enters, mark their strongest unit.',
+  rarity: 'token',
+  token: true,
+  raise: false,
+  play: (c) => {
+    const us = c.units(c.other()).sort((a, b) => c.power(b) - c.power(a) || b.hold - a.hold);
+    if (us[0]) c.mark(us[0]);
+  },
+  flavor: 'Homicide, night watch. Nineteen open cases. Somebody else’s now.',
+  art: { motif: 'detective', red: 'badge', bg: 'rays' },
+});
+
+// what the property room at Eleventh and State lets her sign out
+add({
+  id: 'indictment',
+  name: 'Indictment',
+  suit: 'swords',
+  kind: 'rite',
+  cost: 1,
+  text: 'Spend all your Evidence: deal 2 to their reader for each.',
+  upText: 'Spend all your Evidence: deal 3 to their reader for each.',
+  rarity: 'rare',
+  who: 'lorraine',
+  can: (c) => c.evidence() > 0,
+  play: (c) => {
+    const n = c.evidence();
+    c.gainEvidence(-n);
+    c.hitReader(c.other(), n * (c.up ? 3 : 2));
+  },
+  flavor: 'The People of the State of Illinois versus whatever you are.',
+  art: { motif: 'paper', extra: ['badge'], red: 'seal', bg: 'rays' },
+});
+add({
+  id: 'lineup',
+  name: 'Lineup',
+  suit: 'swords',
+  kind: 'rite',
+  cost: 1,
+  text: 'Mark their two strongest units. See their hand.',
+  upText: 'Mark their three strongest units. See their hand.',
+  rarity: 'common',
+  who: 'lorraine',
+  play: (c) => {
+    const us = c.units(c.other()).sort((a, b) => c.power(b) - c.power(a) || b.hold - a.hold);
+    us.slice(0, c.up ? 3 : 2).forEach((u) => c.mark(u));
+    if (c.side === 0) c.reveal();
+  },
+  flavor: 'Number three, step forward. Number three, you don’t have a face. Step forward anyway.',
+  art: { motif: 'man', extra: ['eye'], red: 'number', bg: 'bars' },
+});
+add({
+  id: 'polygraph',
+  name: 'Polygraph',
+  suit: 'none',
+  kind: 'rite',
+  cost: 0,
+  text: 'Gain 1 Evidence. Draw 1. Lose 1 Nerve.',
+  upText: 'Gain 2 Evidence. Draw 1. Lose 1 Nerve.',
+  rarity: 'common',
+  who: 'lorraine',
+  play: (c) => {
+    c.gainEvidence(c.up ? 2 : 1);
+    c.draw(c.side, 1);
+    c.payNerve(1);
+  },
+  flavor: 'The needle doesn’t move for the dead. It moves for her.',
+  art: { motif: 'ticker', red: 'arrow', bg: 'grid' },
+});
+add({
+  id: 'k9',
+  name: 'K-9 Unit',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 2,
+  text: 'When this enters, mark their strongest unit.',
+  up: { power: 1 },
+  rarity: 'common',
+  who: 'lorraine',
+  play: (c) => {
+    const us = c.units(c.other()).sort((a, b) => c.power(b) - c.power(a) || b.hold - a.hold);
+    if (us[0]) c.mark(us[0]);
+  },
+  flavor: 'Duke. Retired 1979. Still finds them. Still won’t let go.',
+  art: { motif: 'dog', red: 'collar', bg: 'grid' },
+});
+add({
+  id: 'beat-cop',
+  name: 'Beat Cop',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 3,
+  text: '',
+  up: { hold: 2 },
+  rarity: 'common',
+  who: 'lorraine',
+  flavor: 'Walked Maxwell Street from 1951 to the day they found him in it.',
+  art: { motif: 'cop', red: 'x', bg: 'plain' },
+});
+add({
+  id: 'crime-lab',
+  name: 'Crime Lab',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  text: 'Deal 2 to every marked enemy unit.',
+  upText: 'Deal 3 to every marked enemy unit.',
+  rarity: 'uncommon',
+  who: 'lorraine',
+  play: (c) =>
+    c
+      .units(c.other())
+      .filter((u) => u.marked)
+      .forEach((u) => c.damage(u, c.up ? 3 : 2)),
+  flavor: 'Fingerprints on a man who hasn’t had fingers since 1957.',
+  art: { motif: 'eye', extra: ['pills'], red: 'iris', bg: 'grid' },
+});
+add({
+  id: 'coroner',
+  name: 'The Night Coroner',
+  suit: 'none',
+  kind: 'dead',
+  cost: 3,
+  power: 1,
+  hold: 5,
+  text: 'Whenever a marked enemy unit dies, draw 1.',
+  up: { power: 1 },
+  rarity: 'uncommon',
+  who: 'lorraine',
+  onDeath: (c, dead) => {
+    if (dead.side !== c.side && dead.marked) c.draw(c.side, 1);
+  },
+  flavor: 'Signs the certificates. Reads them back to the deceased, if they ask.',
+  art: { motif: 'oldman', extra: ['tag'], red: 'tag', bg: 'arch' },
+});
+add({
+  id: 'confession',
+  name: 'Confession',
+  suit: 'swords',
+  kind: 'rite',
+  cost: 1,
+  evidence: 3,
+  target: 'enemyUnit',
+  text: 'Costs 3 Evidence. Take a marked unit, if there’s room on your side of its lane.',
+  upText: 'Costs 3 Evidence. Take a marked unit, if there’s room on your side of its lane. Draw 1.',
+  rarity: 'uncommon',
+  who: 'lorraine',
+  can: (c) => !!c.target?.marked && (!c.at(c.side, c.target.lane, 0) || !c.at(c.side, c.target.lane, 1)),
+  play: (c) => {
+    if (c.target) c.control(c.target, c.side);
+    if (c.up) c.draw(c.side, 1);
+  },
+  flavor: 'They always want to talk, in the end. They just want somebody to hear it.',
+  art: { motif: 'lamp', extra: ['hand'], red: 'bulb' },
+});
+add({
+  id: 'cold-case',
+  name: 'Cold Case',
+  suit: 'swords',
+  kind: 'dead',
+  cost: 4,
+  power: 4,
+  hold: 5,
+  kw: ['restless'],
+  text: 'When this enters, gain 2 Evidence.',
+  up: { power: 1 },
+  rarity: 'rare',
+  who: 'lorraine',
+  play: (c) => c.side === 0 && c.gainEvidence(2),
+  flavor: 'Opened 1959. Closed never. It has waited this long; it can wait for you to finish.',
+  art: { motif: 'ghost', extra: ['paper'], red: 'x', bg: 'rays' },
+});
+add({
+  id: 'stakeout',
+  name: 'Stakeout',
+  suit: 'none',
+  kind: 'rite',
+  cost: 0,
+  text: 'Gain 2 Breath. Next turn you have 2 less.',
+  upText: 'Gain 3 Breath. Next turn you have 2 less.',
+  rarity: 'common',
+  who: 'lorraine',
+  play: (c) => {
+    c.gainBreath(c.side, c.up ? 3 : 2);
+    c.owe(c.side, 2);
+  },
+  flavor: 'Cold coffee, a thermos, a window that won’t roll all the way up.',
+  art: { motif: 'hourglass', red: 'sand' },
+});
+
+// ---------------------------------------------------------------- the dead of the case
+
+// the river at Wells Street
+add({
+  id: 'floater',
+  name: 'Floater',
+  suit: 'cups',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 3,
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Came up at the Wells Street Bridge. Dry as a bone, which a bone isn’t.',
+  art: { motif: 'drowned', red: 'x', bg: 'water' },
+});
+add({
+  id: 'bridge-tender',
+  name: 'Bridge Tender',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 1,
+  hold: 4,
+  kw: ['guard'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Raised the Wells Street bridge for every ship since 1922. There aren’t any ships.',
+  art: { motif: 'conductor', extra: ['keys'], red: 'lantern', bg: 'water' },
+});
+
+// Halvorsen Pike & Co.
+add({
+  id: 'cold-caller',
+  name: 'Cold Caller',
+  suit: 'pentacles',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  text: 'When this dies, its reader draws 1.',
+  up: { power: 1 },
+  rarity: 'enemy',
+  death: (c) => c.draw(c.side, 1),
+  flavor: 'Sold pork bellies to widows at Halvorsen Pike until his heart stopped mid-pitch.',
+  art: { motif: 'trader', extra: ['phone'], red: 'tie' },
+});
+add({
+  id: 'shredder',
+  name: 'Shredder',
+  suit: 'pentacles',
+  kind: 'rite',
+  cost: 1,
+  text: 'The other reader loses 2 Evidence. Draw 1.',
+  upText: 'The other reader loses 3 Evidence. Draw 1.',
+  rarity: 'enemy',
+  play: (c) => {
+    c.gainEvidence(-(c.up ? 3 : 2));
+    c.draw(c.side, 1);
+  },
+  flavor: 'Somebody fed the 1987 ledgers into it on Thursday night. It is still eating.',
+  art: { motif: 'paper', extra: ['nails'], red: 'x' },
+});
+
+// the Cook County Morgue
+add({
+  id: 'john-doe',
+  name: 'John Doe',
+  suit: 'none',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  kw: ['restless'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Drawer 14. Toe tag says DOE. He says it’s Dobrowski, but nobody writes it down.',
+  art: { motif: 'skeleton', extra: ['tag'], red: 'tag' },
+});
+add({
+  id: 'cold-drawer',
+  name: 'Cold Drawer',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 0,
+  hold: 5,
+  kw: ['guard'],
+  text: '',
+  up: { hold: 2 },
+  rarity: 'enemy',
+  flavor: 'Thirty-eight degrees. Always occupied. Never by the same one twice.',
+  art: { motif: 'drawer', red: 'tag', bg: 'plain' },
+});
+add({
+  id: 'autopsy',
+  name: 'Autopsy',
+  suit: 'swords',
+  kind: 'rite',
+  cost: 1,
+  target: 'enemyUnit',
+  text: 'Deal 2 to a unit and mark it.',
+  upText: 'Deal 3 to a unit and mark it.',
+  rarity: 'enemy',
+  play: (c) => {
+    if (!c.target) return;
+    c.mark(c.target);
+    c.damage(c.target, c.up ? 3 : 2);
+  },
+  flavor: 'Cause of death: yes.',
+  art: { motif: 'knife', red: 'blade', bg: 'grid' },
+});
+
+// the lockup at Eleventh and State
+add({
+  id: 'drunk-tank',
+  name: 'Drunk Tank',
+  suit: 'none',
+  kind: 'dead',
+  cost: 1,
+  power: 2,
+  hold: 2,
+  text: '',
+  up: { hold: 1 },
+  rarity: 'enemy',
+  flavor: 'Picked up on Division Street, New Year’s Eve, 1961. Still sleeping it off.',
+  art: { motif: 'man', extra: ['bottle'], red: 'x' },
+});
+add({
+  id: 'jailhouse-lawyer',
+  name: 'Jailhouse Lawyer',
+  suit: 'pentacles',
+  kind: 'dead',
+  cost: 2,
+  power: 1,
+  hold: 3,
+  text: 'When this enters, the other reader loses 1 Evidence.',
+  up: { power: 1 },
+  rarity: 'enemy',
+  play: (c) => c.gainEvidence(-1),
+  flavor: 'Knows his rights. Knows yours. Knows a loophole in being dead.',
+  art: { motif: 'man', extra: ['paper'], red: 'tie' },
+});
+
+// Illinois Bell, Washington Street
+add({
+  id: 'night-operator',
+  name: 'Night Operator',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 1,
+  hold: 3,
+  kw: ['reach'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Number, please. Number, please. She has connected every call this city made since 1948.',
+  art: { motif: 'oldman', extra: ['phone'], red: 'cord' },
+});
+
+// Detective Sergeant Moran
+add({
+  id: 'billy-club',
+  name: 'Billy Club',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  target: 'enemyUnit',
+  text: 'Deal 2 to a unit and drown it.',
+  upText: 'Deal 3 to a unit and drown it.',
+  rarity: 'elite',
+  play: (c) => {
+    if (!c.target) return;
+    c.drown(c.target);
+    c.damage(c.target, c.up ? 3 : 2);
+  },
+  flavor: 'Resisting arrest. They’re all resisting arrest, if you ask him.',
+  art: { motif: 'knife', red: 'x', bg: 'bars' },
+});
+add({
+  id: 'lose-the-file',
+  name: 'Lose the File',
+  suit: 'pentacles',
+  kind: 'rite',
+  cost: 1,
+  text: 'The other reader loses 2 Evidence. Draw 1.',
+  upText: 'The other reader loses 3 Evidence. Draw 2.',
+  rarity: 'elite',
+  play: (c) => {
+    c.gainEvidence(-(c.up ? 3 : 2));
+    c.draw(c.side, c.up ? 2 : 1);
+  },
+  flavor: 'Misfiled. Water damage. A clerical error. Suicide.',
+  art: { motif: 'paper', extra: ['flame'], red: 'x' },
+});
+add({
+  id: 'informant',
+  name: 'Informant',
+  suit: 'none',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 1,
+  text: 'When this enters, mark the other reader’s strongest unit.',
+  up: { hold: 1 },
+  rarity: 'elite',
+  play: (c) => {
+    const us = c.units(c.other()).sort((a, b) => c.power(b) - c.power(a) || b.hold - a.hold);
+    if (us[0]) c.mark(us[0]);
+  },
+  flavor: 'Talks to anybody with a twenty. Talks to Moran for free.',
+  art: { motif: 'fedora', extra: ['eye'], red: 'x' },
+});
+
+// the Collector
+add({
+  id: 'red-jacket',
+  name: 'Red Jacket',
+  suit: 'pentacles',
+  kind: 'dead',
+  cost: 1,
+  power: 2,
+  hold: 1,
+  kw: ['pierce'],
+  text: '',
+  up: { hold: 1 },
+  rarity: 'boss',
+  flavor: 'A runner from a pit that isn’t on the floor plan. Fast. Faceless. Never off the clock.',
+  art: { motif: 'redjacket', red: 'jacket', bg: 'rays' },
+});
+add({
+  id: 'contract',
+  name: 'Contract',
+  suit: 'pentacles',
+  kind: 'rite',
+  cost: 1,
+  text: 'Mark every unit of the other reader’s.',
+  upText: 'Mark every unit of the other reader’s. Draw 1.',
+  rarity: 'boss',
+  play: (c) => {
+    c.units(c.other()).forEach((u) => c.mark(u));
+    if (c.up) c.draw(c.side, 1);
+  },
+  flavor: 'Signed in 1987, on a cocktail napkin, by a man who needed a favor. Due in full.',
+  art: { motif: 'paper', extra: ['coin'], red: 'seal', bg: 'grid' },
+});
+add({
+  id: 'the-collector',
+  name: 'The Collector',
+  suit: 'pentacles',
+  kind: 'dead',
+  cost: 5,
+  power: 4,
+  hold: 8,
+  kw: ['reach'],
+  text: 'When this enters, mark every unit of the other reader’s.',
+  rarity: 'boss',
+  play: (c) => c.units(c.other()).forEach((u) => c.mark(u)),
+  flavor: 'He put Walter Halvorsen in the river on Thursday. He kept him dry as a courtesy.',
+  art: { motif: 'redjacket', red: 'jacket', bg: 'water' },
+});
+
 export const STARTER: Record<string, string[]> = {
   kaz: ['runner', 'runner', 'runner', 'bagman', 'bagman', 'cold-call', 'cold-call', 'margin', 'grease', 'tip-sheet', 'mr-breen'],
   jamonte: ['night-caller', 'night-caller', 'night-caller', 'lonely-heart', 'collect-call', 'collect-call', 'hold-music', 'cold-reading', 'orion', 'accounting'],
+  lorraine: ['one-of-nineteen', 'one-of-nineteen', 'one-of-nineteen', 'case-fourteen', 'eddie-ruiz', 'service-revolver', 'service-revolver', 'hard-questions', 'warrant', 'canvass'],
 };
 
 /** What the botánica stocks, by rarity. */

@@ -12,7 +12,7 @@ import { City } from './City';
 import { Fight } from './Fight';
 import { DeadScreen, DeckView, DinerScreen, EventScreen, MapScreen, NightsScreen, PickScreen, ReadingScreen, RewardScreen, ShopScreen } from './Night';
 import { Channel, Story } from './Story';
-import { StopNote } from './Coach';
+import { elderOf, StopNote } from './Coach';
 import { INTRO_VERSION, load, save, wipe, type Save } from './store';
 import { setSfxVolume, sfx, unlock } from '../audio/sfx';
 import { music } from '../audio/music';
@@ -196,7 +196,7 @@ export function App() {
           }}
         />
       );
-    const elder = run.hero === 'jamonte' ? 'Nana' : 'Grandma';
+    const elder = elderOf(run.hero);
     let body: React.ReactNode = null;
     switch (run.phase) {
       case 'reading':
@@ -430,6 +430,10 @@ function HowTo({ onBack, notesRead, onResetNotes }: { onBack: () => void; notesR
           <b>Ja’Monte</b> (Night 2) works a psychic hotline. He always sees their next turn as the actual cards. Before every fight he lays three of the city’s Major Arcana: the <b>Past</b> happens at once, the <b>Present</b> every turn, the{' '}
           <b>Future</b> on his fourth turn. Tap two to switch them before you lay them down. Every other turn <b>the phone rings</b>: pick up and the dead caller helps you every turn they stay on the line, for a little Nerve a turn, and the line pays
           you $2. Hang up whenever you like.
+        </p>
+        <p>
+          <b>Lorraine</b> (Night 3) is a homicide detective. She builds a case. <b>Interrogate</b> once a turn, for a Breath: tap one of theirs and it’s marked (double damage from strikes), you see their hand, and you gain
+          1 <b>Evidence</b>. Every marked one of theirs that goes down is more Evidence. Some of her cards are paid for in Evidence instead of Breath, like a Warrant that destroys a marked target outright.
         </p>
         <p>
           <b>The nights</b> come in order. Survive one to dawn and the next opens; you can play any night you’ve survived again from the title.

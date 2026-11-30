@@ -2,7 +2,7 @@
 // shops, rests, answers payphones, and fights with the same one-play lookahead as the opponent.
 // Reports how far it gets. A player who plans ahead should do better.
 import { greedyTurn } from '../src/engine/ai';
-import { endTurn, hangUp, pickUp } from '../src/engine/fight';
+import { canInterrogate, endTurn, hangUp, interrogate, pickUp, power, units } from '../src/engine/fight';
 import { buy, canUpgrade, choose, eventChoiceAvailable, finishFight, leaveEvent, leaveReward, leaveShop, newRun, nodeById, pickCard, raiseCard, reachable, readCards, rest, sitWithCard, startBurn, takeKeepsake, travel, type Run } from '../src/engine/run';
 import type { Fight } from '../src/engine/types';
 import { card } from '../src/content/cards';
@@ -42,7 +42,14 @@ function phone(f: Fight) {
   if (f.call.on && r.nerve < r.maxNerve * 0.3) hangUp(f);
   if (f.call.ringing && r.nerve > r.maxNerve * 0.45) pickUp(f);
 }
-const stat = { calls: 0, paid: 0, fights: 0 };
+// Lorraine: lean on their strongest every turn
+const ASK = !process.argv.includes('noask');
+function ask(f: Fight) {
+  if (!ASK || !canInterrogate(f)) return;
+  const best = units(f, 1).sort((a, b) => power(f, b) - power(f, a) || b.hold - a.hold)[0];
+  if (best) interrogate(f, best.uid);
+}
+const stat = { calls: 0, paid: 0, fights: 0, evidence: 0 };
 const value = (def: string, up?: boolean) => {
   const d = card(def);
   if (d.kind === 'curse') return -10;
@@ -74,6 +81,7 @@ function play(seed: number) {
         let g = 0;
         while (!f.over && g++ < 60) {
           phone(f);
+          ask(f);
           greedyTurn(f, 0);
           if (f.over) break;
           endTurn(f);
@@ -81,6 +89,7 @@ function play(seed: number) {
         if (!f.over) f.over = 'lost';
         stat.fights++;
         stat.paid += f.call?.paid ?? 0;
+        stat.evidence += f.evidence ?? 0;
         finishFight(run);
         break;
       }

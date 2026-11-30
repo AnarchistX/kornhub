@@ -248,3 +248,45 @@ grandmother gave him. At dawn, a letter postmarked 1893 is waiting: the Exchange
 - Balance (`npx tsx scripts/night.ts 200 night2`): the bot wins about 47% (Night 1: 38%), reaches
   the boss 95% of the time and beats it about half the time. Taking calls is worth about 6 points of
   win rate and pays about $16 a fight; `... night2 nocalls` plays without them.
+
+## Night 3 — Dry Clothes (Lorraine)
+
+Saturday, December 11, 1993. Walter Halvorsen, of Halvorsen Pike & Co. (Kaz's firm), comes up under
+the Wells Street Bridge in a dry suit, dry shoes and a dry cigarette, with river water in his lungs.
+Lorraine Bell, homicide, night watch, nineteen open cases (the nineteen ride in her back seat), has
+until dawn before the department types "suicide." Her dead partner Eddie Ruiz rides in front and
+teaches her. At 3 a.m. Case Fourteen (the boy from 66th Place, who called Orion the night before)
+talks, and the phone company's records give her two names: Kaczmarek, and 1-900-ORION-93. At dawn
+the man who put Halvorsen in the river, a runner in a red trading jacket with nothing above the
+collar, comes apart into trading slips on the bridge; the jacket's lining lists HALVORSEN (crossed
+out), KACZMAREK, and a blank. "Case twenty."
+
+### How Lorraine plays
+
+- **Evidence** (0 to 6, a folder by her cash): the case she builds each fight. She gets it from
+  Interrogate, from One of the Nineteen entering, from Canvass the Block and Hard Questions, and
+  whenever a marked enemy unit dies. Some of her cards cost Evidence (shown as a folder tag):
+  Warrant (1 Breath, 3 Evidence: destroy a marked unit), Confession (take a marked unit),
+  Indictment (spend it all, 2 damage to their reader for each). Some enemies take it away
+  (the Shredder, the Jailhouse Lawyer, Moran's Lose the File).
+- **Interrogate** (once a turn, 1 Breath): tap the button, then one of theirs (or tap one of theirs
+  and use the action under the card). It's marked (double damage from strikes), their hand is
+  shown for the turn, and she gains 1 Evidence. Keyboard: I.
+- **Her deck:** three of the Nineteen, Case Fourteen, Eddie Ruiz (Guard), two Service Revolvers
+  (2, or 4 to a marked unit), Hard Questions, a Warrant, Canvass the Block. The Property Room sells
+  her Indictment, Lineup, Polygraph, the K-9 Unit, Beat Cops, the Crime Lab, the Night Coroner,
+  Confession, Cold Case and Stakeout.
+- Balance: interrogating is the heart of it (the bot wins 19% without it). With it, the bot wins
+  about 42% (`npx tsx scripts/night.ts 300 night3`, or `... night3 x noask`), reaches the boss 95%
+  of the time and beats it 44%.
+
+### The night
+
+- Fights: the River at Wells Street, Lower Wacker (from Night 1), Halvorsen Pike & Co. (Mr. Breen
+  is still on hold), the Board of Trade (Night 1's bond pit), the Lockup at Eleventh and State,
+  Illinois Bell, the Cook County Morgue. Rival: Detective Sergeant Moran, her first partner, who
+  reads the dead for the Ward. Boss: the Collector, whose contracts mark everything of hers and
+  who calls them in every turn (each marked unit of hers takes 2).
+- Radio and payphones: a ten-one from a patrolman who died in 1958, Ricky the dead informant, a
+  reporter from the morning paper, Mrs. Halvorsen. Séances: the back seat; Holy Name Cathedral.
+- A morgue backdrop; the Loop, the river and the office backdrops from Night 1.

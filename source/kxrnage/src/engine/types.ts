@@ -50,6 +50,8 @@ export interface CardDef {
   endTurn?: (c: Ctx) => void;
   /** Dead: whenever any rite is played, by either reader. */
   onRite?: (c: Ctx) => void;
+  /** Dead: whenever any other unit on the table dies (while this one is there). */
+  onDeath?: (c: Ctx, dead: Unit) => void;
   /** Dead: when it kills a unit with its strike. */
   kill?: (c: Ctx, victim: Unit) => void;
   /** Extra weight the AI gives to playing it (situational cards), judged after the play. */
@@ -64,6 +66,8 @@ export interface CardDef {
   held?: (c: Ctx) => void;
   /** Only this reader's botánica sells it (their own cards). */
   who?: string;
+  /** Lorraine: Evidence it costs, spent when played. */
+  evidence?: number;
 }
 
 /** One card in a deck. */
@@ -149,6 +153,9 @@ export interface Fight {
   spread?: string[];
   /** Ja'Monte's phone: who's ringing, who's on the line. */
   call?: CallState;
+  /** Lorraine: the case she's building this fight (0 to 6), and the turn she last interrogated. */
+  evidence?: number;
+  asked?: number;
 }
 
 export interface CallState {
@@ -182,6 +189,7 @@ export interface View {
   breath: number;
   debt: number;
   cash: number;
+  evidence?: number;
   hand: Inst[];
   foeHand: number;
   deck: [number, number];
@@ -211,6 +219,8 @@ export type FightEvent = (
   | { t: 'say'; text: string; side?: Side }
   | { t: 'call'; what: 'ring' | 'up' | 'down' | 'tick' | 'missed'; caller: string; nerve?: number; cash?: number }
   | { t: 'spread'; pos: 0 | 1 | 2; id: string; text: string }
+  | { t: 'evidence'; n: number }
+  | { t: 'interrogate'; uid: number }
   | { t: 'end'; result: 'won' | 'lost' }
 ) & { view?: View };
 
@@ -250,6 +260,9 @@ export interface Ctx {
   /** Ja'Monte's phone: ring now if the line is free; the caller on the line gives their gift n more times. */
   ring(): void;
   callAgain(n: number): void;
+  /** Lorraine's case: add (or, for the other side, take away) Evidence; how much there is. */
+  gainEvidence(n: number): void;
+  evidence(): number;
   units(side?: Side): Unit[];
   at(side: Side, lane: number, rank: Rank): Unit | null;
   power(u: Unit): number;

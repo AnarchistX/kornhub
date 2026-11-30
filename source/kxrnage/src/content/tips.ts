@@ -2,7 +2,7 @@
 // Each one turns up the first time it's needed. Two of them, early in the first fight, wait for
 // you to actually do the thing.
 
-export type Focus = 'table' | 'hand' | 'end' | 'tells' | 'corpses' | 'cash' | 'nerve' | 'breath' | 'foe' | 'phone' | 'reading';
+export type Focus = 'table' | 'hand' | 'end' | 'tells' | 'corpses' | 'cash' | 'nerve' | 'breath' | 'foe' | 'phone' | 'reading' | 'evidence' | 'interrogate';
 
 export interface Tip {
   id: string;
@@ -107,6 +107,30 @@ export const TIPS: Record<string, Tip> = {
     id: 'chute',
     mode: 'read',
     text: 'This is the man who built the hotel. Mind the middle lane, baby: every other turn the floor at the back of it gives way. Don’t leave anybody of yours standing there.',
+  },
+  // Lorraine: Eddie, from the back seat
+  evidence: {
+    id: 'evidence',
+    mode: 'read',
+    focus: 'evidence',
+    text: 'Lo. You don’t win these on luck, you build a case. That folder is your Evidence. You get it by leaning on them, and every one you’ve marked that goes down adds to it. Some of your cards are paid for in Evidence, not Breath.',
+  },
+  interrogate: {
+    id: 'interrogate',
+    mode: 'read',
+    focus: 'interrogate',
+    text: 'Once a turn, for a Breath, you can lean on one of them. Hit Interrogate, then tap one of theirs. It gets marked, so it takes double from your strikes, you see what they’re holding, and the case gets a page of Evidence.',
+  },
+  warrant: {
+    id: 'warrant',
+    mode: 'read',
+    focus: 'hand',
+    text: 'See the folder on that card? It’s paid for in Evidence. A Warrant takes three pages and a marked target, and the target is gone. Clean. Build the case first, then spend it.',
+  },
+  collection: {
+    id: 'collection',
+    mode: 'read',
+    text: 'That’s him, Lo. The man who put Halvorsen in the river. Every turn he calls in his contracts: anything of yours he’s marked takes two. Don’t let him mark your best, and kill what he’s marking with.',
   },
   // the rest of the night
   map: {

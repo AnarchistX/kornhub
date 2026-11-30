@@ -654,6 +654,7 @@ export function DeadScreen({ run, onAgain, onTitle }: { run: Run; onAgain: () =>
   const node = run.at ? nodeById(run, run.at) : null;
   const fd = node?.foe ? foeDef(node.foe) : null;
   const n = nightDef(run.night);
+  const [them, their] = run.hero === 'lorraine' ? ['her', 'her'] : ['him', 'his'];
   return (
     <div className="screen stop dead">
       <City theme={node ? themeFor(node.place.name) : 'loop'} seed={4} className="bg-city dim red" still />
@@ -670,7 +671,7 @@ export function DeadScreen({ run, onAgain, onTitle }: { run: Run; onAgain: () =>
         <h1 className="big">{n.reader} didn’t make it home.</h1>
         <p className="story">
           {node?.place.name}
-          {fd ? `. ${fd.name} keeps him.` : '.'} By morning there’s a new card somewhere in the city with his face on it, and somebody else is holding it.
+          {fd ? `. ${fd.name} keeps ${them}.` : '.'} By morning there’s a new card somewhere in the city with {their} face on it, and somebody else is holding it.
         </p>
         <div className="stats">
           <span>
@@ -813,7 +814,7 @@ export function NightsScreen({ done, onPlay, onBack }: { done: string[]; onPlay:
               </button>
             );
           })}
-          {COMING.map((c) => (
+          {COMING.filter((c) => c.n > NIGHTS.length).map((c) => (
             <div key={c.n} className="night-row locked coming">
               <div className="nr-card blank" />
               <div className="nr-body">

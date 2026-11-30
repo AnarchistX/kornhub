@@ -511,3 +511,197 @@ add({
     },
   ],
 });
+
+// ---------------------------------------------------------------- Night 3: payphones and the radio
+
+add({
+  id: 'dispatch',
+  kind: 'phone',
+  title: 'Ten-One',
+  motif: 'phone',
+  text: 'The radio in the squad car crackles. “Any car. Ten-one, officer needs help, Twelfth and Michigan.” There has been nothing at Twelfth and Michigan since they tore down the old station in 1958. The voice is a patrolman who died there.',
+  choices: [
+    {
+      label: 'Roll on it.',
+      hint: 'A fight, +$12',
+      do: (a) => {
+        a.fight('lockup', 12);
+        return 'You hit the lights. Twelfth and Michigan is a parking lot. In the middle of it, under one streetlight, the 1958 lockup is waiting with its doors open.';
+      },
+    },
+    {
+      label: 'Tell him help isn’t coming.',
+      hint: '−3 Nerve, Beat Cop',
+      do: (a) => {
+        a.hurt(3);
+        a.addCard('beat-cop');
+        return 'You tell him it’s 1993. A long quiet on the radio. Then he asks if he can ride along. You tell him there’s room in the back.';
+      },
+    },
+    {
+      label: 'Turn the radio off.',
+      do: () => 'You turn it off. It turns itself back on at the next light. You let it talk.',
+    },
+  ],
+});
+add({
+  id: 'informant-call',
+  kind: 'phone',
+  title: 'Ricky',
+  motif: 'phone',
+  text: 'A payphone outside a closed pawnshop rings as you walk past. “Bell. It’s Ricky. Ricky Spano. I know, I know, I’m dead. I still got something for you.”',
+  choices: [
+    {
+      label: 'Pay him.',
+      hint: '−$10, upgrade a random card',
+      can: (a) => a.money() >= 10,
+      do: (a) => {
+        a.cash(-10);
+        const n = a.upgradeRandom();
+        return `You leave ten dollars on the shelf under the phone. “Halvorsen owed money to people who don’t take money,” Ricky says. ${n ? `${n} feels sharper for knowing it.` : ''}`;
+      },
+    },
+    {
+      label: 'Lean on him.',
+      hint: '−2 Nerve, Lineup',
+      do: (a) => {
+        a.hurt(2);
+        a.addCard('lineup');
+        return 'You tell him you know where he’s buried. He gives you three names and hangs up crying. You write them down. Two of them are dead too.';
+      },
+    },
+    {
+      label: 'Hang up.',
+      do: () => 'You hang up. He calls back. You hang up again. Ricky never did know when to quit.',
+    },
+  ],
+});
+add({
+  id: 'reporter',
+  kind: 'phone',
+  title: 'The Morning Paper',
+  motif: 'phone',
+  text: 'A payphone rings beside you on Randolph Street. A reporter from the morning paper, alive, eager, and nobody should know you’re here. “Detective Bell? Is it true Walter Halvorsen was found in dry clothes?”',
+  choices: [
+    {
+      label: 'Off the record.',
+      hint: '+$12, −2 Nerve',
+      do: (a) => {
+        a.cash(12);
+        a.hurt(2);
+        return 'You give her the dry suit and the dry cigarette, and nothing else. She sends a messenger with an envelope for “expenses.” The department will know by noon.';
+      },
+    },
+    {
+      label: 'Ask what she knows.',
+      hint: 'Polygraph',
+      do: (a) => {
+        a.addCard('polygraph');
+        return 'She knows Halvorsen Pike was under investigation in 1987 and the file vanished. She knows more than she should. You ask how. “A man in a red jacket called the newsroom,” she says.';
+      },
+    },
+    {
+      label: 'No comment.',
+      do: () => 'No comment. She thanks you like you said something. Maybe you did.',
+    },
+  ],
+});
+add({
+  id: 'widow',
+  kind: 'phone',
+  title: 'Mrs. Halvorsen',
+  motif: 'phone',
+  text: 'The widow calls the payphone on the bridge. She is alive. She is not surprised. “Walter said they’d come for him. He said it was in the contract. He said he signed it in 1987 to save the firm.”',
+  choices: [
+    {
+      label: 'Ask about the contract.',
+      hint: '−3 Nerve, Indictment',
+      do: (a) => {
+        a.hurt(3);
+        a.addCard('indictment');
+        return 'She reads it to you over the phone. It isn’t a loan agreement. It’s a futures contract, and the commodity is Walter. There are other names on the schedule. She reads those too.';
+      },
+    },
+    {
+      label: 'Tell her you’re sorry.',
+      hint: 'Heal 4',
+      do: (a) => {
+        a.heal(4);
+        return 'She says thank you. She says nobody else has said it. She says he was a hard man to be married to, and she misses him anyway.';
+      },
+    },
+  ],
+});
+
+// ---------------------------------------------------------------- Night 3: séances
+
+add({
+  id: 'back-seat',
+  kind: 'seance',
+  title: 'The Back Seat',
+  motif: 'ghost',
+  text: 'You pull over under the El and turn off the engine. In the mirror, all nineteen of them are looking at you. The girl in the yellow coat, 1984, speaks first. She always speaks first.',
+  choices: [
+    {
+      label: 'Listen to them.',
+      hint: 'Heal 8',
+      do: (a) => {
+        a.heal(8);
+        return 'They talk about the weather, mostly. About the Bears. About a song one of them can’t remember the name of. You sit there with them a while. It helps. It always helps.';
+      },
+    },
+    {
+      label: 'Ask them for help.',
+      hint: 'One of the Nineteen, upgraded',
+      do: (a) => {
+        a.addCard('one-of-nineteen', true);
+        return 'One of them gets out of the car and walks beside you. She says she’s tired of riding in the back.';
+      },
+    },
+    {
+      label: 'Tell them you’re close.',
+      hint: '−2 Nerve, upgrade 2 random cards',
+      do: (a) => {
+        a.hurt(2);
+        const x = a.upgradeRandom();
+        const y = a.upgradeRandom();
+        return `They don’t believe you. They never believe you. They lean forward anyway.${x || y ? ` ${[x, y].filter(Boolean).join(' and ')} come back stronger.` : ''}`;
+      },
+    },
+  ],
+});
+add({
+  id: 'holy-name',
+  kind: 'seance',
+  title: 'Holy Name',
+  motif: 'candle',
+  text: 'Holy Name Cathedral, two in the morning. In 1926 somebody shot a man on these steps; the holes in the cornerstone were patched, but you can still find them with your fingers. Inside, one confessional light is on.',
+  choices: [
+    {
+      label: 'Confess.',
+      hint: 'Burn a card from your deck',
+      do: (a) => {
+        a.pick('remove');
+        return 'You tell the screen everything you never put in a report. Nobody answers. When you come out, something you were carrying is gone.';
+      },
+    },
+    {
+      label: 'Light a candle for the nineteen.',
+      hint: '−$5, heal 6',
+      can: (a) => a.money() >= 5,
+      do: (a) => {
+        a.cash(-5);
+        a.heal(6);
+        return 'Nineteen candles, five dollars. The box says a dollar each. You owe the church fourteen dollars. Add it to the list.';
+      },
+    },
+    {
+      label: 'Find the bullet holes.',
+      hint: 'Service Revolver, upgraded',
+      do: (a) => {
+        a.addCard('service-revolver', true);
+        return 'Your fingers find them in the dark. Ten of them, patched over. Your hand goes to your hip on its own. Some things a cop never forgets.';
+      },
+    },
+  ],
+});

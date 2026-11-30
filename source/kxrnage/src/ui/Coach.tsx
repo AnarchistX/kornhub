@@ -18,6 +18,8 @@ export interface Note {
 }
 
 const SEL: Record<Focus | 'undo' | 'ask' | 'anatomy', string> = {
+  evidence: '.me-stats .evid, .side-me .evid-row',
+  interrogate: '.interrogate-btn',
   phone: '.phone-btn',
   reading: '.reading-btn, .side-spread',
   table: '.table',
@@ -175,13 +177,16 @@ export function Coach({
   );
 }
 
-export type Elder = 'Grandma' | 'Nana';
+export type Elder = 'Grandma' | 'Nana' | 'Eddie';
+
+/** Who teaches each reader. */
+export const elderOf = (hero: string): Elder => (hero === 'jamonte' ? 'Nana' : hero === 'lorraine' ? 'Eddie' : 'Grandma');
 
 function NoteCard({ note, onGot, onSkip, skipLabel, onDo, elder = 'Grandma' }: { note: Note; onGot: (id: string) => void; onSkip?: () => void; skipLabel?: string; onDo?: () => void; elder?: Elder }) {
   return (
     <div className={`gnote-card${note.mode === 'hint' ? ' advice' : ''}`} key={note.id + note.text}>
       <div className="gnote-kicker">
-        <span>{note.mode === 'hint' ? `${elder} says` : elder === 'Nana' ? 'Nana, on the line' : 'In Grandma’s hand'}</span>
+        <span>{note.mode === 'hint' ? `${elder} says` : elder === 'Nana' ? 'Nana, on the line' : elder === 'Eddie' ? 'Eddie, from the back seat' : 'In Grandma’s hand'}</span>
         {onSkip && note.mode !== 'hint' && (
           <button className="gnote-skip" onClick={onSkip}>
             {skipLabel}

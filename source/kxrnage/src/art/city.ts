@@ -3,7 +3,7 @@
 // different rates with the pointer or the phone's tilt, plus a live layer for snow, the El,
 // flickering neon and sodium light.
 
-export type Theme = 'loop' | 'river' | 'under' | 'yards' | 'office' | 'room' | 'el' | 'market' | 'diner' | 'botanica' | 'church' | 'hotline' | 'street63' | 'post';
+export type Theme = 'loop' | 'river' | 'under' | 'yards' | 'office' | 'room' | 'el' | 'market' | 'diner' | 'botanica' | 'church' | 'hotline' | 'street63' | 'post' | 'morgue';
 
 export const W = 320;
 export const H = 180;
@@ -504,6 +504,48 @@ function interior(theme: Theme, seed: number): HTMLCanvasElement[] {
     pixelText(g2, '24 HOURS', 34, 30, C.red);
     return [back, front];
   }
+  if (theme === 'morgue') {
+    // the county morgue: tile, steel, one tube light that won't stop buzzing
+    dither(g, 0, 0, W, H, '#0a0d0d', '#141a19', 5);
+    for (let y = 8; y < 128; y += 8)
+      for (let x = (y / 8) % 2 ? 0 : 6; x < W; x += 12) {
+        g.fillStyle = '#1a2221';
+        g.fillRect(x, y, 11, 7);
+      }
+    // the wall of drawers
+    g.fillStyle = '#0b0e10';
+    g.fillRect(40, 34, 240, 84);
+    for (let r = 0; r < 3; r++)
+      for (let c = 0; c < 6; c++) {
+        g.fillStyle = '#2a3236';
+        g.fillRect(44 + c * 39, 38 + r * 27, 35, 23);
+        g.fillStyle = '#4b565b';
+        g.fillRect(58 + c * 39, 48 + r * 27, 8, 2);
+      }
+    // the tube light
+    g.fillStyle = '#cfe7df';
+    g.globalAlpha = 0.85;
+    g.fillRect(120, 14, 80, 2);
+    g.globalAlpha = 0.12;
+    g.fillRect(90, 16, 140, 30);
+    g.globalAlpha = 1;
+    // a gurney with somebody under a sheet, and a toe tag
+    g2.fillStyle = '#0c0f10';
+    g2.fillRect(0, 140, W, 40);
+    g2.fillStyle = '#3a4246';
+    g2.fillRect(96, 118, 128, 4);
+    g2.fillRect(102, 122, 2, 20);
+    g2.fillRect(216, 122, 2, 20);
+    g2.fillStyle = '#c9c9c0';
+    g2.beginPath();
+    g2.moveTo(100, 118);
+    g2.quadraticCurveTo(120, 104, 150, 110);
+    g2.quadraticCurveTo(185, 102, 220, 118);
+    g2.fill();
+    g2.fillStyle = C.red;
+    g2.fillRect(222, 114, 3, 5);
+    return [back, front];
+  }
   if (theme === 'hotline') {
     dither(g, 0, 0, W, H, '#0a0810', '#170f1b', 5);
     // the storefront window onto Western Avenue: across the street, sodium light on the snow
@@ -578,7 +620,7 @@ export function scene(theme: Theme, seed = 1): Scene {
   const hit = cache.get(key);
   if (hit) return hit;
   let s: Scene;
-  if (['office', 'room', 'diner', 'botanica', 'church', 'hotline'].includes(theme)) {
+  if (['office', 'room', 'diner', 'botanica', 'church', 'hotline', 'morgue'].includes(theme)) {
     s = { layers: interior(theme, seed), theme, lamps: [], elY: null, signs: [] };
   } else {
     const sk = skyline(theme, seed);
@@ -606,6 +648,12 @@ export function scene(theme: Theme, seed = 1): Scene {
 /** Which scene a place on the map looks like. */
 export function themeFor(place: string): Theme {
   const p = place.toLowerCase();
+  // Night 3: the Halvorsen case
+  if (p.includes('morgue')) return 'morgue';
+  if (p.includes('halvorsen') || p.includes('eleventh and state') || p.includes('squad room')) return 'office';
+  if (p.includes('cathedral')) return 'church';
+  if (p.includes('wells street') || p.includes('wolf point')) return 'river';
+  if (p.includes(' el')) return 'el';
   // Night 2: Western Avenue to Wallace
   if (p.includes('orion')) return 'hotline';
   if (p.includes('wallace') || p.includes('post office')) return 'post';

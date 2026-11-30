@@ -89,10 +89,11 @@ export interface FaceProps {
   maxHold?: number;
   cost?: number; // what it costs now (shown in red when it's changed)
   cash?: number;
+  evidence?: number; // Lorraine's cards: Evidence it costs
   className?: string;
 }
 
-export const CardFace = memo(function CardFace({ def, up, raised, compact, power, hold, maxHold, cost, cash, className }: FaceProps) {
+export const CardFace = memo(function CardFace({ def, up, raised, compact, power, hold, maxHold, cost, cash, evidence, className }: FaceProps) {
   const d = card(def);
   const baseCost = up && d.up?.cost !== undefined ? d.up.cost : d.cost;
   const showCost = cost ?? baseCost;
@@ -120,6 +121,14 @@ export const CardFace = memo(function CardFace({ def, up, raised, compact, power
             {up && <span className="kc-plus">+</span>}
           </span>
           {!!showCash && <span className="kc-cash">${showCash}</span>}
+          {!!(evidence ?? d.evidence) && (
+            <span className="kc-evid" title="Evidence">
+              <svg viewBox="0 0 12 12" aria-hidden>
+                <path d="M1.5 3 H5 L6 4.2 H10.5 V10 H1.5 Z" fill="currentColor" />
+              </svg>
+              {evidence ?? d.evidence}
+            </span>
+          )}
         </div>
         <div className="kc-art">
           <Engraving d={d} />

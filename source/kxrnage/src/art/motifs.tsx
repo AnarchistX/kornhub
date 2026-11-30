@@ -42,6 +42,17 @@ const starPath = (x: number, y: number, r: number) => {
   return `M ${pts.join(' L ')} Z`;
 };
 
+/** A police star, six points with balls on the tips. */
+const badgePath = (x: number, y: number, r: number) => {
+  const pts: string[] = [];
+  for (let i = 0; i < 12; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 6;
+    const rr = i % 2 ? r * 0.55 : r;
+    pts.push(`${(x + Math.cos(a) * rr).toFixed(2)} ${(y + Math.sin(a) * rr).toFixed(2)}`);
+  }
+  return `M ${pts.join(' L ')} Z`;
+};
+
 const flameShape = (x: number, y: number, h: number, w: number, fill: string = hatch) => (
   <path d={`M ${x} ${y} C ${x - w} ${y - h * 0.3}, ${x - w * 0.3} ${y - h * 0.6}, ${x - w * 0.1} ${y - h} C ${x + w * 0.2} ${y - h * 0.7}, ${x + w * 1.1} ${y - h * 0.45}, ${x + w * 0.4} ${y - h * 0.15} C ${x + w * 0.7} ${y - h * 0.05}, ${x + w * 0.3} ${y}, ${x} ${y} Z`} fill={fill} stroke={INK} strokeWidth="0.8" />
 );
@@ -890,6 +901,163 @@ export const MOTIFS: Record<string, M> = {
       <rect x="44" y="63" width="12" height="2.4" fill={PAPER} />
     </g>
   ),
+
+  // ---------------------------------------------------------------- Night 3
+  detective: (red) => {
+    const [l] = hands(50, 1, 'hold');
+    return (
+      <g>
+        <Ground w={24} />
+        <Figure coat="coat" head="hair" arms="hold" />
+        {/* the collar up, the belt of the trench coat */}
+        <Gouge d="M 43 33 L 47 40 M 57 33 L 53 40 M 40 50 H 60" w={0.8} />
+        {/* the badge, held out */}
+        <path d={badgePath(l[0], l[1] - 4, 4.4)} fill={red === 'badge' ? RED : PAPER} stroke={INK} strokeWidth="0.7" />
+        <circle cx={l[0]} cy={l[1] - 4} r="1.2" fill={INK} />
+      </g>
+    );
+  },
+  cop: (red) => (
+    <g>
+      <Ground w={22} />
+      <Figure coat="coat" hat="peaked" />
+      <path d={badgePath(44, 40, 3.2)} fill={red === 'badge' ? RED : PAPER} stroke={INK} strokeWidth="0.6" />
+      <Gouge d="M 41 52 H 59" w={1.1} />
+      <path d="M 57 52 v 9" stroke={PAPER} strokeWidth="1.4" />
+    </g>
+  ),
+  revolver: (red) => (
+    <g transform="rotate(-12 50 40)">
+      {/* barrel, cylinder, frame, grip */}
+      <rect x="40" y="28" width="44" height="7" rx="1" fill={INK} />
+      <rect x="80" y="26" width="3" height="3" fill={INK} />
+      <path d="M 26 26 H 44 V 42 H 30 Z" fill={INK} />
+      <rect x="34" y="27" width="12" height="13" rx="3" fill={hatch} stroke={INK} strokeWidth="1" />
+      <Gouge d="M 36 30 H 44 M 36 33.5 H 44 M 36 37 H 44" w={0.6} />
+      <path d="M 24 24 L 28 22 L 31 26 Z" fill={INK} />
+      <path d="M 26 40 L 22 66 Q 21 70 26 70 L 34 70 Q 37 69 36 65 L 34 42 Z" fill={INK} />
+      <Gouge d="M 25 48 L 27 64 M 29 47 L 31 64" w={0.5} />
+      {/* the trigger and guard */}
+      <path d="M 34 42 Q 40 52 46 42" fill="none" stroke={INK} strokeWidth="1.6" />
+      <path d="M 39 42 L 40 48" stroke={INK} strokeWidth="1.3" />
+      {red === 'flash' && <Red d="M 86 31.5 L 96 24 L 93 30 L 99 31.5 L 93 33 L 96 39 Z" w={0.5} />}
+    </g>
+  ),
+  lamp: (red) => (
+    <g>
+      <path d="M 50 0 V 20" stroke={INK} strokeWidth="1" />
+      <path d="M 36 34 L 44 20 H 56 L 64 34 Z" fill={INK} />
+      <circle cx="50" cy="36" r="4.4" fill={red === 'bulb' ? RED : PAPER} stroke={INK} strokeWidth="0.8" />
+      {/* the light falling on a table and an empty chair */}
+      <path d="M 38 38 L 18 70 H 82 L 62 38 Z" fill={hatchLight} opacity="0.7" />
+      <rect x="20" y="68" width="60" height="4" fill={INK} />
+      <path d="M 26 72 V 80 M 74 72 V 80" stroke={INK} strokeWidth="2" />
+      <path d="M 82 52 V 72 M 82 60 H 94 V 80 M 82 72 V 80" fill="none" stroke={INK} strokeWidth="2" />
+    </g>
+  ),
+  dog: (red) => (
+    <g>
+      <Ground w={30} />
+      {/* a German shepherd, sitting up, ears up */}
+      <path d="M 34 76 Q 30 58 38 46 Q 42 40 48 38 L 50 28 Q 51 22 56 20 L 58 12 L 61 19 L 64 13 L 65 21 Q 70 23 74 27 Q 72 30 66 30 Q 63 34 62 40 Q 70 52 68 76 Z" fill={INK} />
+      <path d="M 34 76 Q 22 74 18 64" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+      <Gouge d="M 44 56 Q 48 66 46 76 M 56 50 Q 60 62 58 76" w={0.7} />
+      <circle cx="62" cy="24" r="1" fill={PAPER} />
+      <path d="M 52 34 Q 58 37 63 33" fill="none" stroke={red === 'collar' ? RED : PAPER} strokeWidth="2" />
+    </g>
+  ),
+  drawer: (red) => (
+    <g>
+      {/* the wall of drawers, one pulled out with somebody under a sheet */}
+      <rect x="6" y="6" width="88" height="40" fill={INK} />
+      {[0, 1, 2].map((r) =>
+        [0, 1].map((c) => <rect key={`${r}${c}`} x={10 + c * 42} y={9 + r * 12.5} width="38" height="10" fill={hatch} stroke={PAPER} strokeWidth="0.5" />),
+      )}
+      <path d="M 10 46 L 4 72 H 96 L 90 46 Z" fill={PAPER} stroke={INK} strokeWidth="1" />
+      <path d="M 14 62 Q 22 50 36 54 Q 52 46 66 54 Q 80 50 88 62 Z" fill={hatchLight} stroke={INK} strokeWidth="0.8" />
+      <path d="M 88 62 L 92 66" stroke={INK} strokeWidth="0.6" />
+      <rect x="90" y="64" width="7" height="10" fill={red === 'tag' ? RED : PAPER} stroke={INK} strokeWidth="0.6" transform="rotate(14 93 69)" />
+      <rect x="4" y="72" width="92" height="3" fill={INK} />
+    </g>
+  ),
+  redjacket: (red) => (
+    <g>
+      <Ground w={24} />
+      <Figure coat="jacket" head="blank" red={red === 'jacket' ? 'jacket' : undefined} arms="out" />
+      {/* nothing above the collar: the head is a hole in the picture */}
+      <ellipse cx="50" cy="20" rx="7" ry="8.4" fill={PAPER} stroke={INK} strokeWidth="0.6" strokeDasharray="1.2 1.4" />
+      {/* the trader's badge, and order slips falling from his hands */}
+      <rect x="53" y="36" width="6" height="7" fill={PAPER} stroke={INK} strokeWidth="0.6" />
+      <path d="M 54 38.5 h 4 M 54 40.5 h 3" stroke={INK} strokeWidth="0.4" />
+      {[
+        [18, 52, -20],
+        [24, 64, 15],
+        [78, 50, 25],
+        [84, 63, -10],
+        [72, 70, 40],
+      ].map(([x, y, r], i) => (
+        <rect key={i} x={x} y={y} width="7" height="5" fill={PAPER} stroke={INK} strokeWidth="0.6" transform={`rotate(${r} ${x + 3.5} ${y + 2.5})`} />
+      ))}
+    </g>
+  ),
+
+  // ---------------------------------------------------------------- papers, pills, the vault
+  paper: (red) => (
+    <g>
+      {/* a document, folded once, typed, signed, sealed */}
+      <path d="M 26 6 H 66 L 76 16 V 76 H 26 Z" fill={PAPER} stroke={INK} strokeWidth="1.2" />
+      <path d="M 66 6 V 16 H 76" fill={hatchLight} stroke={INK} strokeWidth="0.9" />
+      <path d="M 32 14 H 58" stroke={INK} strokeWidth="1.6" />
+      {[22, 27, 32, 37, 42, 47, 52].map((y, i) => (
+        <path key={y} d={`M 32 ${y} H ${i % 3 === 2 ? 60 : 70}`} stroke={INK} strokeWidth="0.6" />
+      ))}
+      <path d="M 34 64 q 4 -6 8 0 t 8 0 t 8 -2" fill="none" stroke={INK} strokeWidth="0.9" />
+      <circle cx="64" cy="64" r="7" fill={red === 'seal' ? RED : INK} />
+      <circle cx="64" cy="64" r="4.6" fill="none" stroke={red === 'seal' ? RED_DARK : PAPER} strokeWidth="0.7" />
+      <path d="M 60 70 L 58 77 L 62 74 L 64 78 L 66 74 L 70 77 L 68 70" fill={red === 'seal' ? RED : INK} />
+    </g>
+  ),
+  pills: (red) => (
+    <g>
+      {/* an apothecary bottle, tipped over, the pills running out */}
+      <g transform="rotate(-24 46 44)">
+        <rect x="30" y="20" width="32" height="44" rx="4" fill={INK} />
+        <rect x="36" y="12" width="20" height="9" rx="1.5" fill={hatch} stroke={INK} strokeWidth="1" />
+        <rect x="33" y="32" width="26" height="18" fill={red === 'label' ? RED : PAPER} stroke={INK} strokeWidth="0.6" />
+        <path d="M 37 38 H 55 M 37 42 H 52 M 37 46 H 54" stroke={red === 'label' ? PAPER : INK} strokeWidth="0.6" />
+      </g>
+      {[
+        [60, 66],
+        [68, 70],
+        [76, 68],
+        [72, 74],
+        [84, 72],
+        [64, 74],
+      ].map(([x, y], i) => (
+        <ellipse key={i} cx={x} cy={y} rx="3" ry="1.8" fill={PAPER} stroke={INK} strokeWidth="0.6" transform={`rotate(${i * 30} ${x} ${y})`} />
+      ))}
+      <path d="M 10 78 H 92" stroke={INK} strokeWidth="1.2" />
+    </g>
+  ),
+  vault: (red) => (
+    <g>
+      {/* an airtight door: the wheel, the bolts, and a gas line nobody asked about */}
+      <circle cx="46" cy="42" r="32" fill={INK} />
+      <circle cx="46" cy="42" r="26" fill={hatch} stroke={PAPER} strokeWidth="0.8" />
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * Math.PI * 2;
+        return <circle key={i} cx={46 + Math.cos(a) * 29} cy={42 + Math.sin(a) * 29} r="1.4" fill={PAPER} />;
+      })}
+      <circle cx="46" cy="42" r="10" fill="none" stroke={PAPER} strokeWidth="2.4" />
+      {[0, 60, 120].map((r) => (
+        <path key={r} d="M 46 26 V 58" stroke={PAPER} strokeWidth="2.4" transform={`rotate(${r} 46 42)`} />
+      ))}
+      <circle cx="46" cy="42" r="3.4" fill={PAPER} />
+      <path d="M 80 8 V 60 Q 80 66 86 66 H 98" fill="none" stroke={INK} strokeWidth="3" />
+      <rect x="76" y="30" width="8" height="8" fill={red === 'gas' ? RED : PAPER} stroke={INK} strokeWidth="0.8" />
+      <path d="M 72 34 H 88" stroke={INK} strokeWidth="1.4" />
+    </g>
+  ),
 };
 
 /** Small props drawn beside the main motif. */
@@ -914,6 +1082,48 @@ export const EXTRAS: Record<string, (x: number, y: number) => ReactElement> = {
     </g>
   ),
   star: (x, y) => <path d={starPath(x, y, 4)} fill={INK} />,
+  flame: (x, y) => flameShape(x, y + 7, 14, 4),
+  hand: (x, y) => (
+    <path
+      d={`M ${x - 4} ${y + 7} V ${y - 1} Q ${x - 4} ${y - 3} ${x - 2.6} ${y - 3} V ${y - 6} Q ${x - 1.4} ${y - 7.6} ${x - 0.2} ${y - 6} V ${y - 7.4} Q ${x + 1} ${y - 9} ${x + 2.2} ${y - 7.4} V ${y - 5.6} Q ${x + 3.4} ${y - 7} ${x + 4.4} ${y - 5.4} V ${y + 1} Q ${x + 6} ${y - 1} ${x + 7} ${y} L ${x + 3} ${y + 7} Z`}
+      fill={PAPER}
+      stroke={INK}
+      strokeWidth="0.7"
+    />
+  ),
+  ghost: (x, y) => (
+    <g>
+      <path d={`M ${x - 5} ${y + 7} V ${y - 2} Q ${x - 5} ${y - 8} ${x} ${y - 8} Q ${x + 5} ${y - 8} ${x + 5} ${y - 2} V ${y + 7} l -2.5 -2 l -2.5 2 l -2.5 -2 Z`} fill={PAPER} stroke={INK} strokeWidth="0.7" />
+      <circle cx={x - 1.8} cy={y - 3} r="1" fill={INK} />
+      <circle cx={x + 1.8} cy={y - 3} r="1" fill={INK} />
+    </g>
+  ),
+  grave: (x, y) => (
+    <g>
+      <path d={`M ${x - 5} ${y + 7} V ${y - 3} Q ${x - 5} ${y - 8} ${x} ${y - 8} Q ${x + 5} ${y - 8} ${x + 5} ${y - 3} V ${y + 7} Z`} fill={hatchLight} stroke={INK} strokeWidth="0.7" />
+      <path d={`M ${x} ${y - 5} V ${y + 1} M ${x - 2.2} ${y - 3} H ${x + 2.2}`} stroke={INK} strokeWidth="0.7" />
+    </g>
+  ),
+  badge: (x, y) => (
+    <g>
+      <path d={badgePath(x, y, 5)} fill={PAPER} stroke={INK} strokeWidth="0.7" />
+      <circle cx={x} cy={y} r="1.4" fill={INK} />
+    </g>
+  ),
+  tag: (x, y) => (
+    <g>
+      <path d={`M ${x} ${y - 7} Q ${x - 3} ${y - 9} ${x - 5} ${y - 6}`} fill="none" stroke={INK} strokeWidth="0.5" />
+      <path d={`M ${x - 4} ${y - 4} L ${x + 4} ${y - 4} L ${x + 4} ${y + 6} L ${x - 4} ${y + 6} Z`} fill={PAPER} stroke={INK} strokeWidth="0.6" />
+      <circle cx={x} cy={y - 2} r="0.8" fill={INK} />
+      <path d={`M ${x - 2.5} ${y + 1} h 5 M ${x - 2.5} ${y + 3} h 4`} stroke={INK} strokeWidth="0.45" />
+    </g>
+  ),
+  bottle: (x, y) => (
+    <g>
+      <path d={`M ${x - 1.4} ${y - 9} h 2.8 v 4 q 3 1.5 3 5 v 8 h -8.8 v -8 q 0 -3.5 3 -5 Z`} fill={INK} />
+      <rect x={x - 3.2} y={y} width="6.4" height="4" fill={PAPER} />
+    </g>
+  ),
   skull: (x, y) => skull(x, y, 0.8),
   coin: (x, y) => coin(x, y, 5),
   hat: (x, y) => (

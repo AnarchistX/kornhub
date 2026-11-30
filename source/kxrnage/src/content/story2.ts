@@ -185,5 +185,5 @@ export const CHANNEL_NIGHT2: Spot[] = [
     lines: ['The Chicago Board of Trade.', 'We make markets in everything.', 'Everything.'],
     tag: 'Futures · Options · Other',
   },
-  { kind: 'bump', lines: ['night 3', 'somebody’s boss is in the river.', 'in dry clothes.', 'coming soon.'] },
+  { kind: 'bump', lines: ['night 3', 'somebody’s boss is in the river.', 'in dry clothes.'] },
 ];

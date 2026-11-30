@@ -3092,3 +3092,116 @@ html[data-reduced='1'] *::after {
 .shop-item.tarot-item .kcard {
   box-shadow: 0 0 0 1px rgba(200, 22, 31, 0.5), 0 4px 14px rgba(0, 0, 0, 0.45);
 }
+
+/* ================================================================ Night 3: Lorraine */
+.interrogate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid rgba(159, 184, 216, 0.5);
+  background: rgba(159, 184, 216, 0.08);
+  font-family: var(--cond);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b9cde6;
+  white-space: nowrap;
+}
+.interrogate-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.interrogate-btn:disabled {
+  opacity: 0.35;
+}
+.interrogate-btn.on {
+  color: #fff;
+  border-color: #b9cde6;
+  background: rgba(159, 184, 216, 0.3);
+  box-shadow: 0 0 14px rgba(159, 184, 216, 0.5);
+}
+@media (max-width: 640px) {
+  .interrogate-btn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+    background: rgba(8, 6, 10, 0.88);
+  }
+}
+.me-stats.has-evid {
+  grid-template-columns: minmax(80px, 1fr) auto auto auto auto auto auto;
+}
+@media (max-width: 640px) {
+  .me-stats.has-evid {
+    grid-template-columns: minmax(70px, 1fr) auto auto auto auto;
+  }
+}
+.evid {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--cond);
+  font-weight: 600;
+  font-size: 18px;
+  color: #b9cde6;
+}
+.evid svg {
+  width: 15px;
+  height: 15px;
+}
+.evid small {
+  font-size: 11px;
+  opacity: 0.6;
+}
+.evid.up {
+  animation: evidup 0.4s ease-out;
+}
+.evid.down {
+  animation: eviddown 0.4s ease-out;
+}
+@keyframes evidup {
+  40% {
+    transform: scale(1.35);
+    color: #fff;
+    text-shadow: 0 0 10px rgba(159, 184, 216, 0.9);
+  }
+}
+@keyframes eviddown {
+  40% {
+    transform: scale(0.8);
+    color: var(--red);
+  }
+}
+.side-row.evid-row span:last-child {
+  color: #b9cde6;
+}
+.hint.asking {
+  border-color: rgba(159, 184, 216, 0.5);
+  border-left-color: #b9cde6;
+}
+.hint.asking .hint-do {
+  color: #b9cde6;
+}
+/* a card paid for in Evidence: a file folder in the corner */
+.kc-evid {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6cqw;
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-weight: 600;
+  font-size: 7cqw;
+  line-height: 1;
+  color: var(--bone);
+  background: #1d2a3a;
+  padding: 0.6cqw 1.4cqw 1cqw;
+  border-radius: 1.2cqw;
+}
+.kc-evid svg {
+  width: 5.6cqw;
+  height: 5.6cqw;
+}

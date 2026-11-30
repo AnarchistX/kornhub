@@ -13,6 +13,7 @@ export interface Foe {
   breath?: number; // extra Breath every turn
   cash: [number, number];
   portrait: string; // art motif
+  red?: string; // what's picked out in red in the portrait
   intro: string;
   /** What the dead say: when the fight starts, when they're losing, when you are. */
   lines: { start: string; hurt: string; low: string };
@@ -289,6 +290,110 @@ add({
       c.say('The floor of the chute gives way. ' + (u.def === 'orion' ? 'Orion' : 'One of yours') + ' goes down to the basement.');
       c.destroy(u);
     } else c.say('The chute opens in the middle lane. Nobody’s standing on it. This time.');
+  },
+});
+
+// ---------------------------------------------------------------- Night 3: the Halvorsen case
+
+add({
+  id: 'bridge',
+  name: 'The River at Wells Street',
+  tier: 'fight',
+  nerve: 22,
+  deck: ['floater', 'floater', 'floater+', 'bridge-tender', 'drowned-temp', 'drowned-temp', 'river-hand', 'undertow', 'the-soaked'],
+  lanes: ['the bridge house', 'the open span', 'the river wall'],
+  cash: [12, 16],
+  portrait: 'drowned',
+  intro: 'Walter Halvorsen came up under the Wells Street Bridge in a dry suit. He didn’t come up alone.',
+  lines: { start: 'He was dry when they put him in. We were not.', hurt: 'The river runs backwards, detective. Everything comes back.', low: 'Stay. The current will carry you home. Eventually.' },
+});
+add({
+  id: 'bucket-shop',
+  name: 'Halvorsen Pike & Co.',
+  tier: 'fight',
+  nerve: 24,
+  deck: ['cold-caller', 'cold-caller', 'cold-caller+', 'floor-trader', 'floor-trader', 'mr-breen', 'runner', 'shredder', 'shredder+'],
+  lanes: ['the bullpen', 'Halvorsen’s office', 'the file room'],
+  cash: [16, 20],
+  portrait: 'trader',
+  intro: 'Fourteenth floor, LaSalle Street. The crime scene tape is up. The phones are still ringing. Somebody shredded 1987 on Thursday night.',
+  lines: { start: 'Halvorsen Pike, can you hold?', hurt: 'You don’t have a warrant for this floor, lady.', low: 'Everybody in this office signed something. Everybody.' },
+});
+add({
+  id: 'morgue',
+  name: 'The Cook County Morgue',
+  tier: 'fight',
+  nerve: 26,
+  deck: ['john-doe', 'john-doe', 'john-doe+', 'cold-drawer', 'cold-drawer', 'autopsy', 'autopsy', 'floater', 'drowned-temp', 'mourner'],
+  lanes: ['drawer fourteen', 'the cutting room', 'the loading dock'],
+  cash: [14, 18],
+  portrait: 'skeleton',
+  intro: 'The night man at the morgue talks to the bodies. Tonight they’re answering all at once.',
+  lines: { start: 'You’re here about the dry one. Get in line.', hurt: 'Don’t you touch my tag.', low: 'There’s a drawer with your name on it, Bell. There’s always a drawer.' },
+});
+add({
+  id: 'lockup',
+  name: 'The Lockup at Eleventh and State',
+  tier: 'fight',
+  nerve: 24,
+  deck: ['drunk-tank', 'drunk-tank', 'drunk-tank+', 'jailhouse-lawyer', 'jailhouse-lawyer', 'alley-shiv', 'alley-shiv', 'tunnel-rat', 'hit-man'],
+  lanes: ['the holding cell', 'the bullpen', 'the sally port'],
+  cash: [14, 18],
+  portrait: 'fedora',
+  intro: 'Police headquarters, 1121 South State Street. The basement cells have been closed since 1974. Nobody told the prisoners.',
+  lines: { start: 'I want my phone call.', hurt: 'Police brutality! Somebody write that down!', low: 'You can’t hold me. Nobody can hold me. I’m dead.' },
+});
+add({
+  id: 'bell',
+  name: 'Illinois Bell, Washington Street',
+  tier: 'fight',
+  nerve: 24,
+  deck: ['night-operator', 'night-operator', 'night-operator+', 'dial-tone', 'dial-tone', 'busy-signal', 'busy-signal', 'prank-caller', 'prank-caller'],
+  lanes: ['the switch room', 'the cable vault', 'the records office'],
+  cash: [16, 20],
+  portrait: 'phone',
+  intro: 'The phone company keeps a record of every call. The dead keep the phone company.',
+  lines: { start: 'Number, please.', hurt: 'Your party does not answer. Your party has not answered since 1952.', low: 'I’m sorry, the number you have reached is not in service. Neither are you.' },
+});
+
+add({
+  id: 'moran',
+  name: 'Detective Sergeant Moran',
+  tier: 'elite',
+  nerve: 36,
+  breath: 1,
+  deck: ['beat-cop', 'beat-cop', 'beat-cop+', 'informant', 'informant', 'billy-club', 'billy-club', 'lose-the-file', 'lose-the-file+', 'ward-voter', 'precinct-worker', 'hit-man'],
+  opening: ['informant'],
+  lanes: ['the squad room', 'the interview room', 'the coffee machine'],
+  cash: [28, 34],
+  portrait: 'captain',
+  intro: 'Her first partner, before Eddie. Moran reads the dead too; he just reads them for the Ward. The department wants Halvorsen to be a suicide by morning, and Moran is the department.',
+  lines: { start: 'Lorraine. Go home. It’s a jumper.', hurt: 'You always did take it personal.', low: 'Nineteen open cases. Make it twenty. Who’s counting?' },
+});
+
+add({
+  id: 'collector',
+  name: 'The Collector',
+  tier: 'boss',
+  nerve: 56,
+  breath: 1,
+  deck: ['red-jacket', 'red-jacket', 'red-jacket', 'red-jacket+', 'contract', 'contract', 'the-collector', 'floor-trader', 'floor-trader', 'cold-caller', 'shredder', 'ward-voter'],
+  opening: ['red-jacket', 'contract'],
+  lanes: ['the bridge house', 'the open span', 'the river wall'],
+  cash: [0, 0],
+  portrait: 'redjacket',
+  red: 'jacket',
+  intro: 'A runner in a red trading jacket, at the rail of the Wells Street Bridge at five in the morning. There is nothing above the collar. He’s here for the next name on his list.',
+  lines: { start: 'Walter defaulted, detective. Contracts are contracts.', hurt: 'You can’t arrest paper.', low: 'Everybody in this city is under contract. Read the fine print.' },
+  // every turn he calls in his contracts: whatever of hers he's marked takes 2
+  endTurn: (c) => {
+    const marked = c.units(c.other()).filter((u) => u.marked);
+    if (!marked.length) {
+      c.say('He opens his ledger, finds nothing of yours under contract, and closes it.');
+      return;
+    }
+    c.say('He calls in his contracts: everything of yours he’s marked takes 2.');
+    marked.forEach((u) => c.damage(u, 2));
   },
 });
 

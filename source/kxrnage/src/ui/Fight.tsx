@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { card } from '../content/cards';
 import { foe as foeDef } from '../content/foes';
 import { keepsake } from '../content/keepsakes';
-import { canPlay, choices, costOf, endTurn, findUnit, hangUp, isRevealed, linePrice, pickUp, play, units, view, type Choice } from '../engine/fight';
+import { canInterrogate, canPlay, choices, costOf, endTurn, EVIDENCE_MAX, findUnit, hangUp, interrogate, INTERROGATE_COST, isRevealed, linePrice, pickUp, play, units, view, type Choice } from '../engine/fight';
 import { caller } from '../content/callers';
 import { POSITIONS, tarot } from '../content/tarot';
 import { TarotArt } from './TarotFace';
@@ -19,11 +19,13 @@ import { CardFace, Engraving, KW_TEXT } from './CardFace';
 import { CardRead } from './CardRead';
 import { CallerFace } from './CallerFace';
 import { City } from './City';
-import { ALL_TIPS, Coach, verbed, type Note } from './Coach';
+import { ALL_TIPS, Coach, elderOf, verbed, type Note } from './Coach';
 import { sfx } from '../audio/sfx';
 import { clockAt } from '../engine/run';
 
 const DUR: Partial<Record<FightEvent['t'], number>> = {
+  interrogate: 520,
+  evidence: 420,
   call: 600,
   spread: 1100,
   turn: 650,
@@ -77,6 +79,7 @@ interface Anim {
   banner?: string;
   say?: string;
   shown?: string; // the card the opponent just played, held up for a moment
+  evid?: number; // Evidence just gained or lost, for the counter to flash
 }
 
 export function Fight({
@@ -113,7 +116,7 @@ export function Fight({
   const [anim, setAnim] = useState<Anim>({});
   const [busy, setBusy] = useState(false);
   const [sel, setSel] = useState<number | null>(null);
-  const [zoom, setZoom] = useState<{ def: string; up?: boolean; raised?: boolean; power?: number; hold?: number; maxHold?: number } | null>(null);
+  const [zoom, setZoom] = useState<{ def: string; up?: boolean; raised?: boolean; power?: number; hold?: number; maxHold?: number; uid?: number; side?: Side } | null>(null);
   const closeZoom = useCallback(() => setZoom(null), []);
   const queue = useRef<FightEvent[]>([]);
   const running = useRef(false);
@@ -151,6 +154,10 @@ export function Fight({
         return e.text;
       case 'spread':
         return e.text;
+      case 'evidence':
+        return `${e.n > 0 ? '+' : '−'}${Math.abs(e.n)} Evidence.`;
+      case 'interrogate':
+        return `You lean on ${nameOf(e.uid)}.`;
       case 'call': {
         const k = caller(e.caller);
         if (e.what === 'ring') return `The phone rings: ${k.name}.`;
@@ -263,6 +270,18 @@ export function Fight({
           setAnim({ say: e.text });
           await wait(d);
           break;
+        case 'interrogate':
+          setShown(e.view!);
+          sfx('whisper');
+          setAnim({ hit: e.uid });
+          await wait(d);
+          break;
+        case 'evidence':
+          setShown(e.view!);
+          sfx(e.n > 0 ? 'note' : 'hit');
+          setAnim({ evid: e.n });
+          await wait(d);
+          break;
         case 'call': {
           setShown(e.view!);
           const k = caller(e.caller);
@@ -333,6 +352,15 @@ export function Fight({
       return { id: step.id, text: step.text, mode: d ? 'do' : 'read', focus: step.focus, anatomy: step.anatomy, doText };
     }
     const t = ((): Tip | null => {
+      if (f.hero === 'lorraine') {
+        if (!has('evidence')) return TIPS.evidence;
+        if (!has('interrogate') && canInterrogate(f)) return TIPS.interrogate;
+        if (!has('collection') && f.foe === 'collector') return TIPS.collection;
+        if (!has('warrant') && has('interrogate') && f.r[0].hand.some((h) => (card(h.def).evidence ?? 0) > 0)) return TIPS.warrant;
+        if (!has('rite') && f.r[0].hand.some((h) => card(h.def).kind === 'rite' && canPlay(f, 0, h.iid))) return TIPS.rite;
+        if (!has('corpse') && f.lanes.some((l) => l.corpses > 0)) return TIPS.corpse;
+        return null;
+      }
       if (f.hero === 'jamonte') {
         if (!has('sight') && f.plan.some((p) => !p.rite)) return TIPS.sight;
         if (!has('call') && f.call?.ringing) return TIPS.call;
@@ -427,7 +455,25 @@ export function Fight({
   // Ja'Monte's phone: pick up a ringing line, hang up on whoever's on it
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [readingOpen, setReadingOpen] = useState(false);
-  const elder = f.hero === 'jamonte' ? 'Nana' : 'Grandma';
+  const elder = elderOf(f.hero);
+  // Lorraine: once a turn, for a Breath, lean on one of theirs
+  const [asking, setAsking] = useState(false);
+  const canQuestion = !busy && !splash && !blocked && f.evidence !== undefined && canInterrogate(f);
+  const question = (uid: number) => {
+    if (!canQuestion) return;
+    const before = JSON.stringify(f);
+    const events = interrogate(f, uid);
+    setAsking(false);
+    setZoom(null);
+    if (!events.length) return;
+    history.current.push(before);
+    setSel(null);
+    setHint(null);
+    push(events);
+  };
+  useEffect(() => {
+    if (!canQuestion) setAsking(false);
+  }, [canQuestion]);
   const canPhone = !busy && !f.over && !splash && !blocked && f.side === 0 && !!(f.call?.ringing || f.call?.on);
   const lineAct = (fn: typeof pickUp) => {
     const before = JSON.stringify(f);
@@ -504,6 +550,10 @@ export function Fight({
 
   const onSpace = (lane: number, _side: Side, rank: 0 | 1, u: UnitView | null) => {
     if (busy || blocked) return;
+    if (asking) {
+      if (u && u.side === 1) return question(u.uid);
+      return setAsking(false);
+    }
     if (sel !== null) {
       const ch = options.find((o) => (u ? o.uid === u.uid : o.lane === lane && o.rank === rank && o.uid === undefined));
       if (ch) return tryPlay(ch);
@@ -511,7 +561,7 @@ export function Fight({
       if (laneCh) return tryPlay(laneCh);
       if (!u) return setSel(null);
     }
-    if (u) setZoom({ def: u.def, up: u.up, raised: u.raised, power: u.power, hold: u.hold, maxHold: u.maxHold });
+    if (u) setZoom({ def: u.def, up: u.up, raised: u.raised, power: u.power, hold: u.hold, maxHold: u.maxHold, uid: u.uid, side: u.side });
   };
 
   const end = () => {
@@ -582,6 +632,11 @@ export function Fight({
       if (e.key === 'Escape') {
         setSel(null);
         setHint(null);
+        setAsking(false);
+      }
+      if ((e.key === 'i' || e.key === 'I') && f.evidence !== undefined && (canQuestion || asking)) {
+        setSel(null);
+        setAsking((a) => !a);
       }
       if ((e.key === 'z' || e.key === 'Z') && !e.altKey) {
         e.preventDefault();
@@ -632,7 +687,7 @@ export function Fight({
 
   const space = (lane: number, side: Side, rank: 0 | 1) => {
     const u = shown.lanes[lane].units[side][rank];
-    const isTarget = sel !== null && options.some((o) => choiceOk(o) && (u ? o.uid === u.uid : o.lane === lane && o.rank === rank && o.uid === undefined && side === 0));
+    const isTarget = (asking && !!u && side === 1) || (sel !== null && options.some((o) => choiceOk(o) && (u ? o.uid === u.uid : o.lane === lane && o.rank === rank && o.uid === undefined && side === 0)));
     const laneTarget = sel !== null && options.some((o) => choiceOk(o) && o.lane === lane && o.uid === undefined && o.rank === undefined);
     const tell = side === 1 && !u ? tells.find((p) => !p.rite && p.lane === lane && p.rank === rank) : undefined;
     const arrival = side === 1 && !u && pvOn ? pvOn.arrivals.find((a) => a.lane === lane && a.rank === rank) : undefined;
@@ -747,7 +802,7 @@ export function Fight({
 
       <header className="foe-bar">
         <div className="foe-portrait">
-          <Engraving d={{ ...card('runner'), art: { motif: fd.portrait, bg: 'rays', red: fd.tier === 'boss' ? 'eyes' : undefined } }} />
+          <Engraving d={{ ...card('runner'), art: { motif: fd.portrait, bg: 'rays', red: fd.red ?? (fd.tier === 'boss' ? 'eyes' : undefined) } }} />
         </div>
         <div className="foe-info">
           <div className="foe-kicker">{fd.tier === 'boss' ? 'At the end of the line' : fd.tier === 'elite' ? 'A rival reader' : node?.place.name}</div>
@@ -769,7 +824,7 @@ export function Fight({
       {/* wide screens: who you're up against on the left, your own state and a log on the right */}
       <aside className="side-foe">
         <div className="side-portrait">
-          <Engraving d={{ ...card('runner'), art: { motif: fd.portrait, bg: 'rays', red: fd.tier === 'boss' ? 'eyes' : undefined } }} />
+          <Engraving d={{ ...card('runner'), art: { motif: fd.portrait, bg: 'rays', red: fd.red ?? (fd.tier === 'boss' ? 'eyes' : undefined) } }} />
         </div>
         <div className="foe-kicker">{fd.tier === 'boss' ? 'At the end of the line' : fd.tier === 'elite' ? 'A rival reader' : node?.place.name}</div>
         <div className="side-name">{fd.name}</div>
@@ -825,6 +880,15 @@ export function Fight({
           </div>
         )}
         {f.spread && <SpreadList f={f} compact />}
+        {f.evidence !== undefined && (
+          <div className="side-row big evid-row">
+            <span className="lbl">Evidence</span>
+            <span>
+              {shown.evidence ?? 0}
+              <small>/{EVIDENCE_MAX}</small>
+            </span>
+          </div>
+        )}
         <div className="side-row">
           <span className="lbl">Deck · discard</span>
           <span>
@@ -886,7 +950,7 @@ export function Fight({
       </div>
 
       <footer className="me-bar">
-        <div className="me-stats">
+        <div className={`me-stats${shown.evidence !== undefined ? ' has-evid' : ''}`}>
           {nerveBar(0)}
           <div className="breath" title="Breath">
             {Array.from({ length: Math.max(5, shown.breath) }, (_, i) => (
@@ -895,6 +959,15 @@ export function Fight({
             {shown.debt > 0 && <span className="debt">−{shown.debt} next turn</span>}
           </div>
           <div className="cash">${shown.cash}</div>
+          {shown.evidence !== undefined && (
+            <div className={`evid${anim.evid ? (anim.evid > 0 ? ' up' : ' down') : ''}`} title={`Evidence: ${shown.evidence} of ${EVIDENCE_MAX}`}>
+              <svg viewBox="0 0 12 12" aria-hidden>
+                <path d="M1.5 3 H5 L6 4.2 H10.5 V10 H1.5 Z" fill="currentColor" />
+              </svg>
+              {shown.evidence}
+              <small>/{EVIDENCE_MAX}</small>
+            </div>
+          )}
           <div className="piles">
             <span title="Deck">{shown.deck[0]}</span>
             <span title="Discard">{shown.discard[0]}</span>
@@ -927,6 +1000,26 @@ export function Fight({
                   <path d="M4.5 2.5 L6.5 2.5 L7.5 5.5 L6 6.5 Q7 9 9.5 10 L10.5 8.5 L13.5 9.5 L13.5 11.5 Q13.5 13.5 11.5 13.5 Q3 13 2.5 4.5 Q2.5 2.5 4.5 2.5 Z" fill="currentColor" />
                 </svg>
                 <span>{f.call.ringing ? 'Ringing' : f.call.on ? 'On the line' : 'Line free'}</span>
+              </button>
+            )}
+            {f.evidence !== undefined && (
+              <button
+                className={`interrogate-btn${asking ? ' on' : ''}`}
+                disabled={!canQuestion && !asking}
+                onClick={() => {
+                  sfx('tap');
+                  setSel(null);
+                  setHint(null);
+                  setAsking((a) => !a);
+                }}
+                title={`Interrogate one of theirs: mark it, see their hand, +1 Evidence (${INTERROGATE_COST} Breath, once a turn) (I)`}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden>
+                  <path d="M8 1.5 V4 M4 4 H12 L10.5 9 H5.5 Z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+                  <path d="M6 10.5 Q8 13.5 10 10.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                  <path d="M3 14.5 L5 12 M13 14.5 L11 12 M8 15 V12.5" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+                </svg>
+                <span>{f.asked === f.r[0].turns ? 'Asked' : asking ? 'Pick one' : 'Interrogate'}</span>
               </button>
             )}
             {f.spread && (
@@ -980,7 +1073,7 @@ export function Fight({
                   setZoom({ def: c.def, up: c.up, raised: c.raised });
                 }}
               >
-                <CardFace def={c.def} up={c.up} raised={c.raised} cost={k.breath} cash={k.cash || undefined} />
+                <CardFace def={c.def} up={c.up} raised={c.raised} cost={k.breath} cash={k.cash || undefined} evidence={k.evidence || undefined} />
               </button>
             );
           })}
@@ -1021,7 +1114,36 @@ export function Fight({
         </div>
       )}
 
-      {zoom && <CardRead card={zoom} onClose={closeZoom} />}
+      {zoom && (
+        <CardRead
+          card={zoom}
+          onClose={closeZoom}
+          actions={
+            canQuestion && zoom.side === 1 && zoom.uid !== undefined
+              ? [{ label: `Interrogate · ${INTERROGATE_COST} Breath`, primary: true, onClick: () => question(zoom.uid!) }]
+              : undefined
+          }
+          notes={
+            canQuestion && zoom.side === 1 ? (
+              <p>
+                <b>Interrogate</b> Once a turn: it’s marked (double damage from strikes), you see their hand, and you gain 1 Evidence.
+              </p>
+            ) : undefined
+          }
+        />
+      )}
+      {asking && (
+        <div className="hint asking">
+          <div className="hint-card">
+            <b>Interrogate</b>
+            {verbed('Tap one of theirs. It’s marked (double damage from strikes), you see their hand, and you gain 1 Evidence.')}
+          </div>
+          <div className="hint-do">
+            <span>{INTERROGATE_COST} Breath · once a turn</span>
+            <button onClick={() => setAsking(false)}>Cancel</button>
+          </div>
+        </div>
+      )}
       {phoneOpen && f.call && (f.call.ringing || f.call.on) && (
         <CardRead
           card={{ def: 'runner' }}
@@ -1076,7 +1198,7 @@ export function Fight({
               {node ? ` · ${clockAt(run, node.row)}` : ''}
             </div>
             <div className="splash-portrait">
-              <Engraving d={{ ...card('runner'), art: { motif: fd.portrait, bg: 'rays', red: fd.tier === 'boss' ? 'eyes' : undefined } }} />
+              <Engraving d={{ ...card('runner'), art: { motif: fd.portrait, bg: 'rays', red: fd.red ?? (fd.tier === 'boss' ? 'eyes' : undefined) } }} />
             </div>
             <h2 className="splash-name">{fd.name}</h2>
             <p className="splash-intro">{fd.intro}</p>
