@@ -410,3 +410,10 @@ Birdie. "We've got till March." End of Act I.
 - Every card's words fit at both the contact-sheet size and the hand size (two flavor lines trimmed).
 - "The story so far" plays Night 1's opening and then a short recap of each night you've survived.
   With all five survived, the title says Act I is complete and Act II, Thaw, comes in the spring.
+
+## Launch
+
+KXRNAGE is listed on the kxrnage.com hub (after Gnomon): "Chicago, winter 1993. The dead are coming up
+through the basements." The page is indexable and has what the other launched games have: a share image
+(public/og.jpg, the title screen at 1200x630 with the line under the logo), home-screen icons drawn from
+the favicon (apple-touch-icon, 192, 512) and a web app manifest.
