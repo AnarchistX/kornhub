@@ -399,3 +399,14 @@ Birdie. "We've got till March." End of Act I.
 - Two new backdrops: the boiler room (number two in the middle, its firebox flickering) and the roof
   (Ceres against the sky, the city far below).
 - After Night 5, the nights list shows Act II, "Thaw", March 1994, as coming.
+
+## Finishing Act I (polish)
+
+- Phones: the tool buttons (Undo, Ask, and each reader's own: the phone, Interrogate, Drive, Sweep) have
+  their own strip above the stats row instead of floating over the bottom of the table, where they hid
+  most of your back row (on a 320px iPhone SE, nearly half of each back-row card). The table gives up
+  about 24px for it. On screens 380px wide or less the stats row tightens (smaller Breath dots, the
+  meter without its label, a smaller boiler dial, a tighter End turn) so End turn never runs off the edge.
+- Every card's words fit at both the contact-sheet size and the hand size (two flavor lines trimmed).
+- "The story so far" plays Night 1's opening and then a short recap of each night you've survived.
+  With all five survived, the title says Act I is complete and Act II, Thaw, comes in the spring.

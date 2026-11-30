@@ -3693,3 +3693,63 @@ html[data-reduced='1'] *::after {
   padding: 1px 4px;
   animation: blink 0.9s ease-in-out infinite;
 }
+
+/* ================================================================ polish: phones */
+/* the tool buttons (Undo, Ask, and each reader's own) sit above the stats row; on a phone they used to
+   float over the bottom of the table and hide most of your back row. Give them their own strip. */
+@media (max-width: 640px) {
+  .me-stats {
+    margin-top: 24px;
+  }
+}
+/* the narrowest phones: the stats row has to fit a reader's extra counter and End turn */
+@media (max-width: 380px) {
+  .me-stats,
+  .me-stats.has-evid,
+  .me-stats.has-meter,
+  .me-stats.has-boiler {
+    gap: 5px;
+  }
+  .me-stats {
+    grid-template-columns: minmax(56px, 1fr) auto auto auto;
+  }
+  .me-stats.has-evid,
+  .me-stats.has-meter,
+  .me-stats.has-boiler {
+    grid-template-columns: minmax(56px, 1fr) auto auto auto auto;
+  }
+  .breath {
+    gap: 2px;
+  }
+  .breath i {
+    width: 9px;
+    height: 9px;
+  }
+  .cash {
+    font-size: 16px;
+  }
+  .meter {
+    padding: 2px 5px;
+  }
+  .meter .m-lbl,
+  .evid small {
+    display: none;
+  }
+  .boiler {
+    padding: 1px 4px 2px 3px;
+  }
+  .boiler svg {
+    width: 26px;
+    height: 16px;
+  }
+  .boiler b,
+  .meter b,
+  .evid {
+    font-size: 16px;
+  }
+  .end {
+    padding: 8px 8px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+}

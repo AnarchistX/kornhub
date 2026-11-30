@@ -2424,7 +2424,7 @@ add({
     const us = c.units(c.other()).sort((a, b) => c.power(b) - c.power(a) || b.hold - a.hold);
     if (us[0]) c.drown(us[0]);
   },
-  flavor: 'Thirty-one years behind the wheel. The meter is still running.',
+  flavor: 'Thirty-one years behind the wheel.',
   art: { motif: 'cabbie', red: 'cap', bg: 'water' },
 });
 
@@ -3469,7 +3469,7 @@ add({
   text: 'When this enters, every unit of the other reader’s loses 1 Hold.',
   rarity: 'boss',
   play: (c) => c.units(c.other()).forEach((u) => c.damage(u, 1)),
-  flavor: 'Thirty-one feet of aluminum, a sheaf of wheat, a bag of corn, and no face, because the sculptor knew nobody would ever see it.',
+  flavor: 'Thirty-one feet of aluminum and no face, because the sculptor knew nobody would ever see it.',
   art: { motif: 'ceres', red: 'eyes', bg: 'stars' },
 });
 

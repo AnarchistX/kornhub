@@ -2,7 +2,7 @@
 // channel at dawn, settings and how to play. The night is saved after every step.
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { INTRO_LEAD, INTRO_START, INTRO_STORY, NIGHT1_INTRO, type Beat } from '../content/story';
-import { INTERLUDES, STORIES } from '../content/stories';
+import { INTERLUDES, RECAP, STORIES } from '../content/stories';
 import { NIGHTS } from '../content/nights';
 import { card } from '../content/cards';
 import { LESSON, LESSON_COVERS, LESSON_DECK } from '../content/lesson';
@@ -347,7 +347,7 @@ export function App() {
           </button>
         )}
         {(sv.introV ?? 0) >= INTRO_VERSION && (
-          <button className="item" onClick={() => go({ s: 'story', beats: NIGHT1_INTRO, then: { s: 'title' }, intro: true })}>
+          <button className="item" onClick={() => go({ s: 'story', beats: [...NIGHT1_INTRO, ...NIGHTS.filter((x) => done.includes(x.id)).flatMap((x) => RECAP[x.id] ?? [])], then: { s: 'title' }, intro: true })}>
             <span>The story so far</span>
           </button>
         )}
@@ -365,7 +365,7 @@ export function App() {
         </button>
       </nav>
       <div className="title-foot">
-        <span>Early build · Act I, {NIGHTS.length} nights so far</span>
+        <span>{NIGHTS.every((x) => done.includes(x.id)) ? 'Act I complete · Act II, Thaw, comes in the spring' : `Act I · First Snow · ${NIGHTS.length} nights`}</span>
       </div>
     </div>
   );
