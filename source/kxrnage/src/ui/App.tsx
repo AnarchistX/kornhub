@@ -1,13 +1,16 @@
 // Screens: the title over the city, the night (map, fights, stops), cutscenes, the late-night
 // channel at dawn, settings and how to play. The night is saved after every step.
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { CHANNEL_NIGHT1, INTRO_LEAD, INTRO_START, INTRO_STORY, NIGHT1_DAWN, NIGHT1_INTRO, type Beat } from '../content/story';
+import { INTRO_LEAD, INTRO_START, INTRO_STORY, NIGHT1_INTRO, type Beat } from '../content/story';
+import { INTERLUDES, STORIES } from '../content/stories';
+import { NIGHTS } from '../content/nights';
+import { card } from '../content/cards';
 import { LESSON, LESSON_COVERS, LESSON_DECK } from '../content/lesson';
 import { newFight } from '../engine/fight';
-import { newRun, nodeById, type Run } from '../engine/run';
+import { newRun, nightDef, nodeById, type Run } from '../engine/run';
 import { City } from './City';
 import { Fight } from './Fight';
-import { DeadScreen, DeckView, DinerScreen, EventScreen, MapScreen, PickScreen, RewardScreen, ShopScreen } from './Night';
+import { DeadScreen, DeckView, DinerScreen, EventScreen, MapScreen, NightsScreen, PickScreen, ReadingScreen, RewardScreen, ShopScreen } from './Night';
 import { Channel, Story } from './Story';
 import { StopNote } from './Coach';
 import { INTRO_VERSION, load, save, wipe, type Save } from './store';
@@ -21,14 +24,15 @@ type Screen =
   | { s: 'lesson'; then: Screen }
   | { s: 'night' }
   | { s: 'dawn' }
-  | { s: 'channel' }
+  | { s: 'channel'; night: string }
+  | { s: 'nights' }
   | { s: 'how' }
   | { s: 'settings' };
 
 export function App() {
   const [sv, setSv] = useState<Save>(load);
   // testing only (the dev server): ?channel opens the late-night channel
-  const [screen, setScreen] = useState<Screen>(() => (import.meta.env.DEV && new URLSearchParams(location.search).has('channel') ? { s: 'channel' } : { s: 'title' }));
+  const [screen, setScreen] = useState<Screen>(() => (import.meta.env.DEV && new URLSearchParams(location.search).has('channel') ? { s: 'channel', night: new URLSearchParams(location.search).get('channel') || 'night1' } : { s: 'title' }));
   const [deck, setDeck] = useState(false);
   const [, bump] = useReducer((x: number) => x + 1, 0);
   const runRef = useRef<Run | null>(sv.run);
@@ -45,7 +49,7 @@ export function App() {
   const phase = run?.phase;
   const fightTier = run?.fight ? (run.at ? nodeById(run, run.at).kind : 'fight') : null;
   useEffect(() => {
-    if (screen.s === 'title' || screen.s === 'how' || screen.s === 'settings') music.play('lounge');
+    if (screen.s === 'title' || screen.s === 'how' || screen.s === 'settings' || screen.s === 'nights') music.play('lounge');
     else if (screen.s === 'story' || screen.s === 'dawn') music.play('ambient');
     else if (screen.s === 'lesson') music.play('house');
     else if (screen.s === 'channel') music.play('lounge');
@@ -80,9 +84,11 @@ export function App() {
     setScreen(s);
   };
 
-  const startNight = () => {
+  const done = sv.done ?? [];
+  const nextNight = NIGHTS.find((n) => !done.includes(n.id)) ?? NIGHTS[NIGHTS.length - 1];
+  const startNight = (id: string = nextNight.id) => {
     unlock();
-    const r = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+    const r = newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, id);
     // testing only (the dev server): ?nerve=999 to see every stop
     if (import.meta.env.DEV) {
       const q = new URLSearchParams(location.search);
@@ -90,6 +96,13 @@ export function App() {
     }
     persist({ run: r });
     runRef.current = r;
+    if (id !== 'night1') {
+      // every later night opens on its own scene, the first time through
+      const seen = sv.intros ?? [];
+      if (seen.includes(id)) return setScreen({ s: 'night' });
+      persist({ run: r, intros: [...seen, id] });
+      return setScreen({ s: 'story', beats: STORIES[id].intro, then: { s: 'night' } });
+    }
     // the opening (if it's new to you), then Grandma's lesson (until you've done it), then the night
     const needIntro = (sv.introV ?? 0) < INTRO_VERSION;
     if (!sv.lessonDone) {
@@ -142,29 +155,58 @@ export function App() {
       />
     );
 
-  if (screen.s === 'dawn')
+  if (screen.s === 'dawn') {
+    const night = runRef.current?.night ?? 'night1';
     return (
       <Story
-        beats={NIGHT1_DAWN}
+        beats={STORIES[night].dawn}
         onDone={() => {
           const r = runRef.current;
           const mins = r ? Math.round((Date.now() - r.stats.startedAt) / 60000) : null;
-          persist({ run: null, nights: sv.nights + 1, best: mins !== null && (sv.best === null || mins < sv.best) ? mins : sv.best });
-          setScreen({ s: 'channel' });
+          persist({
+            run: null,
+            nights: sv.nights + 1,
+            best: mins !== null && (sv.best === null || mins < sv.best) ? mins : sv.best,
+            done: done.includes(night) ? done : [...done, night],
+          });
+          setScreen({ s: 'channel', night });
         }}
       />
     );
+  }
 
-  if (screen.s === 'channel') return <Channel spots={CHANNEL_NIGHT1} voice={sv.settings.voice} onDone={() => setScreen({ s: 'title' })} />;
+  if (screen.s === 'channel') return <Channel spots={STORIES[screen.night]?.channel ?? STORIES.night1.channel} voice={sv.settings.voice} onDone={() => setScreen({ s: 'title' })} />;
+
+  if (screen.s === 'nights') return <NightsScreen done={done} onPlay={(id) => startNight(id)} onBack={() => go({ s: 'title' })} />;
 
   if (screen.s === 'night' && run) {
+    if (run.story && INTERLUDES[run.story])
+      return (
+        <Story
+          key={run.story}
+          beats={INTERLUDES[run.story]}
+          onDone={() => {
+            run.story = null;
+            changed();
+          }}
+        />
+      );
+    const elder = run.hero === 'jamonte' ? 'Nana' : 'Grandma';
     let body: React.ReactNode = null;
     switch (run.phase) {
+      case 'reading':
+        body = (
+          <>
+            <ReadingScreen run={run} onChange={changed} />
+            <StopNote id="spread" seen={tips} onSeen={seeTip} elder={elder} />
+          </>
+        );
+        break;
       case 'map':
         body = (
           <>
             <MapScreen run={run} onChange={changed} onDeck={() => setDeck(true)} />
-            <StopNote id="map" seen={tips} onSeen={seeTip} />
+            <StopNote id="map" seen={tips} onSeen={seeTip} elder={elder} />
           </>
         );
         break;
@@ -175,7 +217,7 @@ export function App() {
         body = (
           <>
             <RewardScreen run={run} onChange={changed} />
-            <StopNote id="reward" seen={tips} onSeen={seeTip} />
+            <StopNote id="reward" seen={tips} onSeen={seeTip} elder={elder} />
           </>
         );
         break;
@@ -183,7 +225,7 @@ export function App() {
         body = (
           <>
             <ShopScreen run={run} onChange={changed} />
-            <StopNote id="shop" seen={tips} onSeen={seeTip} />
+            <StopNote id="shop" seen={tips} onSeen={seeTip} elder={elder} />
           </>
         );
         break;
@@ -191,7 +233,7 @@ export function App() {
         body = (
           <>
             <DinerScreen run={run} onChange={changed} />
-            <StopNote id="diner" seen={tips} onSeen={seeTip} />
+            <StopNote id="diner" seen={tips} onSeen={seeTip} elder={elder} />
           </>
         );
         break;
@@ -199,7 +241,7 @@ export function App() {
         body = (
           <>
             <EventScreen run={run} onChange={changed} />
-            <StopNote id="event" seen={tips} onSeen={seeTip} />
+            <StopNote id="event" seen={tips} onSeen={seeTip} elder={elder} />
           </>
         );
         break;
@@ -219,7 +261,7 @@ export function App() {
             }}
             onAgain={() => {
               persist({ deaths: sv.deaths + 1 });
-              startNight();
+              startNight(run.night);
             }}
           />
         );
@@ -243,6 +285,8 @@ export function App() {
 
   // ------------------------------------------------------------ title
   const resumable = !!run && run.phase !== 'dead' && run.phase !== 'dawn';
+  const runNight = run ? nightDef(run.night) : null;
+  const heroName = (n: typeof nextNight) => card(n.hero).name;
   return (
     <div className="screen title" onPointerDown={unlock}>
       <City theme="loop" seed={11} className="bg-city" />
@@ -258,22 +302,45 @@ export function App() {
         <div className="title-rule" />
       </div>
       <nav className="title-menu">
-        {run?.phase === 'dawn' && (
+        {run?.phase === 'dawn' && runNight && (
           <button className="item primary" onClick={() => go({ s: 'dawn' })}>
             <span>Dawn</span>
-            <small>Night 1 · you made it to the stockyards gate</small>
+            <small>
+              Night {runNight.n} · {runNight.reader} made it to {nodeById(run, run.at!).place.name}
+            </small>
           </button>
         )}
-        {resumable && (
+        {resumable && runNight && (
           <button className="item primary" onClick={() => go({ s: 'night' })}>
             <span>Continue the night</span>
-            <small>Night 1 · {run!.at ? nodeById(run!, run!.at).place.name : 'LaSalle Street'}</small>
+            <small>
+              Night {runNight.n} · {run!.at ? nodeById(run!, run!.at).place.name : runNight.rows[0].places[0].name}
+            </small>
           </button>
         )}
-        <button className={`item${resumable ? '' : ' primary'}`} onClick={startNight}>
-          <span>{resumable ? 'Start the night over' : 'Night 1 · Last Train Home'}</span>
-          <small>{sv.nights > 0 ? `Survived ${sv.nights} time${sv.nights > 1 ? 's' : ''}` : 'Teddy “Kaz” Kaczmarek, the broker'}</small>
-        </button>
+        {resumable && runNight ? (
+          <button className="item" onClick={() => startNight(runNight.id)}>
+            <span>Start the night over</span>
+            <small>
+              Night {runNight.n} · {runNight.title}
+            </small>
+          </button>
+        ) : (
+          <button className="item primary" onClick={() => startNight()}>
+            <span>
+              Night {nextNight.n} · {nextNight.title}
+            </span>
+            <small>{done.includes(nextNight.id) ? 'Play it again' : heroName(nextNight)}</small>
+          </button>
+        )}
+        {done.length > 0 && (
+          <button className="item" onClick={() => go({ s: 'nights' })}>
+            <span>The nights</span>
+            <small>
+              {done.length} of {NIGHTS.length} survived
+            </small>
+          </button>
+        )}
         {(sv.introV ?? 0) >= INTRO_VERSION && (
           <button className="item" onClick={() => go({ s: 'story', beats: NIGHT1_INTRO, then: { s: 'title' }, intro: true })}>
             <span>The story so far</span>
@@ -293,7 +360,7 @@ export function App() {
         </button>
       </nav>
       <div className="title-foot">
-        <span>Early build · the first night of the story</span>
+        <span>Early build · Act I, {NIGHTS.length} nights so far</span>
       </div>
     </div>
   );
@@ -353,6 +420,14 @@ function HowTo({ onBack, notesRead, onResetNotes }: { onBack: () => void; notesR
         </p>
         <p>
           <b>Kaz</b> is a broker: <b>$</b> buys things at the botánica, and some of his cards cost money instead of Breath. He makes a dollar every time an enemy goes down.
+        </p>
+        <p>
+          <b>Ja’Monte</b> (Night 2) works a psychic hotline. He always sees their next turn as the actual cards. Before every fight he lays three of the city’s Major Arcana: the <b>Past</b> happens at once, the <b>Present</b> every turn, the{' '}
+          <b>Future</b> on his fourth turn. Tap two to switch them before you lay them down. Every other turn <b>the phone rings</b>: pick up and the dead caller helps you every turn they stay on the line, for a little Nerve a turn, and the line pays
+          you $2. Hang up whenever you like.
+        </p>
+        <p>
+          <b>The nights</b> come in order. Survive one to dawn and the next opens; you can play any night you’ve survived again from the title.
         </p>
         <p className="muted">
           On a computer, hover over any card to read it big, click a card and then where it goes, right-click to zoom. E or Space ends your turn, Z undoes, H asks Grandma, Esc puts a card back. On a phone, tap a card: it grows so you can

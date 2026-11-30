@@ -31,6 +31,17 @@ const phoneHandset = (x: number, y: number, s = 1, rot = 0, cordRed = false) => 
   </g>
 );
 
+/** A five-pointed star, for the sky behind Orion and Madame Zora's ball. */
+const starPath = (x: number, y: number, r: number) => {
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.42 : r;
+    pts.push(`${(x + Math.cos(a) * rr).toFixed(2)} ${(y + Math.sin(a) * rr).toFixed(2)}`);
+  }
+  return `M ${pts.join(' L ')} Z`;
+};
+
 const flameShape = (x: number, y: number, h: number, w: number, fill: string = hatch) => (
   <path d={`M ${x} ${y} C ${x - w} ${y - h * 0.3}, ${x - w * 0.3} ${y - h * 0.6}, ${x - w * 0.1} ${y - h} C ${x + w * 0.2} ${y - h * 0.7}, ${x + w * 1.1} ${y - h * 0.45}, ${x + w * 0.4} ${y - h * 0.15} C ${x + w * 0.7} ${y - h * 0.05}, ${x + w * 0.3} ${y}, ${x} ${y} Z`} fill={fill} stroke={INK} strokeWidth="0.8" />
 );
@@ -721,11 +732,188 @@ export const MOTIFS: Record<string, M> = {
       {flameShape(72, 78, 28, 10, hatchLight)}
     </g>
   ),
+
+  // ---------------------------------------------------------------- Night 2
+  kid: (red) => (
+    <g>
+      <Ground w={20} />
+      <Figure s={0.82} coat="jacket" hat="cap" red={red === 'jacket' ? 'jacket' : undefined} />
+      {red === 'grin' && <path d="M 47.6 26.4 Q 50 28.4 52.4 26.4" fill="none" stroke={RED} strokeWidth="0.9" />}
+    </g>
+  ),
+  caller: (red) => (
+    <g>
+      <Ground w={22} />
+      <Figure coat="coat" head="face" arms="hold" />
+      {/* the receiver at his ear, the cord hanging all the way to the phone on the floor */}
+      <g transform="translate(58.5 20.5) rotate(78) scale(0.38)">
+        <path d="M -16 -6 Q -18 -12 -12 -13 L -8 -13 Q -5 -12 -6 -8 L -7 -4 Q 0 -1 7 -4 L 6 -8 Q 5 -12 8 -13 L 12 -13 Q 18 -12 16 -6 Q 12 4 0 5 Q -12 4 -16 -6 Z" fill={INK} />
+      </g>
+      <path d="M 60 29 q 6 5 2 11 q -4 6 2 11 q 6 6 2 12 q -2 4 6 9" fill="none" stroke={red === 'cord' ? RED : INK} strokeWidth="1.2" />
+      <path d="M 64 77 L 67 71 Q 68 69 71 69 H 79 Q 82 69 83 71 L 86 77 Z" fill={INK} />
+      <circle cx="75" cy="73.5" r="2.4" fill={PAPER} stroke={INK} strokeWidth="0.5" />
+    </g>
+  ),
+  record: (red) => (
+    <g>
+      <circle cx="46" cy="42" r="31" fill={INK} />
+      {[27, 23, 19, 15].map((r) => (
+        <circle key={r} cx="46" cy="42" r={r} fill="none" stroke={PAPER} strokeWidth="0.35" opacity="0.55" />
+      ))}
+      <path d="M 28 22 Q 38 15 50 16" fill="none" stroke={PAPER} strokeWidth="1.4" opacity="0.45" />
+      <circle cx="46" cy="42" r="9.5" fill={red === 'label' ? RED : PAPER} stroke={INK} strokeWidth="0.8" />
+      <path d="M 40 40 H 52 M 41 44 H 51" stroke={red === 'label' ? PAPER : INK} strokeWidth="0.6" />
+      <circle cx="46" cy="42" r="1.3" fill={INK} />
+      {/* the tone arm, and the music drifting off */}
+      <path d="M 90 8 L 84 12 L 66 40" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+      <rect x="62" y="38" width="7" height="4" fill={INK} transform="rotate(30 65 40)" />
+      <ellipse cx="86" cy="58" rx="3" ry="2.2" fill={INK} transform="rotate(-20 86 58)" />
+      <path d="M 88.6 57 V 44 L 94 46" fill="none" stroke={INK} strokeWidth="1" />
+      <ellipse cx="10" cy="70" rx="2.6" ry="1.9" fill={INK} transform="rotate(-20 10 70)" />
+      <path d="M 12.4 69 V 58" fill="none" stroke={INK} strokeWidth="0.9" />
+    </g>
+  ),
+  orion: (red) => (
+    <g>
+      <Ground w={24} />
+      <Figure coat="jacket" head="hair" arms="hold" />
+      {/* the headset: a band over his head, the mic at his mouth */}
+      <path d="M 42 18 Q 50 5.5 58 18" fill="none" stroke={INK} strokeWidth="1.6" />
+      <rect x="40" y="16" width="4" height="6.5" rx="1" fill={INK} />
+      <path d="M 42 22 Q 43 28 49 27.5" fill="none" stroke={INK} strokeWidth="1" />
+      <circle cx="49.8" cy="27.4" r="1.3" fill={INK} />
+      {/* Orion's belt across his chest; the rest of the hunter in the sky */}
+      {[
+        [43.5, 45],
+        [50, 43],
+        [56.5, 41],
+      ].map(([x, y], i) => (
+        <path key={i} d={starPath(x, y, 2.6)} fill={red === 'belt' ? RED : PAPER} stroke={INK} strokeWidth="0.5" />
+      ))}
+      {[
+        [18, 12],
+        [82, 10],
+        [14, 48],
+        [87, 52],
+        [27, 28],
+        [74, 26],
+      ].map(([x, y], i) => (
+        <path key={i} d={starPath(x, y, 1.7)} fill={INK} />
+      ))}
+    </g>
+  ),
+  mannequin: (red) => (
+    <g>
+      <path d="M 50 66 V 77 M 38 77.5 H 62" stroke={INK} strokeWidth="2.4" />
+      <Figure coat="dress" head="blank" legs="robe" arms="down" />
+      {/* where the arms come off */}
+      <Gouge d="M 40.5 33 l 3 3 M 59.5 33 l -3 3" w={0.7} />
+      {red === 'scarf' ? (
+        <Red d="M 41 29.5 Q 50 34 59 29.5 L 59 33.5 Q 50 38 41 33.5 Z M 54 33.5 L 58.5 47 L 54.5 48 L 51 35 Z" w={0.5} />
+      ) : (
+        <Shade d="M 41 29.5 Q 50 34 59 29.5 L 59 33.5 Q 50 38 41 33.5 Z" w={0.6} />
+      )}
+      {/* a price tag on a string */}
+      <path d="M 59 40 Q 66 44 68 50" fill="none" stroke={INK} strokeWidth="0.5" />
+      <path d="M 66 50 L 72 50 L 74 56 L 68 58 Z" fill={PAPER} stroke={INK} strokeWidth="0.6" />
+    </g>
+  ),
+  bus: (red) => (
+    <g>
+      <rect x="18" y="8" width="64" height="62" rx="11" fill={INK} />
+      <path d="M 24 24 H 76 V 45 H 24 Z" fill={hatchLight} stroke={PAPER} strokeWidth="0.8" />
+      <path d="M 50 24 V 45" stroke={INK} strokeWidth="2.2" />
+      <rect x="30" y="12" width="40" height="9" fill={red === 'sign' ? RED : PAPER} stroke={INK} strokeWidth="0.6" />
+      <text x="50" y="19" fontSize="6.6" textAnchor="middle" fill={red === 'sign' ? PAPER : INK} fontFamily="Georgia, serif" letterSpacing="0.6">
+        63 OWL
+      </text>
+      <circle cx="28" cy="57" r="5" fill={PAPER} stroke={INK} strokeWidth="1" />
+      <circle cx="72" cy="57" r="5" fill={PAPER} stroke={INK} strokeWidth="1" />
+      <path d="M 40 52 H 60 M 40 55.5 H 60 M 40 59 H 60" stroke={PAPER} strokeWidth="0.9" />
+      <rect x="14" y="66" width="72" height="5.5" fill={hatch} stroke={INK} strokeWidth="1" />
+      <rect x="22" y="71" width="10" height="6" fill={INK} />
+      <rect x="68" y="71" width="10" height="6" fill={INK} />
+      {/* nobody at the wheel */}
+      <circle cx="37" cy="36" r="3" fill="none" stroke={PAPER} strokeWidth="0.7" />
+    </g>
+  ),
+  doctor: (red) => {
+    const [l, r] = hands(50, 1, 'down');
+    return (
+      <g>
+        <Ground w={24} />
+        <Figure coat="coat" head="face" hat="fedora" />
+        <path d="M 45.6 23.8 Q 48 22.6 50 23.8 Q 52 22.6 54.4 23.8 Q 52 25.4 50 24.6 Q 48 25.4 45.6 23.8 Z" fill={INK} />
+        <path d={`M ${r[0] - 6} ${r[1] + 2} h 14 l 3 10 h -20 Z`} fill={INK} />
+        <path d={`M ${r[0] - 2} ${r[1] + 2} q 3 -4.5 6 0`} fill="none" stroke={INK} strokeWidth="1.1" />
+        <Gouge d={`M ${r[0] - 4} ${r[1] + 7} h 14`} w={0.6} />
+        <circle cx={l[0]} cy={l[1]} r="2.5" fill={red === 'gloves' ? RED : PAPER} stroke={INK} strokeWidth="0.6" />
+        <circle cx={r[0]} cy={r[1]} r="2.5" fill={red === 'gloves' ? RED : PAPER} stroke={INK} strokeWidth="0.6" />
+        {/* the hotel behind him: a turret and too many windows */}
+        <path d="M 4 76 V 30 L 12 22 L 20 30 V 76" fill="none" stroke={INK} strokeWidth="0.8" />
+        {[36, 46, 56, 66].map((y) => (
+          <rect key={y} x="9" y={y} width="6" height="5" fill={hatch} stroke={INK} strokeWidth="0.4" />
+        ))}
+      </g>
+    );
+  },
+  zora: (red) => (
+    <g>
+      <Figure coat="dress" head="veil" legs="robe" arms="hold" />
+      <path d="M 38 77 L 43 68 H 57 L 62 77 Z" fill={INK} />
+      <circle cx="50" cy="57" r="11.5" fill={PAPER} stroke={INK} strokeWidth="1.2" />
+      <path d="M 42.5 53 Q 44.5 48.5 49 47.5" fill="none" stroke={INK} strokeWidth="0.7" />
+      <path d={starPath(51.5, 59, 3.4)} fill={red === 'star' ? RED : INK} />
+      {[
+        [20, 18],
+        [80, 14],
+        [14, 44],
+        [86, 40],
+      ].map(([x, y], i) => (
+        <path key={i} d={starPath(x, y, 2)} fill={INK} />
+      ))}
+    </g>
+  ),
+  guitar: (red) => (
+    <g transform="rotate(-32 50 42)">
+      <ellipse cx="50" cy="57" rx="16" ry="14" fill={INK} />
+      <ellipse cx="50" cy="39" rx="11.5" ry="10.5" fill={INK} />
+      <circle cx="50" cy="48" r="4.6" fill={PAPER} stroke={INK} strokeWidth="0.8" />
+      <rect x="47.6" y="4" width="4.8" height="33" fill={INK} />
+      <rect x="45.6" y="-4" width="8.8" height="10" rx="2" fill={INK} />
+      {[-2.4, 2.4].map((dx) =>
+        [-1, 3, 7].map((dy) => <circle key={`${dx}${dy}`} cx={50 + dx * 1.8} cy={dy} r="0.9" fill={PAPER} />),
+      )}
+      {[48.4, 49.5, 50.5, 51.6].map((x) => (
+        <path key={x} d={`M ${x} -2 V 66`} stroke={red === 'strings' ? RED : PAPER} strokeWidth="0.35" />
+      ))}
+      <rect x="44" y="63" width="12" height="2.4" fill={PAPER} />
+    </g>
+  ),
 };
 
 /** Small props drawn beside the main motif. */
 export const EXTRAS: Record<string, (x: number, y: number) => ReactElement> = {
   phone: (x, y) => phoneHandset(x, y, 0.5, -20),
+  ticket: (x, y) => (
+    <g>
+      <path d={`M ${x - 7} ${y - 4} h 14 v 3 a 1.4 1.4 0 0 0 0 2.6 v 3 h -14 v -3 a 1.4 1.4 0 0 0 0 -2.6 Z`} fill={PAPER} stroke={INK} strokeWidth="0.7" />
+      <path d={`M ${x - 4} ${y - 1.5} h 8 M ${x - 4} ${y + 1} h 6`} stroke={INK} strokeWidth="0.5" />
+    </g>
+  ),
+  eye: (x, y) => (
+    <g>
+      <path d={`M ${x - 7} ${y} Q ${x} ${y - 6} ${x + 7} ${y} Q ${x} ${y + 6} ${x - 7} ${y} Z`} fill={PAPER} stroke={INK} strokeWidth="0.8" />
+      <circle cx={x} cy={y} r="2.4" fill={INK} />
+    </g>
+  ),
+  envelope: (x, y) => (
+    <g>
+      <rect x={x - 7} y={y - 4.5} width="14" height="9" fill={PAPER} stroke={INK} strokeWidth="0.7" />
+      <path d={`M ${x - 7} ${y - 4.5} L ${x} ${y + 1} L ${x + 7} ${y - 4.5}`} fill="none" stroke={INK} strokeWidth="0.7" />
+    </g>
+  ),
+  star: (x, y) => <path d={starPath(x, y, 4)} fill={INK} />,
   skull: (x, y) => skull(x, y, 0.8),
   coin: (x, y) => coin(x, y, 5),
   hat: (x, y) => (

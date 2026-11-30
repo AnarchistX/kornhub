@@ -62,6 +62,8 @@ export interface CardDef {
   raise?: boolean;
   /** Curses: at the end of your turn while this is in your hand. */
   held?: (c: Ctx) => void;
+  /** Only this reader's botánica sells it (their own cards). */
+  who?: string;
 }
 
 /** One card in a deck. */
@@ -141,6 +143,21 @@ export interface Fight {
   riteCount: number; // rites played this fight
   shorts?: { uid: number; pay: number }[]; // Short Sale bets on enemy units
   quiet: boolean; // lookahead: no events, no animation
+  /** Ja'Monte: he always sees their next turn. */
+  sight?: boolean;
+  /** Ja'Monte's reading for this fight: past, present, future (tarot ids). */
+  spread?: string[];
+  /** Ja'Monte's phone: who's ringing, who's on the line. */
+  call?: CallState;
+}
+
+export interface CallState {
+  pool: string[]; // callers still to ring this fight, in order
+  ringing: string | null;
+  on: string | null;
+  ticks: number; // turns the current caller has been on the line
+  last: string | null;
+  paid: number; // what the line has paid you this fight
 }
 
 /** A light copy of the table for the screen to draw while it plays events back. */
@@ -192,6 +209,8 @@ export type FightEvent = (
   | { t: 'drown'; uid: number }
   | { t: 'reveal' }
   | { t: 'say'; text: string; side?: Side }
+  | { t: 'call'; what: 'ring' | 'up' | 'down' | 'tick' | 'missed'; caller: string; nerve?: number; cash?: number }
+  | { t: 'spread'; pos: 0 | 1 | 2; id: string; text: string }
   | { t: 'end'; result: 'won' | 'lost' }
 ) & { view?: View };
 
@@ -226,6 +245,11 @@ export interface Ctx {
   recall(side: Side, pred: (d: CardDef) => boolean): boolean;
   reveal(): void;
   say(text: string): void;
+  /** Lose Nerve as a price (never below 1). */
+  payNerve(n: number): void;
+  /** Ja'Monte's phone: ring now if the line is free; the caller on the line gives their gift n more times. */
+  ring(): void;
+  callAgain(n: number): void;
   units(side?: Side): Unit[];
   at(side: Side, lane: number, rank: Rank): Unit | null;
   power(u: Unit): number;

@@ -219,7 +219,7 @@ export function advise(f: Fight): Advice {
   const b = bestPlay(f, 0, 0.1);
   if (!b) {
     if (before.win) return { text: 'You don’t need anything else. End your turn and finish them.' };
-    if (before.lethal) return { text: 'Nothing in your hand saves you this turn, Teddy. End it, and hope I’m wrong.' };
+    if (before.lethal) return { text: `Nothing in your hand saves you this turn, ${f.hero === 'jamonte' ? 'baby' : 'Teddy'}. End it, and hope I’m wrong.` };
     const cost = before.me > 0 ? ` It will cost you ${before.me}.` : '';
     if (!f.r[0].hand.some((h) => canPlay(f, 0, h.iid))) return { text: `${f.r[0].breath === 0 ? 'You’re out of Breath.' : 'Nothing in your hand fits the Breath you have left.'} End your turn.${cost}` };
     return { text: `Nothing in your hand is worth playing right now. End your turn.${cost}` };

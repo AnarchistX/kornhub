@@ -1,5 +1,5 @@
-// Who you fight on the first night: the dead of each place, one rival reader from the Machine,
-// and the thing waiting at the stockyards gate.
+// Who you fight: the dead of each place, a rival reader each night, and what's waiting at the end
+// of the line (the stockyards gate, the post office at 63rd and Wallace).
 import type { Ctx, Rank } from '../engine/types';
 
 export interface Foe {
@@ -175,6 +175,120 @@ add({
         c.say('Three corpses in the pens. A hog gets up.');
       }
     }
+  },
+});
+
+// ---------------------------------------------------------------- Night 2: 63rd Street
+
+add({
+  id: 'switchboard',
+  name: 'Line Two',
+  tier: 'fight',
+  nerve: 16,
+  deck: ['dial-tone', 'dial-tone', 'dial-tone+', 'prank-caller', 'prank-caller', 'busy-signal', 'busy-signal', 'standing-room', 'drowned-temp'],
+  lanes: ['booth one', 'booth two', 'the break room'],
+  cash: [10, 14],
+  portrait: 'phone',
+  intro: 'Every line on the board lit up at once. Nobody living is on any of them.',
+  lines: { start: 'Hello? Is this Orion? I need to know if I’m dead.', hurt: 'Don’t you put me on hold. Don’t you put me on hold.', low: 'We’ll call back. We always call back.' },
+});
+add({
+  id: 'owl-bus',
+  name: 'The 63rd Street Owl',
+  tier: 'fight',
+  nerve: 18,
+  deck: ['owl-driver', 'standing-room', 'standing-room', 'standing-room+', 'transfer', 'transfer', 'transfer', 'busy-signal', 'boxcar-man'],
+  lanes: ['the front door', 'the aisle', 'the back door'],
+  cash: [12, 16],
+  portrait: 'bus',
+  intro: 'The night bus stops for you. It’s full. Everybody on it paid their fare in the fifties.',
+  lines: { start: 'Exact fare.', hurt: 'Step to the rear of the bus.', low: 'End of the line, young man. Everybody off.' },
+});
+add({
+  id: 'currency',
+  name: 'The Currency Exchange',
+  tier: 'fight',
+  nerve: 18,
+  deck: ['check-casher', 'check-casher', 'check-casher+', 'money-order', 'money-order', 'payday', 'ward-voter', 'ward-voter', 'transfer'],
+  lanes: ['window one', 'window two', 'the night drop'],
+  cash: [16, 20],
+  portrait: 'coin',
+  intro: 'Open twenty-four hours, behind an inch of glass. The dead still need their checks cashed.',
+  lines: { start: 'Next window.', hurt: 'Two forms of ID, baby. Two.', low: 'Fees are fees. Even for you.' },
+});
+add({
+  id: 'rail-yard',
+  name: 'The 59th Street Yards',
+  tier: 'fight',
+  nerve: 20,
+  deck: ['switchman', 'switchman', 'boxcar-man', 'boxcar-man', 'boxcar-man+', 'third-rail', 'furnace-boy', 'furnace-boy', 'cinders'],
+  lanes: ['the switch', 'the boxcar', 'the roundhouse'],
+  cash: [14, 18],
+  portrait: 'burned',
+  intro: 'Englewood is where the railroads crossed. They still cross. Nobody’s driving.',
+  lines: { start: 'Watch your feet, son.', hurt: 'She’s coming through. She’s always coming through.', low: 'Lie down on the rails. They’re still warm.' },
+});
+add({
+  id: 'sears',
+  name: 'The Englewood Sears',
+  tier: 'fight',
+  nerve: 22,
+  deck: ['display-dummy', 'display-dummy', 'floorwalker', 'christmas-shopper', 'christmas-shopper', 'christmas-shopper', 'christmas-shopper+', 'money-order', 'floorwalker+'],
+  lanes: ['housewares', 'the escalator', 'the catalog desk'],
+  cash: [16, 20],
+  portrait: 'mannequin',
+  intro: 'Sears, Roebuck closed the store at 63rd and Halsted in 1976. The Christmas rush never heard.',
+  lines: { start: 'May I help you find something?', hurt: 'No returns without a receipt.', low: 'We’ll hold it for you. We’ll hold you.' },
+});
+add({
+  id: 'wake',
+  name: 'Lacy & Sons',
+  tier: 'fight',
+  nerve: 20,
+  deck: ['mourner', 'mourner', 'mourner+', 'pallbearer', 'pallbearer', 'pallbearer+', 'lonely-heart', 'drowned-temp', 'undertow'],
+  lanes: ['the viewing room', 'the chapel', 'the hearse'],
+  cash: [14, 18],
+  portrait: 'grave',
+  intro: 'Lacy & Sons has buried Englewood since 1946. Tonight the viewing room is full, and nobody came to view.',
+  lines: { start: 'He looks so natural.', hurt: 'Hush, now. Have some respect.', low: 'There’s room in the family plot. There’s always room.' },
+});
+
+add({
+  id: 'zora',
+  name: 'Madame Zora',
+  tier: 'elite',
+  nerve: 30,
+  breath: 1,
+  deck: ['star-sign', 'star-sign', 'star-sign+', 'tea-leaves', 'tea-leaves', 'tea-leaves+', 'rising-sign', 'rising-sign', 'retrograde', 'retrograde', 'floorwalker', 'mourner'],
+  opening: ['star-sign'],
+  lanes: ['the parlor', 'the crystal ball', 'the back room'],
+  cash: [28, 34],
+  portrait: 'zora',
+  intro: 'Madame Zora runs the Zodiac Line out of a storefront on 63rd: $4.99 a minute, first three free. She has heard about Orion. She does not care for the competition.',
+  lines: { start: 'Baby, I was reading palms when your mama was in diapers.', hurt: 'Your aura is cheap. I can see it from here.', low: 'I see a long journey. You won’t like where it ends.' },
+});
+
+add({
+  id: 'castle',
+  name: 'The Castle at 63rd and Wallace',
+  tier: 'boss',
+  nerve: 48,
+  breath: 1,
+  deck: ['hotel-guest', 'hotel-guest', 'hotel-guest', 'hotel-guest+', 'druggist', 'druggist', 'the-vault', 'the-vault+', 'the-doctor', 'floorwalker', 'floorwalker', 'pallbearer+', 'mourner'],
+  opening: ['hotel-guest', 'druggist'],
+  lanes: ['the drugstore', 'the chute', 'the kiln'],
+  cash: [0, 0],
+  portrait: 'doctor',
+  intro: 'In 1893 a doctor built a hotel on this corner for the World’s Fair. The guests checked in. In 1938 the city put a post office on the lot. The mail still comes. The guests are still checking in.',
+  lines: { start: 'Welcome to the Fair, young man. Do you have a room?', hurt: 'Every room has a door. Not every door has a room.', low: 'Sign the register. Everyone signs the register.' },
+  // the chute: whoever stands at the back of the middle lane goes down it, every other turn
+  endTurn: (c) => {
+    if (c.f.r[1].turns % 2 !== 0) return;
+    const u = c.at(0, 1, 1);
+    if (u) {
+      c.say('The floor of the chute gives way. ' + (u.def === 'orion' ? 'Orion' : 'One of yours') + ' goes down to the basement.');
+      c.destroy(u);
+    } else c.say('The chute opens in the middle lane. Nobody’s standing on it. This time.');
   },
 });
 

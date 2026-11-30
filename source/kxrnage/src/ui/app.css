@@ -2728,3 +2728,367 @@ html[data-reduced='1'] *::after {
 .anat-label.r::after {
   right: calc(100% + 3px);
 }
+
+/* ================================================================ Night 2: Ja'Monte */
+
+/* ---------------------------------------------------------------- the phone and the reading, in a fight */
+.phone-btn,
+.reading-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: rgba(235, 224, 198, 0.06);
+  font-family: var(--cond);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bone2);
+  white-space: nowrap;
+}
+.phone-btn svg,
+.reading-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.phone-btn:disabled {
+  opacity: 0.35;
+}
+.phone-btn.ringing {
+  color: #fff;
+  border-color: var(--red);
+  background: rgba(200, 22, 31, 0.35);
+  animation: ringing 0.9s ease-in-out infinite;
+}
+.phone-btn.ringing svg {
+  animation: shake 0.45s linear infinite;
+}
+.phone-btn.on {
+  color: var(--amber);
+  border-color: rgba(240, 177, 74, 0.55);
+}
+@keyframes ringing {
+  50% {
+    box-shadow: 0 0 18px rgba(200, 22, 31, 0.7);
+  }
+}
+@keyframes shake {
+  25% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+}
+@media (max-width: 640px) {
+  .phone-btn,
+  .reading-btn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+    background: rgba(8, 6, 10, 0.88);
+  }
+  .reading-btn span,
+  .phone-btn:not(.ringing):not(.on) span {
+    display: none;
+  }
+}
+
+.side-row.line-row span:last-child {
+  font-size: 13px;
+  text-align: right;
+}
+.side-row.line-row.ringing span:last-child {
+  color: var(--red);
+}
+.side-spread {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.side-spread .lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bone3);
+}
+.ss-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ss-row.done {
+  opacity: 0.45;
+}
+.ss-art {
+  flex: none;
+  width: 38px;
+  height: 30px;
+  border: 1px solid rgba(235, 224, 198, 0.4);
+  background: #ebe0c6;
+  overflow: hidden;
+}
+.ss-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ss-head {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+.ss-head small {
+  color: var(--amber);
+  margin-left: 4px;
+  letter-spacing: 0.04em;
+}
+.ss-text {
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--bone2);
+}
+.spread-overlay .side-spread {
+  width: min(420px, 100%);
+  border-top: 0;
+  gap: 12px;
+}
+.spread-overlay .ss-art {
+  width: 64px;
+  height: 51px;
+}
+.spread-overlay .ss-head {
+  font-size: 14px;
+}
+.spread-overlay .ss-text {
+  font-size: 17px;
+}
+.spread-overlay .close {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--bone3);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+/* ---------------------------------------------------------------- the reading before a fight */
+.spread {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 6px 0 14px;
+}
+.spread-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: rgba(8, 6, 10, 0.6);
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.spread-slot.held {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 1px var(--amber), 0 0 18px rgba(240, 177, 74, 0.35);
+  transform: translateY(-3px);
+}
+.spread-slot.can-swap {
+  border-style: dashed;
+  border-color: rgba(240, 177, 74, 0.6);
+}
+.slot-pos {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--cond);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.slot-pos small {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: var(--bone3);
+}
+.slot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.slot-art {
+  width: 100%;
+  aspect-ratio: 100 / 80;
+  border: 2px solid #17120f;
+  background: #ebe0c6;
+  box-shadow: inset 0 0 0 3px #ebe0c6, inset 0 0 0 4px #17120f;
+  overflow: hidden;
+}
+.slot-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.slot-name {
+  font-family: 'IM Fell English SC', Georgia, serif;
+  font-size: 18px;
+  color: var(--bone);
+}
+.slot-name .numeral {
+  color: var(--red);
+  margin-right: 4px;
+}
+.slot-text {
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.25;
+  color: var(--bone);
+}
+.slot-other {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--serif);
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--bone3);
+}
+.slot-other b {
+  font-family: var(--cond);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+@media (max-width: 760px) {
+  .spread {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .slot-card {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .slot-art {
+    flex: none;
+    width: 92px;
+  }
+  .slot-text {
+    font-size: 17px;
+  }
+  .slot-name {
+    font-size: 16px;
+  }
+}
+
+/* ---------------------------------------------------------------- the nights */
+.night-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 16px;
+}
+.night-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: rgba(8, 6, 10, 0.6);
+}
+.night-row:not(:disabled):not(.coming):hover {
+  border-color: var(--amber);
+}
+.night-row.locked {
+  opacity: 0.5;
+}
+.night-row.coming {
+  opacity: 0.42;
+  border-style: dashed;
+}
+.nr-card {
+  flex: none;
+  width: 74px;
+}
+.nr-card.blank {
+  aspect-ratio: 5 / 7;
+  border: 1px dashed var(--line);
+  border-radius: 5% / 3.6%;
+}
+.nr-kicker {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.nr-title {
+  font-family: var(--cond);
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+.nr-who {
+  font-family: var(--serif);
+  font-size: 16px;
+  color: var(--bone2);
+}
+.nr-state {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--amber);
+  margin-top: 2px;
+}
+.night-row.coming .nr-state {
+  color: var(--bone3);
+}
+
+/* ---------------------------------------------------------------- tarot and callers as cards */
+.kcard.tarot .tarot-lines {
+  justify-content: flex-start;
+  gap: 1.2cqw;
+  font-size: 5.2cqw;
+  line-height: 1.12;
+  text-align: left;
+}
+.kcard.tarot .tarot-lines b {
+  font-family: 'IM Fell English SC', Georgia, serif;
+  font-weight: normal;
+  color: var(--red);
+}
+.kcard.tarot .tarot-lines p.off {
+  opacity: 0.4;
+}
+.kcard.tarot .tarot-lines p.on {
+  font-size: 1.12em;
+}
+.deck-sub {
+  margin: 18px 0 8px;
+}
+.shop-item.tarot-item .kcard {
+  box-shadow: 0 0 0 1px rgba(200, 22, 31, 0.5), 0 4px 14px rgba(0, 0, 0, 0.45);
+}

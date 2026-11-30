@@ -190,3 +190,61 @@ strike, death and raise sounds.
   (the late-night channel), `?sheet` (every card on one page).
 - Dev server only: `?nerve=999` (big Nerve), `?autoplay` (the bot plays your turns), `?channel`
   (the late-night channel), `?sheet` (every card on one page).
+
+## The campaign (Act I)
+
+- Nights are played in order (src/content/nights.ts); seeing one through to dawn unlocks the next.
+  The save keeps which nights are done (`done`) and which openings you've seen (`intros`); a save
+  from before there was a second night counts Night 1 as done if it ever survived one.
+- The title offers the next night (or "Continue the night" while one is in progress). "The nights"
+  lists every night: done ones can be replayed, the next is open, and the rest of Act I is shown
+  greyed out as coming (Lorraine, Birdie, Teo).
+- A night carries its own reader, rival, boss, payphones and séances, starting Nerve and cash,
+  opening, dawn and late-night channel (src/content/stories.ts), and can have a scene partway
+  through: Night 2 plays the 3 a.m. call the first time you reach that row.
+- Dying replays the same night. The death screen shows whose card was taken.
+
+## Night 2 — Orion Sees All (Ja'Monte)
+
+Friday, December 10, 1993. Ja'Monte Washington works the overnight shift on the Orion psychic line
+in a strip mall on Western Avenue. At 11:52 his grandmother, six years dead, calls line one: they're
+coming up the lines tonight; go to your mother's; don't take the bus; don't go downtown on the
+twentieth of March. The night is the walk home east along 63rd Street, past the currency exchange,
+the rail yards, the old Englewood Sears and Lacy & Sons, to the post office at 63rd and Wallace,
+built in 1938 on the lot where a doctor ran a hotel for the 1893 World's Fair. At 3 a.m. a payphone
+rings for Orion: it's Kaz, drunk, asking when he'll die, and Ja'Monte gives him the same date his
+grandmother gave him. At dawn, a letter postmarked 1893 is waiting: the Exchange wants to buy his gift.
+
+### How Ja'Monte plays
+
+- **Second sight:** his opponents' next turn is always shown as the actual cards (`sight`).
+- **The reading:** he carries a tarot of the city's Major Arcana (starts with five: the Magician,
+  the High Priestess, Wheel of Fortune, the Star, the Tower; five more to find: the Moon, Death,
+  Judgement, the World, the Devil). Before every fight three are dealt into a spread; tap two to
+  switch them. Each card means something different in each place: the Past happens at once, the
+  Present every turn, the Future on his fourth turn (src/content/tarot.ts). The botánica sells a
+  Major Arcana for the tarot instead of one for the deck, and some events give one.
+- **The phone:** every other turn (or at once, with the High Priestess behind him) one of the dead
+  calls (src/content/callers.ts). Pick up and their gift happens every turn they stay on the line;
+  each turn costs Nerve (never the last of it) and the line pays $2. Hang up whenever you like.
+  Orion on the table makes calls free; the High Priestess in the Present takes 1 off. A call you
+  don't pick up stops ringing when your turn ends.
+- **His deck:** Night Callers, a Lonely Heart, Collect Call (deal 2, $2 if it kills), Hold Music
+  (drown), Cold Reading (draw 2 for a Nerve), Orion, and Accounting 201. His own shop cards (marked
+  `who: 'jamonte'`) include Third Eye, Party Line, Speed Dial, Policy Slip, Church Handkerchief,
+  Long Distance, the Numbers Runner, the Paperboy, the Block Club President, the Deacon and the
+  Forty-Seventh Street Bluesman. Kaz's Pentacles tricks stay Kaz's.
+- **Nana** teaches him, on the line, the way Grandma's index cards teach Kaz: the reading, the sight,
+  the phone, and a warning about the boss.
+
+### The night
+
+- Fights: Line Two (the office), the 63rd Street Owl (the night bus), the Currency Exchange, the
+  59th Street Yards, the Englewood Sears, Lacy & Sons. Rival: Madame Zora of the Zodiac Line.
+  Boss: the Castle at 63rd and Wallace, whose Doctor gasses your whole side every turn and whose
+  chute takes whoever stands at the back of the middle lane every other turn.
+- Payphones: a drowned mother asking if her son eats; Madame Zora's offer; Denise from the office;
+  the policy wheel. Séances: a plate set for the dead; Brother Lyle at 3 a.m.
+- Balance (`npx tsx scripts/night.ts 200 night2`): the bot wins about 47% (Night 1: 38%), reaches
+  the boss 95% of the time and beats it about half the time. Taking calls is worth about 6 points of
+  win rate and pays about $16 a fight; `... night2 nocalls` plays without them.

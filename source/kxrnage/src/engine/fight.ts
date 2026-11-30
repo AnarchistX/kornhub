@@ -4,6 +4,8 @@
 import { card } from '../content/cards';
 import { foe as foeDef } from '../content/foes';
 import { keepsake } from '../content/keepsakes';
+import { tarot } from '../content/tarot';
+import { caller } from '../content/callers';
 import { executePlan, makePlan } from './ai';
 import { mix, rng, shuffle } from './rng';
 import type { CardDef, Ctx, Fight, FightEvent, Inst, Lane, Rank, Reader, Side, Unit, View } from './types';
@@ -26,6 +28,12 @@ export interface FightSetup {
   foe: string;
   /** Decks stay in the order given, top card last (Grandma's lesson is dealt, not shuffled). */
   ordered?: boolean;
+  /** Ja'Monte: always see their next turn. */
+  sight?: boolean;
+  /** Ja'Monte: the reading for this fight, past, present, future (tarot ids). */
+  spread?: string[];
+  /** Ja'Monte: who might call during this fight. */
+  callers?: string[];
 }
 
 export function newFight(s: FightSetup): { f: Fight; events: FightEvent[] } {
@@ -64,9 +72,16 @@ export function newFight(s: FightSetup): { f: Fight; events: FightEvent[] } {
     riteCount: 0,
     quiet: false,
   };
+  if (s.sight) f.sight = true;
+  if (s.spread?.length) f.spread = s.spread.slice(0, 3);
   if (!s.ordered) {
     shuffle(rand(f), f.r[0].deck);
     shuffle(rand(f), f.r[1].deck);
+  }
+  if (s.callers?.length) {
+    const pool = s.callers.slice();
+    shuffle(rand(f), pool);
+    f.call = { pool, ringing: null, on: null, ticks: 0, last: null, paid: 0 };
   }
   // the foe's deck may put its signature cards on top
   if (fd.opening) for (const d of fd.opening.slice().reverse()) moveToTop(f.r[1], d);
@@ -369,6 +384,109 @@ export function startTurn(f: Fight, side: Side) {
     if (extra) drawCards(f, side, extra);
   }
   emit(f, { t: 'breath', side, n: r.breath });
+  if (side === 0) readerTurnStart(f);
+}
+
+// ---------------------------------------------------------------- Ja'Monte: the spread and the phone
+
+/** His reading fires (past on the first turn, present every turn, future on the fourth), then the line. */
+function readerTurnStart(f: Fight) {
+  const turn = f.r[0].turns;
+  if (f.spread) {
+    const pos: [0 | 1 | 2, 'past' | 'present' | 'future'][] = [
+      [0, 'past'],
+      [1, 'present'],
+      [2, 'future'],
+    ];
+    for (const [i, key] of pos) {
+      const id = f.spread[i];
+      if (!id) continue;
+      if ((i === 0 && turn !== 1) || (i === 2 && turn !== 4)) continue;
+      const t = tarot(id);
+      const reading = t[key];
+      if (i === 1 && (id === 'priestess' || reading.text === '')) continue; // a standing rule, not an act
+      emit(f, { t: 'spread', pos: i, id, text: `${t.name}, ${['behind you', 'with you', 'come to pass'][i]}: ${reading.text}` });
+      reading.run(ctx(f, 0, null));
+      if (f.over) return;
+    }
+  }
+  const call = f.call;
+  if (!call) return;
+  if (call.on) lineTick(f);
+  if (f.over) return;
+  const priestessFirst = turn === 1 && f.spread?.[0] === 'priestess';
+  if (!call.on && !call.ringing && (turn % 2 === 0 || priestessFirst)) ring(f);
+}
+
+function ring(f: Fight) {
+  const call = f.call!;
+  if (!call.pool.length) return;
+  let i = call.pool.findIndex((id) => id !== call.last);
+  if (i < 0) i = 0;
+  const [id] = call.pool.splice(i, 1);
+  call.pool.push(id); // back of the queue: they call again later
+  call.ringing = id;
+  emit(f, { t: 'call', what: 'ring', caller: id });
+}
+
+/** What the current caller costs a turn: Orion on the table takes the edge off, so does the Priestess. */
+export function linePrice(f: Fight, id: string): number {
+  let price = caller(id).price;
+  if (f.spread?.[1] === 'priestess') price -= 1;
+  if (units(f, 0).some((u) => u.def === 'orion')) price = 0;
+  return Math.max(0, price);
+}
+
+function lineTick(f: Fight) {
+  const call = f.call!;
+  const id = call.on!;
+  const k = caller(id);
+  call.ticks++;
+  k.tick(ctx(f, 0, null));
+  if (f.over) return;
+  const price = linePrice(f, id);
+  const r = f.r[0];
+  const paid = Math.min(price, r.nerve - 1); // the line never takes your last breath
+  if (paid > 0) {
+    r.nerve -= paid;
+    emit(f, { t: 'nerve', side: 0, n: -paid });
+  }
+  if (k.wage) {
+    f.cash += k.wage;
+    call.paid += k.wage;
+    emit(f, { t: 'cash', n: k.wage });
+  }
+  emit(f, { t: 'call', what: 'tick', caller: id, nerve: paid, cash: k.wage });
+}
+
+/** Pick up the ringing line: the caller's gift (and price, and wage) start now. */
+export function pickUp(f: Fight): FightEvent[] {
+  const call = f.call;
+  if (f.over || f.side !== 0 || !call?.ringing) return [];
+  depth++;
+  if (call.on) {
+    emit(f, { t: 'call', what: 'down', caller: call.on });
+    call.last = call.on;
+  }
+  call.on = call.ringing;
+  call.ringing = null;
+  call.ticks = 0;
+  emit(f, { t: 'call', what: 'up', caller: call.on });
+  lineTick(f);
+  checkEnd(f);
+  return leave();
+}
+
+/** Hang up on whoever's on the line. */
+export function hangUp(f: Fight): FightEvent[] {
+  const call = f.call;
+  if (f.over || f.side !== 0 || !call?.on) return [];
+  depth++;
+  emit(f, { t: 'call', what: 'down', caller: call.on });
+  call.last = call.on;
+  call.on = null;
+  call.ticks = 0;
+  return leave();
 }
 
 // ---------------------------------------------------------------- strikes, deaths, steps
@@ -515,6 +633,11 @@ function checkEnd(f: Fight) {
 }
 
 function endOfTurn(f: Fight, side: Side) {
+  if (side === 0 && f.call?.ringing) {
+    emit(f, { t: 'call', what: 'missed', caller: f.call.ringing });
+    f.call.last = f.call.ringing;
+    f.call.ringing = null;
+  }
   strikePhase(f, side);
   if (f.over) return;
   stepUp(f);
@@ -686,6 +809,21 @@ export function ctx(f: Fight, side: Side, self: Unit | null, up = self?.up ?? fa
       emit(f, { t: 'reveal' });
     },
     say: (text) => emit(f, { t: 'say', text, side }),
+    ring: () => {
+      if (side === 0 && f.call && !f.call.ringing && !f.call.on) ring(f);
+    },
+    callAgain: (n) => {
+      const id = f.call?.on;
+      if (side !== 0 || !id) return;
+      for (let i = 0; i < n && !f.over; i++) caller(id).tick(ctx(f, 0, null));
+    },
+    payNerve: (n) => {
+      const rd = f.r[side];
+      const paid = Math.min(n, rd.nerve - 1);
+      if (paid <= 0) return;
+      rd.nerve -= paid;
+      emit(f, { t: 'nerve', side, n: -paid });
+    },
     units: (s) => units(f, s),
     at: (s, ln, rk) => f.lanes[ln]?.units[s][rk] ?? null,
     power: (u) => power(f, u),
@@ -694,5 +832,5 @@ export function ctx(f: Fight, side: Side, self: Unit | null, up = self?.up ?? fa
 }
 
 export function isRevealed(f: Fight) {
-  return f.revealed >= f.turn;
+  return !!f.sight || f.revealed >= f.turn;
 }

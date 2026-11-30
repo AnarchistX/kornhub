@@ -15,6 +15,9 @@ export interface EventApi {
   fight(foe: string, bonusCash?: number): void;
   keepsake(id: string): boolean;
   hasKeepsake(id: string): boolean;
+  /** Ja'Monte: a Major Arcana for his spread. */
+  tarot(id: string): boolean;
+  hasTarot(id: string): boolean;
 }
 
 export interface Choice {
@@ -304,6 +307,206 @@ add({
       do: (a) => {
         a.heal(6);
         return 'Nobody bothers you. For ten minutes nobody, living or dead, wants anything from you at all.';
+      },
+    },
+  ],
+});
+
+// ---------------------------------------------------------------- Night 2: payphones on 63rd Street
+
+add({
+  id: 'orion-caller',
+  kind: 'phone',
+  title: 'Is This Orion?',
+  motif: 'phone',
+  text: 'The payphone outside the currency exchange is ringing. You pick up out of habit. “Is this Orion? They said Orion picks up.” A woman’s voice, wet and far away. She drowned in her basement in April of ’92. She wants to know if her son is eating.',
+  choices: [
+    {
+      label: 'Tell her the truth.',
+      hint: '−3 Nerve, Lonely Heart',
+      do: (a) => {
+        a.hurt(3);
+        a.addCard('lonely-heart');
+        return 'You tell her he isn’t. You tell her he’s thinner than he should be and sleeps in his clothes. She says thank you like you did her a favor. When you hang up there’s a card in your pocket that wasn’t there before.';
+      },
+    },
+    {
+      label: 'Tell her he’s fine.',
+      hint: '+$8',
+      do: (a) => {
+        a.cash(8);
+        return 'You tell her he eats like a horse. She’s so relieved she tips: eight dollars in old silver, warm from somewhere. You feel like a professional. You feel like garbage.';
+      },
+    },
+  ],
+});
+add({
+  id: 'zodiac-call',
+  kind: 'phone',
+  title: 'First Three Minutes Free',
+  motif: 'zora',
+  text: 'A payphone rings as you pass it. A woman with a voice like a cigarette ad says, “This is Madame Zora. I know who you are, Orion. Let’s talk business.”',
+  choices: [
+    {
+      label: 'Hear her out.',
+      hint: '+$15, a curse',
+      do: (a) => {
+        a.cash(15);
+        a.addCard('haunting');
+        return 'Fifteen dollars a night to send your dead her way. You say you’ll think about it. She says she already knows what you’ll say, and that she’s sending you something to remember her by. There’s a chill in your deck now.';
+      },
+    },
+    {
+      label: 'Read her back.',
+      hint: '−2 Nerve, a Major Arcana for your spread',
+      do: (a) => {
+        a.hurt(2);
+        const got = a.tarot('moon') || a.tarot('judgement');
+        return got
+          ? 'You tell her what you see: a girl from Gary, Indiana, a train ticket, a man she never told. The line goes very quiet. “Keep it,” she says, and hangs up. There’s a new card in your tarot, face up, like it’s been waiting.'
+          : 'You tell her what you see. She tells you you’re wrong, which is how you know you’re right. She hangs up first.';
+      },
+    },
+    {
+      label: 'Hang up on her.',
+      do: () => 'You hang up. It rings again right away. You let it ring. It rings for two blocks.',
+    },
+  ],
+});
+add({
+  id: 'denise',
+  kind: 'phone',
+  title: 'Denise, From the Next Booth',
+  motif: 'phone',
+  text: 'Payphone. It’s Denise from the office, whispering. “Ja’Monte? The lines won’t stop. They’re all asking for you. What do I tell them?”',
+  choices: [
+    {
+      label: 'Tell her to go home and lock the door.',
+      hint: 'Heal 4',
+      do: (a) => {
+        a.heal(4);
+        return 'She says okay. She says you’re crazy. She says be careful, and means it. You feel better for having said it.';
+      },
+    },
+    {
+      label: 'Tell her to take the calls and log the minutes.',
+      hint: '+$12, −3 Nerve',
+      do: (a) => {
+        a.cash(12);
+        a.hurt(3);
+        return 'She does. Twelve dollars of commission shows up on your sheet by morning, and you can feel every one of those calls on the back of your neck.';
+      },
+    },
+  ],
+});
+add({
+  id: 'policy-wheel',
+  kind: 'phone',
+  title: 'The Numbers',
+  motif: 'ticket',
+  text: 'A payphone rings outside a candy store that closed in 1974. A man asks for your number. “Your dream number, son. Policy’s still running. The wheel never stopped.”',
+  choices: [
+    {
+      label: 'Play 4-11-44.',
+      hint: '$5 for a one-in-three shot at $30',
+      can: (a) => a.money() >= 5,
+      do: (a) => {
+        a.cash(-5);
+        if (a.rnd() < 1 / 3) {
+          a.cash(30);
+          return 'He calls back four minutes later. “Hit,” he says. Thirty dollars in a damp envelope is wedged in the coin return.';
+        }
+        return 'He calls back four minutes later. “Close,” he says, which is what they always say. Nana played that number for thirty years.';
+      },
+    },
+    {
+      label: 'Play the date Nana gave you.',
+      hint: '−4 Nerve, a Major Arcana for your spread',
+      do: (a) => {
+        a.hurt(4);
+        const got = a.tarot('death') || a.tarot('devil');
+        return got
+          ? 'You say 3-20. The man on the line goes quiet. Then he laughs, and keeps laughing, and the laughing turns into a dial tone. A new card turns up in your tarot. It isn’t a threat. It’s a receipt.'
+          : 'You say 3-20. He laughs until the line goes dead.';
+      },
+    },
+    {
+      label: 'Hang up.',
+      do: () => 'You hang up. Across the street a light goes off in a window that’s been bricked over since you were born.',
+    },
+  ],
+});
+
+// ---------------------------------------------------------------- Night 2: séances
+
+add({
+  id: 'sunday-plate',
+  kind: 'seance',
+  title: 'A Plate for the Dead',
+  motif: 'candle',
+  text: 'A kitchen window on 64th Street, lit. Somebody has set a place at the table: greens, cornbread, a chicken thigh, sweet tea, under foil. Nobody’s sitting there. Yet. The back door is open about an inch.',
+  choices: [
+    {
+      label: 'Sit down and eat.',
+      hint: 'Heal 10',
+      do: (a) => {
+        a.heal(10);
+        return 'It’s still warm. Somebody’s grandmother made this, and she’d want you to have seconds. You don’t. You leave the plate cleaner than you found it.';
+      },
+    },
+    {
+      label: 'Leave money under the plate.',
+      hint: '−$5, a Major Arcana for your spread',
+      can: (a) => a.money() >= 5,
+      do: (a) => {
+        a.cash(-5);
+        const got = a.tarot('world') || a.tarot('star') || a.tarot('moon');
+        return got
+          ? 'Nana always said you pay the dead what you owe them. You leave five, because you owe more. When you look back the plate is empty, and there’s a card under it.'
+          : 'You leave five. When you look back the plate is empty. That’s all.';
+      },
+    },
+    {
+      label: 'Take the cornbread for the road.',
+      hint: 'Upgrade a random card',
+      do: (a) => {
+        const n = a.upgradeRandom();
+        return n ? `It’s still warm. You eat it walking. ${n} feels steadier for it.` : 'It’s still warm. You eat it walking.';
+      },
+    },
+  ],
+});
+add({
+  id: 'channel-62',
+  kind: 'seance',
+  title: 'Resurrection Hour',
+  motif: 'tv',
+  text: 'A television in a laundromat window is playing Brother Lyle’s Resurrection Hour at three in the morning. He stops mid-sermon and looks straight at you. “You. Yes, you, son. With the backpack. Call now.”',
+  choices: [
+    {
+      label: 'Call the number.',
+      hint: '−$15, Blessed Lake Water',
+      can: (a) => a.money() >= 15,
+      do: (a) => {
+        a.cash(-15);
+        a.addCard('lake-water');
+        return 'An operator takes your order and tells you Brother Lyle will pray on it personally. A bottle is waiting in the dryer when you hang up. It’s already warm.';
+      },
+    },
+    {
+      label: 'Change the channel.',
+      hint: 'Party Line',
+      do: (a) => {
+        a.addCard('party-line');
+        return 'The next channel is an ad for Orion. It’s your voice, over a man in a turban who isn’t you. You laugh so hard something comes loose, and it’s in your hand when you stop.';
+      },
+    },
+    {
+      label: 'Unplug the TV.',
+      hint: 'Heal 3',
+      do: (a) => {
+        a.heal(3);
+        return 'Quiet. Real quiet, for the first time all night.';
       },
     },
   ],

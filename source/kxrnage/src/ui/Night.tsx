@@ -4,7 +4,10 @@ import { card } from '../content/cards';
 import { event as eventDef } from '../content/events';
 import { foe as foeDef } from '../content/foes';
 import { keepsake } from '../content/keepsakes';
-import { buy, canUpgrade, choose, clockAt, eventChoiceAvailable, leaveEvent, leaveReward, leaveShop, nightDef, nodeById, pickCard, raiseCard, reachable, rest, sitWithCard, startBurn, takeKeepsake, travel, type MapNode, type Run } from '../engine/run';
+import { buy, canUpgrade, choose, clockAt, eventChoiceAvailable, leaveEvent, leaveReward, leaveShop, nightDef, nodeById, pickCard, raiseCard, reachable, readCards, rest, sitWithCard, startBurn, takeKeepsake, travel, type MapNode, type Run } from '../engine/run';
+import { NIGHTS } from '../content/nights';
+import { POSITION_WHEN, POSITIONS, tarot } from '../content/tarot';
+import { TarotArt, TarotFace } from './TarotFace';
 import { themeFor } from '../art/city';
 import { Engraving, CardFace } from './CardFace';
 import { CardRead, upgradeChanges } from './CardRead';
@@ -347,17 +350,17 @@ export function ShopScreen({ run, onChange }: { run: Run; onChange: () => void }
         <p className="muted">{verbed('Tap a card to read it before you buy.')}</p>
         <div className="shop-grid">
           {s.items.map((it, i) =>
-            it.kind === 'card' ? (
+            it.kind === 'card' || it.kind === 'tarot' ? (
               <button
                 key={i}
-                className={`shop-item${it.sold ? ' sold' : ''}${run.cash < it.price ? ' poor' : ''}`}
+                className={`shop-item${it.kind === 'tarot' ? ' tarot-item' : ''}${it.sold ? ' sold' : ''}${run.cash < it.price ? ' poor' : ''}`}
                 disabled={it.sold}
                 onClick={() => {
                   sfx('tap');
                   setLook(i);
                 }}
               >
-                <CardFace def={it.id} />
+                {it.kind === 'tarot' ? <TarotFace id={it.id} /> : <CardFace def={it.id} />}
                 <span className="price">{it.sold ? 'Sold' : `$${it.price}`}</span>
               </button>
             ) : (
@@ -403,9 +406,17 @@ export function ShopScreen({ run, onChange }: { run: Run; onChange: () => void }
             Leave
           </button>
         </div>
-        {looking && looking.kind === 'card' && (
+        {looking && looking.kind !== 'keepsake' && (
           <CardRead
-            card={{ def: looking.id }}
+            card={{ def: looking.kind === 'card' ? looking.id : 'runner' }}
+            face={looking.kind === 'tarot' ? <TarotFace id={looking.id} /> : undefined}
+            notes={
+              looking.kind === 'tarot' ? (
+                <p>
+                  <b>Major Arcana</b> Goes in your tarot, not your deck. Before every fight you lay three: the Past happens now, the Present every turn, the Future on your fourth turn.
+                </p>
+              ) : undefined
+            }
             onClose={close}
             actions={[
               {
@@ -603,6 +614,7 @@ export function PickScreen({ run, onChange }: { run: Run; onChange: () => void }
 export function DeckView({ run, onClose }: { run: Run; onClose: () => void }) {
   const deck = run.deck.slice().sort(order);
   const [look, setLook] = useState<Inst | null>(null);
+  const [tarotLook, setTarotLook] = useState<string | null>(null);
   const close = useCallback(() => setLook(null), []);
   return (
     <div className="overlay deck-view" onClick={onClose}>
@@ -619,7 +631,20 @@ export function DeckView({ run, onClose }: { run: Run; onClose: () => void }) {
             </button>
           ))}
         </div>
+        {(run.tarot ?? []).length > 0 && (
+          <>
+            <div className="kicker deck-sub">Your tarot · {run.tarot!.length} Major Arcana · three are laid before every fight</div>
+            <div className="deck-grid">
+              {run.tarot!.map((id) => (
+                <button key={id} className="deck-card" onClick={() => setTarotLook(id)}>
+                  <TarotFace id={id} />
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         {look && <CardRead card={{ def: look.def, up: look.up, raised: look.raised }} onClose={close} />}
+        {tarotLook && <CardRead card={{ def: 'runner' }} face={<TarotFace id={tarotLook} />} onClose={() => setTarotLook(null)} />}
       </div>
     </div>
   );
@@ -628,18 +653,21 @@ export function DeckView({ run, onClose }: { run: Run; onClose: () => void }) {
 export function DeadScreen({ run, onAgain, onTitle }: { run: Run; onAgain: () => void; onTitle: () => void }) {
   const node = run.at ? nodeById(run, run.at) : null;
   const fd = node?.foe ? foeDef(node.foe) : null;
+  const n = nightDef(run.night);
   return (
     <div className="screen stop dead">
       <City theme={node ? themeFor(node.place.name) : 'loop'} seed={4} className="bg-city dim red" still />
       <div className="stop-panel center">
-        <div className="kicker">Night 1 · {clockAt(run, node?.row ?? 0)}</div>
+        <div className="kicker">
+          Night {n.n} · {clockAt(run, node?.row ?? 0)}
+        </div>
         <div className="held">
           <div className="held-card">
-            <CardFace def="kaz" />
+            <CardFace def={run.hero} />
           </div>
           <div className="held-by">Held by {fd ? fd.name : 'the dark'}</div>
         </div>
-        <h1 className="big">Kaz didn’t make it home.</h1>
+        <h1 className="big">{n.reader} didn’t make it home.</h1>
         <p className="story">
           {node?.place.name}
           {fd ? `. ${fd.name} keeps him.` : '.'} By morning there’s a new card somewhere in the city with his face on it, and somebody else is holding it.
@@ -664,6 +692,142 @@ export function DeadScreen({ run, onAgain, onTitle }: { run: Run; onAgain: () =>
           </button>
           <button className="btn primary" onClick={onAgain}>
             Try the night again
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Ja'Monte's reading
+
+/** Before each of his fights: three Major Arcana, laid out past, present, future. Tap two to switch. */
+export function ReadingScreen({ run, onChange }: { run: Run; onChange: () => void }) {
+  const rd = run.reading!;
+  const [laid, setLaid] = useState<string[]>(rd.cards);
+  const [held, setHeld] = useState<number | null>(null);
+  const fd = foeDef(rd.foe);
+  const node = run.at ? nodeById(run, run.at) : null;
+  const tap = (i: number) => {
+    sfx('tap');
+    if (held === null) return setHeld(i);
+    if (held !== i) {
+      const next = laid.slice();
+      [next[held], next[i]] = [next[i], next[held]];
+      setLaid(next);
+      sfx('page');
+    }
+    setHeld(null);
+  };
+  return (
+    <div className="screen stop reading">
+      <City theme={node ? themeFor(node.place.name) : 'loop'} seed={run.path.length + 3} className="bg-city dim" still />
+      <div className="stop-panel wide">
+        <div className="kicker">Before {fd.name}</div>
+        <h1>The reading</h1>
+        <p className="muted">{verbed('What’s behind you happens now. What’s with you happens every turn. What’s coming lands on your fourth turn. Tap two cards to switch them.')}</p>
+        <div className="spread">
+          {laid.map((id, i) => {
+            const t = tarot(id);
+            const readings = [t.past, t.present, t.future];
+            return (
+              <button key={id} className={`spread-slot${held === i ? ' held' : ''}${held !== null && held !== i ? ' can-swap' : ''}`} onClick={() => tap(i)}>
+                <div className="slot-pos">
+                  {POSITIONS[i]}
+                  <small>{POSITION_WHEN[i]}</small>
+                </div>
+                <div className="slot-card">
+                  <div className="slot-art">
+                    <TarotArt id={id} />
+                  </div>
+                  <div className="slot-body">
+                    <div className="slot-name">
+                      <span className="numeral">{t.numeral}</span> {t.name}
+                    </div>
+                    <div className="slot-text">{readings[i].text}</div>
+                    <div className="slot-other">
+                      {[0, 1, 2]
+                        .filter((j) => j !== i)
+                        .map((j) => (
+                          <span key={j}>
+                            <b>{POSITIONS[j]}:</b> {readings[j].text}
+                          </span>
+                        ))}
+                    </div>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        <div className="row">
+          <button
+            className="btn primary"
+            onClick={() => {
+              sfx('rite');
+              readCards(run, laid);
+              onChange();
+            }}
+          >
+            Lay them down
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- the nights
+
+/** Who comes after, so the list shows where the story is going. */
+const COMING = [
+  { n: 3, title: 'Dry Clothes', who: 'Lorraine Bell, homicide', line: 'Kaz’s boss turns up in the river, in dry clothes.' },
+  { n: 4, title: 'No Such Address', who: 'Birdie Hollis, the cab driver', line: 'Every dead fare asks for the same address on Wacker. It isn’t there.' },
+  { n: 5, title: 'The Boiler', who: 'Teo Marín, the night janitor', line: 'When the boiler goes out, the burned come up the stairs.' },
+];
+
+export function NightsScreen({ done, onPlay, onBack }: { done: string[]; onPlay: (id: string) => void; onBack: () => void }) {
+  return (
+    <div className="screen page nights">
+      <City theme="loop" seed={8} className="bg-city dim" still />
+      <div className="stop-panel wide">
+        <div className="kicker">Act I · First Snow · December 1993</div>
+        <h1>The nights</h1>
+        <div className="night-list">
+          {NIGHTS.map((n, i) => {
+            const open = i === 0 || done.includes(NIGHTS[i - 1].id);
+            const isDone = done.includes(n.id);
+            return (
+              <button key={n.id} className={`night-row${isDone ? ' done' : ''}${open ? '' : ' locked'}`} disabled={!open} onClick={() => onPlay(n.id)}>
+                <div className="nr-card">
+                  <CardFace def={n.hero} />
+                </div>
+                <div className="nr-body">
+                  <div className="nr-kicker">
+                    Night {n.n} · {n.date}
+                  </div>
+                  <div className="nr-title">{n.title}</div>
+                  <div className="nr-who">{card(n.hero).name}</div>
+                  <div className="nr-state">{isDone ? 'Survived · play it again' : open ? 'Up next' : `After Night ${n.n - 1}`}</div>
+                </div>
+              </button>
+            );
+          })}
+          {COMING.map((c) => (
+            <div key={c.n} className="night-row locked coming">
+              <div className="nr-card blank" />
+              <div className="nr-body">
+                <div className="nr-kicker">Night {c.n} · coming</div>
+                <div className="nr-title">{c.title}</div>
+                <div className="nr-who">{c.who}</div>
+                <div className="nr-state">{c.line}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="row">
+          <button className="btn" onClick={onBack}>
+            Back
           </button>
         </div>
       </div>

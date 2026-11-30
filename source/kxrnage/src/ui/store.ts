@@ -23,7 +23,9 @@ export interface Save {
   seenTip?: boolean; // the old first-fight tip (no longer used)
   tips?: string[]; // Grandma's notes you've read
   lessonDone?: boolean; // Grandma's lesson, the first fight, finished or skipped
-  nights: number; // first nights survived
+  nights: number; // nights survived, all told
+  done?: string[]; // which nights you've seen through to dawn (the next one unlocks)
+  intros?: string[]; // which later nights' openings you've seen
   deaths: number;
   best: number | null; // fewest minutes to dawn
 }
@@ -44,6 +46,8 @@ export function load(): Save {
     if (!raw) return freshSave();
     const s = JSON.parse(raw) as Partial<Save>;
     const f = freshSave();
+    // saves from before there was a second night: surviving one meant surviving Night 1
+    if (!s.done && (s.nights ?? 0) > 0) s.done = ['night1'];
     return { ...f, ...s, settings: { ...f.settings, ...(s.settings ?? {}) } };
   } catch {
     return freshSave();

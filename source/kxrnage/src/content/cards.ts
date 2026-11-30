@@ -1,4 +1,4 @@
-// Every card in the first night: Kaz's deck, the dead you can raise, what the botánica sells,
+// Every card in the story so far: each reader's deck, the dead you can raise, what the botánicas sell,
 // the Major Arcana, curses and tokens. Rules text says exactly what the code does.
 import type { CardDef, Ctx, Side, Unit } from '../engine/types';
 
@@ -1009,8 +1009,697 @@ add({
 
 // ---------------------------------------------------------------- pools
 
+// ---------------------------------------------------------------- Ja'Monte
+
+add({
+  id: 'night-caller',
+  name: 'Night Caller',
+  suit: 'none',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  text: '',
+  up: { power: 1 },
+  rarity: 'starter',
+  who: 'jamonte',
+  flavor: 'Calls at 2:10 every night. Never says anything. Never hangs up first.',
+  art: { motif: 'caller', red: 'cord', bg: 'rays' },
+});
+add({
+  id: 'lonely-heart',
+  name: 'Lonely Heart',
+  suit: 'cups',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 3,
+  text: 'When this dies, heal 2 Nerve.',
+  upText: 'When this dies, heal 4 Nerve.',
+  rarity: 'starter',
+  who: 'jamonte',
+  death: (c) => c.healNerve(c.side, c.up ? 4 : 2),
+  flavor: 'Calls about her husband. He’s been gone since 1971. So has she.',
+  art: { motif: 'widow', red: 'heart', bg: 'arch' },
+});
+add({
+  id: 'collect-call',
+  name: 'Collect Call',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  target: 'anyUnit',
+  text: 'Deal 2 to a unit. If it dies, gain $2.',
+  upText: 'Deal 3 to a unit. If it dies, gain $2.',
+  rarity: 'starter',
+  who: 'jamonte',
+  play: (c) => {
+    if (!c.target) return;
+    c.damage(c.target, c.up ? 3 : 2);
+    if (c.target.hold <= 0) c.gainCash(2);
+  },
+  flavor: 'Will you accept the charges?',
+  art: { motif: 'phone', red: 'cord', bg: 'rays' },
+});
+add({
+  id: 'hold-music',
+  name: 'Hold Music',
+  suit: 'cups',
+  kind: 'rite',
+  cost: 1,
+  target: 'enemyUnit',
+  text: 'Drown a unit: it can’t strike on its next turn. Draw 1.',
+  upText: 'Drown a unit: it can’t strike on its next turn. Draw 2.',
+  rarity: 'starter',
+  who: 'jamonte',
+  play: (c) => {
+    if (c.target) c.drown(c.target);
+    c.draw(c.side, c.up ? 2 : 1);
+  },
+  flavor: 'Your call is important to us. Your call is important to us. Your call is',
+  art: { motif: 'record', red: 'label', bg: 'plain' },
+});
+add({
+  id: 'cold-reading',
+  name: 'Cold Reading',
+  suit: 'none',
+  kind: 'rite',
+  cost: 0,
+  text: 'Draw 2. Lose 1 Nerve.',
+  upText: 'Draw 3. Lose 1 Nerve.',
+  rarity: 'starter',
+  who: 'jamonte',
+  play: (c) => {
+    c.draw(c.side, c.up ? 3 : 2);
+    c.payNerve(1);
+  },
+  flavor: 'Library book, page 41: say something true about everybody. Everybody misses somebody.',
+  art: { motif: 'eye', red: 'iris', bg: 'stars' },
+});
+add({
+  id: 'orion',
+  name: 'Orion',
+  suit: 'none',
+  kind: 'dead',
+  cost: 3,
+  power: 2,
+  hold: 4,
+  kw: ['reach'],
+  text: 'While this is on the table, your calls cost no Nerve.',
+  up: { power: 1 },
+  rarity: 'starter',
+  who: 'jamonte',
+  flavor: 'Orion sees all. Orion has an accounting midterm at nine.',
+  art: { motif: 'orion', red: 'belt', bg: 'stars' },
+});
+add({
+  id: 'accounting',
+  name: 'Accounting 201',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  text: 'Gain $3. Draw 1.',
+  upText: 'Gain $5. Draw 1.',
+  rarity: 'starter',
+  who: 'jamonte',
+  play: (c) => {
+    c.gainCash(c.up ? 5 : 3);
+    c.draw(c.side, 1);
+  },
+  flavor: 'Debits on the left. He has a midterm at nine and a reading at 3:40.',
+  art: { motif: 'ledger', red: 'figures', bg: 'grid' },
+});
+add({
+  id: 'jamonte',
+  name: 'Ja’Monte Washington',
+  suit: 'major',
+  kind: 'dead',
+  cost: 3,
+  power: 2,
+  hold: 5,
+  kw: ['reach'],
+  text: 'Whoever holds this card sees what’s coming.',
+  rarity: 'token',
+  token: true,
+  raise: false,
+  flavor: 'Psychic. Accounting major. Somebody else’s now.',
+  art: { motif: 'orion', red: 'belt', bg: 'stars' },
+});
+
+// what the spiritual supply on 63rd sells him
+add({
+  id: 'third-eye',
+  name: 'Third Eye',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  text: 'See their hand. Draw 2.',
+  upText: 'See their hand. Draw 3.',
+  rarity: 'common',
+  who: 'jamonte',
+  play: (c) => {
+    if (c.side === 0) c.reveal();
+    c.draw(c.side, c.up ? 3 : 2);
+  },
+  flavor: 'Nana said everybody has one. Most people keep it shut.',
+  art: { motif: 'eye', red: 'iris', bg: 'rays' },
+});
+add({
+  id: 'party-line',
+  name: 'Party Line',
+  suit: 'none',
+  kind: 'rite',
+  cost: 0,
+  text: 'If the line is free, the phone rings now. Draw 1.',
+  upText: 'If the line is free, the phone rings now. Draw 2.',
+  rarity: 'common',
+  who: 'jamonte',
+  play: (c) => {
+    c.ring();
+    c.draw(c.side, c.up ? 2 : 1);
+  },
+  flavor: 'Four families on one line in 1948. Three of them are still on it.',
+  art: { motif: 'phone', extra: ['ghost'], red: 'cord' },
+});
+add({
+  id: 'speed-dial',
+  name: 'Speed Dial',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  text: 'Whoever’s on the line gives their gift again, free.',
+  upText: 'Whoever’s on the line gives their gift twice more, free.',
+  rarity: 'uncommon',
+  who: 'jamonte',
+  can: (c) => !!c.f.call?.on,
+  play: (c) => c.callAgain(c.up ? 2 : 1),
+  flavor: 'Nana is 1. Mama is 2. The dead are everything after.',
+  art: { motif: 'phone', red: 'dial', bg: 'grid' },
+});
+add({
+  id: 'policy-slip',
+  name: 'Policy Slip',
+  suit: 'pentacles',
+  kind: 'rite',
+  cost: 0,
+  text: 'Gain $2. One time in four, gain $12 instead.',
+  upText: 'Gain $3. One time in three, gain $12 instead.',
+  rarity: 'common',
+  who: 'jamonte',
+  play: (c) => c.gainCash(c.rnd() < (c.up ? 1 / 3 : 1 / 4) ? 12 : c.up ? 3 : 2),
+  flavor: 'Dreamed of fish: play 4-11-44. Dreamed of the dead: play everything.',
+  art: { motif: 'ticket', red: 'numbers', bg: 'grid' },
+});
+add({
+  id: 'church-handkerchief',
+  name: 'Church Handkerchief',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  text: 'Heal 3 Nerve. Draw 1.',
+  upText: 'Heal 5 Nerve. Draw 1.',
+  rarity: 'common',
+  who: 'jamonte',
+  play: (c) => {
+    c.healNerve(c.side, c.up ? 5 : 3);
+    c.draw(c.side, 1);
+  },
+  flavor: 'Nana kept the cards wrapped in it. It still smells like Sunday.',
+  art: { motif: 'card', extra: ['flowers'], red: 'lace', bg: 'arch' },
+});
+add({
+  id: 'long-distance',
+  name: 'Long Distance',
+  suit: 'none',
+  kind: 'rite',
+  cost: 2,
+  text: 'Deal 1 to their reader for every $2 the line has paid you this fight (up to 8).',
+  upText: 'Deal 1 to their reader for every $2 the line has paid you this fight (up to 12).',
+  rarity: 'rare',
+  who: 'jamonte',
+  play: (c) => c.hitReader(c.other(), Math.min(c.up ? 12 : 8, Math.floor((c.f.call?.paid ?? 0) / 2))),
+  flavor: 'Mississippi to Chicago, collect, every Sunday, 1958 to 1987.',
+  art: { motif: 'phone', extra: ['bolt'], red: 'cord', bg: 'stars' },
+});
+add({
+  id: 'numbers-runner',
+  name: 'Numbers Runner',
+  suit: 'pentacles',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 2,
+  text: 'When this dies, gain $4.',
+  upText: 'When this dies, gain $6.',
+  rarity: 'common',
+  who: 'jamonte',
+  death: (c) => c.gainCash(c.up ? 6 : 4),
+  flavor: 'Ran slips for the policy wheel on 47th Street. The wheel still owes him.',
+  art: { motif: 'fedora', extra: ['ticket'], red: 'slip' },
+});
+add({
+  id: 'paperboy',
+  name: 'Paperboy',
+  suit: 'swords',
+  kind: 'dead',
+  cost: 1,
+  power: 2,
+  hold: 1,
+  kw: ['pierce'],
+  text: '',
+  up: { hold: 1 },
+  rarity: 'common',
+  who: 'jamonte',
+  flavor: 'Threw the Defender onto every porch on Union Avenue, 1958. Still has your aim.',
+  art: { motif: 'kid', extra: ['paper'], red: 'jacket' },
+});
+add({
+  id: 'block-club',
+  name: 'Block Club President',
+  suit: 'none',
+  kind: 'dead',
+  cost: 3,
+  power: 2,
+  hold: 5,
+  kw: ['guard'],
+  text: '',
+  up: { hold: 2 },
+  rarity: 'uncommon',
+  who: 'jamonte',
+  flavor: 'Nobody parks on her lawn. Nobody dies on her block without her permission.',
+  art: { motif: 'widow', extra: ['keys'], red: 'hat', bg: 'arch' },
+});
+add({
+  id: 'deacon',
+  name: 'The Deacon',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 1,
+  hold: 4,
+  kw: ['restless'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'uncommon',
+  who: 'jamonte',
+  flavor: 'Ushered at the same church for forty years. Still ushering. Mind the step.',
+  art: { motif: 'saint', red: 'tie', bg: 'arch' },
+});
+add({
+  id: 'bluesman',
+  name: 'Forty-Seventh Street Bluesman',
+  suit: 'none',
+  kind: 'dead',
+  cost: 4,
+  power: 3,
+  hold: 5,
+  text: 'When this enters, heal 2 Hold on each of your units and heal 2 Nerve.',
+  upText: 'When this enters, heal 3 Hold on each of your units and heal 3 Nerve.',
+  rarity: 'rare',
+  who: 'jamonte',
+  play: (c) => {
+    for (const u of c.units(c.side)) if (u !== c.self) c.heal(u, c.up ? 3 : 2);
+    c.healNerve(c.side, c.up ? 3 : 2);
+  },
+  flavor: 'Played every lounge on 47th Street. Plays them still, to whoever’s left.',
+  art: { motif: 'guitar', red: 'strings', bg: 'rays' },
+});
+
+// ---------------------------------------------------------------- the dead of 63rd Street
+
+// Line Two: the Orion office on Western Avenue
+add({
+  id: 'dial-tone',
+  name: 'Dial Tone',
+  suit: 'none',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  text: '',
+  up: { hold: 1 },
+  rarity: 'enemy',
+  flavor: 'A hum where a voice should be.',
+  art: { motif: 'caller', red: 'cord', bg: 'plain' },
+});
+add({
+  id: 'prank-caller',
+  name: 'Prank Caller',
+  suit: 'swords',
+  kind: 'dead',
+  cost: 1,
+  power: 2,
+  hold: 1,
+  text: 'When this dies, deal 1 to the other reader.',
+  up: { hold: 1 },
+  rarity: 'enemy',
+  death: (c) => c.hitReader(c.other(), 1),
+  flavor: 'Is your refrigerator running? Mine stopped in 1979.',
+  art: { motif: 'kid', extra: ['phone'], red: 'grin' },
+});
+add({
+  id: 'busy-signal',
+  name: 'Busy Signal',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 0,
+  hold: 4,
+  kw: ['guard'],
+  text: '',
+  up: { hold: 2 },
+  rarity: 'enemy',
+  flavor: 'Beep. Beep. Beep. Beep. Beep.',
+  art: { motif: 'phone', red: 'x', bg: 'bars' },
+});
+
+// the 63rd Street Owl: the night bus
+add({
+  id: 'owl-driver',
+  name: 'Owl Driver',
+  suit: 'none',
+  kind: 'dead',
+  cost: 3,
+  power: 2,
+  hold: 4,
+  kw: ['reach'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Thirty-one years on the 63. Never missed a stop. Never will.',
+  art: { motif: 'bus', red: 'sign', bg: 'plain' },
+});
+add({
+  id: 'standing-room',
+  name: 'Standing Room',
+  suit: 'none',
+  kind: 'dead',
+  cost: 1,
+  power: 2,
+  hold: 1,
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Hold on to the strap. Hold on. Hold on.',
+  art: { motif: 'man', extra: ['ticket'], red: 'strap' },
+});
+add({
+  id: 'transfer',
+  name: 'Transfer',
+  suit: 'pentacles',
+  kind: 'dead',
+  cost: 0,
+  power: 1,
+  hold: 1,
+  text: 'When this dies, its reader draws 1.',
+  up: { hold: 1 },
+  rarity: 'enemy',
+  death: (c) => c.draw(c.side, 1),
+  flavor: 'Good for two hours. Punched in 1953.',
+  art: { motif: 'ticket', red: 'punch', bg: 'grid' },
+});
+
+// the currency exchange on 63rd and Damen
+add({
+  id: 'check-casher',
+  name: 'Check Casher',
+  suit: 'pentacles',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  text: 'When this dies, gain $2.',
+  up: { power: 1 },
+  rarity: 'enemy',
+  death: (c) => c.gainCash(2),
+  flavor: 'Two forms of ID, baby. The dead have one.',
+  art: { motif: 'coin', extra: ['envelope'], red: 'stamp' },
+});
+add({
+  id: 'money-order',
+  name: 'Money Order',
+  suit: 'pentacles',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 3,
+  text: '',
+  up: { hold: 1 },
+  rarity: 'enemy',
+  flavor: 'Made out to a man who died in 1974. Still good. Still good.',
+  art: { motif: 'envelope', red: 'seal', bg: 'grid' },
+});
+add({
+  id: 'payday',
+  name: 'Payday',
+  suit: 'pentacles',
+  kind: 'rite',
+  cost: 1,
+  target: 'ownUnit',
+  text: 'A unit of yours gets +1 Power and +1 Hold.',
+  upText: 'A unit of yours gets +2 Power and +1 Hold.',
+  rarity: 'enemy',
+  play: (c) => c.target && c.buff(c.target, c.up ? 2 : 1, 1),
+  flavor: 'First and fifteenth. The line goes round the block.',
+  art: { motif: 'coin', red: 'x', bg: 'rays' },
+});
+
+// the 59th Street yards
+add({
+  id: 'switchman',
+  name: 'Switchman',
+  suit: 'wands',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 3,
+  kw: ['reach'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Lost the arm in 1923. Kept the lantern.',
+  art: { motif: 'conductor', extra: ['flame'], red: 'lantern', bg: 'fire' },
+});
+add({
+  id: 'boxcar-man',
+  name: 'Boxcar Man',
+  suit: 'wands',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  kw: ['restless'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Rode up from Mississippi in 1941. Never got off the train.',
+  art: { motif: 'man', extra: ['ticket'], red: 'bandana', bg: 'fire' },
+});
+
+// the Englewood Sears, closed 1976
+add({
+  id: 'display-dummy',
+  name: 'Display Dummy',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 0,
+  hold: 5,
+  kw: ['guard'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Modelling the winter collection of 1958. Forever.',
+  art: { motif: 'mannequin', red: 'scarf', bg: 'arch' },
+});
+add({
+  id: 'floorwalker',
+  name: 'Floorwalker',
+  suit: 'swords',
+  kind: 'dead',
+  cost: 3,
+  power: 3,
+  hold: 3,
+  text: 'When this enters, it marks the other reader’s strongest unit.',
+  up: { hold: 1 },
+  rarity: 'enemy',
+  play: (c) => {
+    const us = c.units(c.other()).sort((a, b) => c.power(b) - c.power(a) || b.hold - a.hold);
+    if (us[0]) c.mark(us[0]);
+  },
+  flavor: 'He saw you put that in your coat. He has been watching you since 1961.',
+  art: { motif: 'fedora', extra: ['eye'], red: 'tie' },
+});
+add({
+  id: 'christmas-shopper',
+  name: 'Christmas Shopper',
+  suit: 'none',
+  kind: 'dead',
+  cost: 0,
+  power: 1,
+  hold: 1,
+  text: 'When this dies, add a corpse to its lane.',
+  up: { power: 1 },
+  rarity: 'enemy',
+  death: (c) => c.addCorpses(c.lane, 1),
+  flavor: 'Third in line since December 1958. The doors open at nine.',
+  art: { motif: 'widow', extra: ['paper'], red: 'bow', bg: 'stars' },
+});
+
+// Lacy & Sons, funeral home
+add({
+  id: 'mourner',
+  name: 'Mourner',
+  suit: 'cups',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  kw: ['restless'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Has not stopped crying since 1962. Will not be consoled. Do not try.',
+  art: { motif: 'widow', extra: ['flowers'], red: 'veil', bg: 'arch' },
+});
+add({
+  id: 'pallbearer',
+  name: 'Pallbearer',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 3,
+  text: 'When this dies, each other unit of its reader’s gets +1 Hold.',
+  up: { power: 1 },
+  rarity: 'enemy',
+  death: (c) => c.units(c.side).forEach((u) => c.buff(u, 0, 1)),
+  flavor: 'There are always six. Count them. There are always six.',
+  art: { motif: 'man', extra: ['grave'], red: 'gloves' },
+});
+
+// Madame Zora and the Zodiac Line
+add({
+  id: 'tea-leaves',
+  name: 'Tea Leaves',
+  suit: 'cups',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 3,
+  text: '',
+  up: { power: 1 },
+  rarity: 'elite',
+  flavor: 'Drowned in a cup of Lipton in 1964. Read her own fortune on the way down.',
+  art: { motif: 'cauldron', red: 'leaves', bg: 'stars' },
+});
+add({
+  id: 'star-sign',
+  name: 'Star Sign',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 2,
+  kw: ['reach'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'elite',
+  flavor: 'A Scorpio. You could tell. Everybody could tell.',
+  art: { motif: 'zora', red: 'star', bg: 'stars' },
+});
+add({
+  id: 'retrograde',
+  name: 'Retrograde',
+  suit: 'none',
+  kind: 'rite',
+  cost: 2,
+  text: 'Drown the other reader’s two strongest units: they can’t strike on their next turn.',
+  upText: 'Drown the other reader’s three strongest units: they can’t strike on their next turn.',
+  rarity: 'elite',
+  play: (c) => {
+    const us = c.units(c.other()).sort((a, b) => c.power(b) - c.power(a) || b.hold - a.hold);
+    us.slice(0, c.up ? 3 : 2).forEach((u) => c.drown(u));
+  },
+  flavor: 'Mercury is in retrograde, baby. Nothing you send is getting through.',
+  art: { motif: 'wheel', extra: ['eye'], red: 'arrow', bg: 'stars' },
+});
+add({
+  id: 'rising-sign',
+  name: 'Rising Sign',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  target: 'ownUnit',
+  text: 'A unit of yours gets +2 Power and +2 Hold.',
+  upText: 'A unit of yours gets +3 Power and +2 Hold.',
+  rarity: 'elite',
+  play: (c) => c.target && c.buff(c.target, c.up ? 3 : 2, 2),
+  flavor: 'Leo rising. Of course.',
+  art: { motif: 'hand', extra: ['eye'], red: 'palm', bg: 'rays' },
+});
+
+// the Castle at 63rd and Wallace
+add({
+  id: 'hotel-guest',
+  name: 'Hotel Guest',
+  suit: 'none',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  text: '',
+  up: { power: 1 },
+  rarity: 'boss',
+  flavor: 'Checked in for the World’s Fair, May 1893. Has not checked out.',
+  art: { motif: 'ledger', extra: ['keys'], red: 'signature', bg: 'arch' },
+});
+add({
+  id: 'druggist',
+  name: 'The Druggist',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 3,
+  text: 'When this enters, heal 2 Hold on each other unit of its reader’s.',
+  up: { power: 1 },
+  rarity: 'boss',
+  play: (c) => c.units(c.side).forEach((u) => u !== c.self && c.heal(u, 2)),
+  flavor: 'Ground floor of the hotel: a drugstore. Everything you could need to sleep.',
+  art: { motif: 'pills', red: 'label', bg: 'grid' },
+});
+add({
+  id: 'the-vault',
+  name: 'The Vault',
+  suit: 'none',
+  kind: 'rite',
+  cost: 2,
+  text: 'Deal 1 to every unit of the other reader’s.',
+  upText: 'Deal 2 to every unit of the other reader’s.',
+  rarity: 'boss',
+  play: (c) => c.units(c.other()).forEach((u) => c.damage(u, c.up ? 2 : 1)),
+  flavor: 'Airtight. Soundproof. A gas line nobody asked about.',
+  art: { motif: 'keys', extra: ['skull'], red: 'gas', bg: 'bars' },
+});
+add({
+  id: 'the-doctor',
+  name: 'The Doctor',
+  suit: 'none',
+  kind: 'dead',
+  cost: 5,
+  power: 4,
+  hold: 8,
+  text: 'At the end of its reader’s turn, deal 1 to every unit of the other reader’s.',
+  rarity: 'boss',
+  endTurn: (c) => c.units(c.other()).forEach((u) => c.damage(u, 1)),
+  flavor: 'He built the hotel for the Fair. Every room had a door. Not every door had a room.',
+  art: { motif: 'doctor', red: 'gloves', bg: 'rays' },
+});
+
 export const STARTER: Record<string, string[]> = {
   kaz: ['runner', 'runner', 'runner', 'bagman', 'bagman', 'cold-call', 'cold-call', 'margin', 'grease', 'tip-sheet', 'mr-breen'],
+  jamonte: ['night-caller', 'night-caller', 'night-caller', 'lonely-heart', 'collect-call', 'collect-call', 'hold-music', 'cold-reading', 'orion', 'accounting'],
 };
 
 /** What the botánica stocks, by rarity. */

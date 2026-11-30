@@ -18,6 +18,8 @@ export interface Note {
 }
 
 const SEL: Record<Focus | 'undo' | 'ask' | 'anatomy', string> = {
+  phone: '.phone-btn',
+  reading: '.reading-btn, .side-spread',
   table: '.table',
   hand: '.hand-card .kcard',
   end: '.end-wrap .end',
@@ -119,6 +121,7 @@ export function Coach({
   skipLabel = 'Skip her notes',
   onDo,
   hidden,
+  elder = 'Grandma',
 }: {
   note: Note | null;
   onGot: (id: string) => void;
@@ -126,6 +129,8 @@ export function Coach({
   skipLabel?: string;
   onDo?: () => void;
   hidden?: boolean;
+  /** Who's teaching: Kaz's Grandma, or Ja'Monte's Nana on the phone. */
+  elder?: Elder;
 }) {
   const foci = !note || hidden ? [] : [...(note.focus ?? []), ...(note.anatomy ? ['anatomy'] : [])];
   const boxes = useBoxes(foci);
@@ -164,17 +169,19 @@ export function Coach({
       </svg>
       {note.anatomy && <Anatomy def={note.anatomy} />}
       <div className={`gnote at-${at} m-${note.mode}`} data-note={note.id} role="dialog" aria-label="A note from Grandma">
-        <NoteCard note={note} onGot={onGot} onSkip={onSkip} skipLabel={skipLabel} onDo={onDo} />
+        <NoteCard note={note} onGot={onGot} onSkip={onSkip} skipLabel={skipLabel} onDo={onDo} elder={elder} />
       </div>
     </>
   );
 }
 
-function NoteCard({ note, onGot, onSkip, skipLabel, onDo }: { note: Note; onGot: (id: string) => void; onSkip?: () => void; skipLabel?: string; onDo?: () => void }) {
+export type Elder = 'Grandma' | 'Nana';
+
+function NoteCard({ note, onGot, onSkip, skipLabel, onDo, elder = 'Grandma' }: { note: Note; onGot: (id: string) => void; onSkip?: () => void; skipLabel?: string; onDo?: () => void; elder?: Elder }) {
   return (
     <div className={`gnote-card${note.mode === 'hint' ? ' advice' : ''}`} key={note.id + note.text}>
       <div className="gnote-kicker">
-        <span>{note.mode === 'hint' ? 'Grandma says' : 'In Grandma’s hand'}</span>
+        <span>{note.mode === 'hint' ? `${elder} says` : elder === 'Nana' ? 'Nana, on the line' : 'In Grandma’s hand'}</span>
         {onSkip && note.mode !== 'hint' && (
           <button className="gnote-skip" onClick={onSkip}>
             {skipLabel}
@@ -184,7 +191,7 @@ function NoteCard({ note, onGot, onSkip, skipLabel, onDo }: { note: Note; onGot:
       <p>{verbed(note.text)}</p>
       {note.mode === 'read' && (
         <button className="btn primary gnote-ok" onClick={() => onGot(note.id)} autoFocus>
-          Okay, Grandma
+          Okay, {elder}
         </button>
       )}
       {note.mode === 'do' && note.doText && <div className="gnote-do">{verbed(note.doText)}</div>}
@@ -232,7 +239,7 @@ function Anatomy({ def }: { def: string }) {
 }
 
 /** A note on any other screen: the first time you reach a kind of stop. */
-export function StopNote({ id, seen, onSeen }: { id: string; seen: string[]; onSeen: (id: string) => void }) {
+export function StopNote({ id, seen, onSeen, elder }: { id: string; seen: string[]; onSeen: (id: string) => void; elder?: Elder }) {
   const tip = TIPS[id];
   const show = !!tip && !seen.includes(id);
   useEffect(() => {
@@ -253,7 +260,7 @@ export function StopNote({ id, seen, onSeen }: { id: string; seen: string[]; onS
   return (
     <div className="stop-note" onClick={(e) => e.target === e.currentTarget && onSeen(id)}>
       <div className="gnote at-middle m-read">
-        <NoteCard note={{ id: tip.id, text: tip.text, mode: 'read' }} onGot={onSeen} />
+        <NoteCard note={{ id: tip.id, text: tip.text, mode: 'read' }} onGot={onSeen} elder={elder} />
       </div>
     </div>
   );

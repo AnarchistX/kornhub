@@ -2,7 +2,7 @@
 // Each one turns up the first time it's needed. Two of them, early in the first fight, wait for
 // you to actually do the thing.
 
-export type Focus = 'table' | 'hand' | 'end' | 'tells' | 'corpses' | 'cash' | 'nerve' | 'breath' | 'foe';
+export type Focus = 'table' | 'hand' | 'end' | 'tells' | 'corpses' | 'cash' | 'nerve' | 'breath' | 'foe' | 'phone' | 'reading';
 
 export interface Tip {
   id: string;
@@ -84,6 +84,29 @@ export const TIPS: Record<string, Tip> = {
     mode: 'read',
     focus: 'nerve',
     text: 'Nerve is your hold on yourself. It doesn’t come back on its own. When it’s gone, so are you, and your card goes to whoever’s holding the deck. Eat something. Sit somewhere warm.',
+  },
+  // Ja'Monte: Nana, on the line
+  spread: {
+    id: 'spread',
+    mode: 'read',
+    text: 'Baby, before every fight you lay out three. What’s behind you happens now. What’s with you happens every turn. What’s coming lands on your fourth turn. Same card, different place, different meaning. Tap two to switch them, then lay them down.',
+  },
+  sight: {
+    id: 'sight',
+    mode: 'read',
+    focus: 'tells',
+    text: 'You’ve got the sight, Ja’Monte. Those red outlines aren’t guesses: they show you exactly what’s coming next turn, card and all. Nobody else at this table can do that. Use it.',
+  },
+  call: {
+    id: 'call',
+    mode: 'read',
+    focus: 'phone',
+    text: 'That’s the line ringing. Somebody dead wants a word. Pick up, and they help you every turn they’re on the line. It costs you a little Nerve each turn, and the line pays you two dollars a turn. Hang up when you’ve had enough.',
+  },
+  chute: {
+    id: 'chute',
+    mode: 'read',
+    text: 'This is the man who built the hotel. Mind the middle lane, baby: every other turn the floor at the back of it gives way. Don’t leave anybody of yours standing there.',
   },
   // the rest of the night
   map: {

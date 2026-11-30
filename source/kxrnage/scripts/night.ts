@@ -1,13 +1,48 @@
-// npx tsx scripts/night.ts [runs] — a bot plays whole first nights: picks a route, raises the dead,
+// npx tsx scripts/night.ts [runs] [night] — a bot plays whole nights: picks a route, raises the dead,
 // shops, rests, answers payphones, and fights with the same one-play lookahead as the opponent.
 // Reports how far it gets. A player who plans ahead should do better.
 import { greedyTurn } from '../src/engine/ai';
-import { endTurn } from '../src/engine/fight';
-import { buy, canUpgrade, choose, eventChoiceAvailable, finishFight, leaveEvent, leaveReward, leaveShop, newRun, nodeById, pickCard, raiseCard, reachable, rest, sitWithCard, startBurn, takeKeepsake, travel, type Run } from '../src/engine/run';
+import { endTurn, hangUp, pickUp } from '../src/engine/fight';
+import { buy, canUpgrade, choose, eventChoiceAvailable, finishFight, leaveEvent, leaveReward, leaveShop, newRun, nodeById, pickCard, raiseCard, reachable, readCards, rest, sitWithCard, startBurn, takeKeepsake, travel, type Run } from '../src/engine/run';
+import type { Fight } from '../src/engine/types';
 import { card } from '../src/content/cards';
 import { event as eventDef } from '../src/content/events';
 
 const N = Number(process.argv[2] ?? 100);
+const NIGHT = process.argv[3] ?? 'night1';
+const CALLS = process.argv[4] !== 'nocalls';
+
+// where the bot likes each Major Arcana: past, present, future
+const PLACE: Record<string, number[]> = {
+  magician: [2, 3, 3],
+  priestess: [1, 2, 2],
+  wheel: [1, 2, 2],
+  star: [1, 2, 3],
+  tower: [1, 3, 4],
+  moon: [1, 3, 3],
+  death: [1, 2, 3],
+  judgement: [2, 2, 2],
+  world: [2, 3, 3],
+  devil: [1, 1, 3],
+};
+function arrange(cards: string[]): string[] {
+  const perms = (xs: string[]): string[][] => (xs.length <= 1 ? [xs] : xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p])));
+  let best = cards;
+  let bestScore = -1;
+  for (const p of perms(cards)) {
+    const sc = p.reduce((a, id, i) => a + (PLACE[id]?.[i] ?? 1), 0);
+    if (sc > bestScore) [best, bestScore] = [p, sc];
+  }
+  return best;
+}
+// Ja'Monte's phone: pick up while there's Nerve to spare, hang up when it gets thin
+function phone(f: Fight) {
+  if (!f.call || !CALLS) return;
+  const r = f.r[0];
+  if (f.call.on && r.nerve < r.maxNerve * 0.3) hangUp(f);
+  if (f.call.ringing && r.nerve > r.maxNerve * 0.45) pickUp(f);
+}
+const stat = { calls: 0, paid: 0, fights: 0 };
 const value = (def: string, up?: boolean) => {
   const d = card(def);
   if (d.kind === 'curse') return -10;
@@ -16,7 +51,7 @@ const value = (def: string, up?: boolean) => {
 };
 
 function play(seed: number) {
-  const run: Run = newRun(seed);
+  const run: Run = newRun(seed, NIGHT);
   let steps = 0;
   let bossNerve = -1;
   while (steps++ < 400) {
@@ -31,15 +66,21 @@ function play(seed: number) {
         travel(run, next.id);
         break;
       }
+      case 'reading':
+        readCards(run, arrange(run.reading!.cards));
+        break;
       case 'fight': {
         const f = run.fight!;
         let g = 0;
         while (!f.over && g++ < 60) {
+          phone(f);
           greedyTurn(f, 0);
           if (f.over) break;
           endTurn(f);
         }
         if (!f.over) f.over = 'lost';
+        stat.fights++;
+        stat.paid += f.call?.paid ?? 0;
         finishFight(run);
         break;
       }
@@ -53,7 +94,7 @@ function play(seed: number) {
       }
       case 'shop': {
         const s = run.shop!;
-        const order = s.items.map((it, i) => ({ it, i })).filter((x) => !x.it.sold).sort((a, b) => (b.it.kind === 'keepsake' ? 6 : value(b.it.id)) - (a.it.kind === 'keepsake' ? 6 : value(a.it.id)));
+        const order = s.items.map((it, i) => ({ it, i })).filter((x) => !x.it.sold).sort((a, b) => (b.it.kind === 'card' ? value(b.it.id) : 6) - (a.it.kind === 'card' ? value(a.it.id) : 6));
         for (const { it, i } of order) if (run.cash >= it.price) buy(run, i);
         if (!s.burned && run.cash >= s.burn) {
           startBurn(run);
@@ -106,3 +147,4 @@ console.log(`${N} nights in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
 console.log(`won ${Math.round((won / N) * 100)}% | reached the boss ${Math.round((reachedBoss.length / N) * 100)}% with ${(reachedBoss.reduce((a, r) => a + r.bossNerve, 0) / Math.max(1, reachedBoss.length)).toFixed(1)} Nerve on average | boss beaten ${Math.round((won / Math.max(1, reachedBoss.length)) * 100)}% of the time`);
 console.log('died at row:', [...diedAt.entries()].sort((a, b) => a[0] - b[0]).map(([r, n]) => `${r}:${n}`).join(' '));
 console.log(`final deck ${(res.reduce((a, r) => a + r.deck, 0) / N).toFixed(1)} cards, raised ${(res.reduce((a, r) => a + r.raised, 0) / N).toFixed(1)}, keepsakes ${(res.reduce((a, r) => a + r.keepsakes, 0) / N).toFixed(1)}`);
+if (stat.paid) console.log(`the line paid $${(stat.paid / stat.fights).toFixed(1)} a fight`);

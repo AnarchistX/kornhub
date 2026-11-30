@@ -11,19 +11,45 @@ export interface Place {
 
 export interface NightDef {
   id: string;
+  n: number; // Night 1, Night 2...
+  act: number;
+  date: string; // as the caption would put it
   title: string;
-  hero: string;
+  hero: string; // the reader's card id
+  reader: string; // what the story calls them
   start: number; // minutes after midnight the night starts (negative: before midnight)
   step: number; // minutes per stop
+  nerve: number;
+  cash: number;
+  elite: string; // the rival reader (foe id)
+  boss: string; // what's waiting at the end of the line (foe id)
+  phones: string[]; // payphone events this night can ring with
+  seances: string[];
+  /** Ja'Monte: the Major Arcana he starts the night holding, and who calls him mid-fight. */
+  tarot?: string[];
+  callers?: string[];
+  sight?: boolean;
+  /** A scene that plays the first time you reach a row (Night 2: the call at 3 a.m.). */
+  interlude?: { row: number; story: string };
   rows: { kinds: NodeKind[]; places: Place[] }[];
 }
 
 export const NIGHT1: NightDef = {
   id: 'night1',
+  n: 1,
+  act: 1,
+  date: 'Thursday, December 9, 1993',
   title: 'Last Train Home',
   hero: 'kaz',
+  reader: 'Kaz',
   start: -30,
   step: 50,
+  nerve: 40,
+  cash: 25,
+  elite: 'hennessy',
+  boss: 'butcher',
+  phones: ['mother', 'hot-dog', 'brother-lyle', 'pork-bellies', 'commuter', 'voter'],
+  seances: ['grandma', 'priest'],
   rows: [
     { kinds: ['fight'], places: [{ name: 'The Board of Trade', foe: 'basement' }] },
     {

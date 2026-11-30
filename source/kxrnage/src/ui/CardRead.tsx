@@ -1,7 +1,7 @@
 // A card held up close enough to read: big, every keyword spelled out, what an upgrade would
 // change, and what you can do with it. Wherever a card is a choice (a reward, the botánica, the
 // fire, sitting with one), a tap opens this first and the choice is made from here.
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { card } from '../content/cards';
 import type { Kw } from '../engine/types';
@@ -38,7 +38,23 @@ export function upgradeChanges(def: string): string[] {
   return out;
 }
 
-export function CardRead({ card: c, changes, actions, onClose }: { card: ReadProps; changes?: string[]; actions?: ReadAction[]; onClose: () => void }) {
+export function CardRead({
+  card: c,
+  face,
+  notes,
+  changes,
+  actions,
+  backLabel = 'Back',
+  onClose,
+}: {
+  card: ReadProps;
+  face?: ReactNode; // something else to hold up (a tarot card)
+  notes?: ReactNode;
+  changes?: string[];
+  actions?: ReadAction[];
+  backLabel?: string;
+  onClose: () => void;
+}) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -49,15 +65,15 @@ export function CardRead({ card: c, changes, actions, onClose }: { card: ReadPro
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
   }, [onClose]);
-  const d = card(c.def);
-  const kws: Kw[] = [...(d.kw ?? []), ...(c.up ? (d.up?.kw ?? []) : [])];
+  const d = face ? null : card(c.def);
+  const kws: Kw[] = d ? [...(d.kw ?? []), ...(c.up ? (d.up?.kw ?? []) : [])] : [];
   const choosing = !!actions?.length;
   // drawn on the page itself, not inside the screen that opened it: a screen that is sliding or
   // rising in would otherwise hold it inside its own box
   return createPortal(
-    <div className={`zoom${choosing ? ' choosing' : ''}`} onClick={onClose} role="dialog" aria-label={d.name}>
+    <div className={`zoom${choosing ? ' choosing' : ''}`} onClick={onClose} role="dialog" aria-label={d?.name ?? 'A card'}>
       <div className="zoom-card" onClick={choosing ? (e) => e.stopPropagation() : undefined}>
-        <CardFace def={c.def} up={c.up} raised={c.raised} power={c.power} hold={c.hold} maxHold={c.maxHold} />
+        {face ?? <CardFace def={c.def} up={c.up} raised={c.raised} power={c.power} hold={c.hold} maxHold={c.maxHold} />}
       </div>
       <div className="zoom-notes" onClick={choosing ? (e) => e.stopPropagation() : undefined}>
         {!!changes?.length && (
@@ -73,7 +89,8 @@ export function CardRead({ card: c, changes, actions, onClose }: { card: ReadPro
             <b>{KW_TEXT[k][0]}</b> {KW_TEXT[k][1]}
           </p>
         ))}
-        {(d.feed ?? 0) > 0 && (
+        {notes}
+        {d && (d.feed ?? 0) > 0 && (
           <p>
             <b>Feed {d.feed}</b> Eats that many corpses from the lane it’s played into.
           </p>
@@ -81,7 +98,7 @@ export function CardRead({ card: c, changes, actions, onClose }: { card: ReadPro
         {choosing ? (
           <div className="zoom-actions">
             <button className="btn" onClick={onClose}>
-              Back
+              {backLabel}
             </button>
             {actions!.map((a) => (
               <button key={a.label} className={`btn${a.primary ? ' primary' : ''}`} disabled={a.disabled} onClick={a.onClick} autoFocus={a.primary && !a.disabled}>

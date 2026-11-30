@@ -75,7 +75,7 @@ function burst(dur: number, peak: number, filter: BiquadFilterType, freq: number
   s.stop(t + dur + 0.05);
 }
 
-export type Sfx = 'tap' | 'place' | 'rite' | 'strike' | 'hit' | 'hurt' | 'death' | 'cash' | 'turn' | 'end' | 'win' | 'lose' | 'raise' | 'buy' | 'page' | 'travel' | 'tv' | 'heart' | 'whisper' | 'note' | 'title';
+export type Sfx = 'tap' | 'place' | 'rite' | 'strike' | 'hit' | 'hurt' | 'death' | 'cash' | 'turn' | 'end' | 'win' | 'lose' | 'raise' | 'buy' | 'page' | 'travel' | 'tv' | 'heart' | 'whisper' | 'note' | 'title' | 'ring' | 'hangup';
 
 export function sfx(name: Sfx) {
   if (!audio() || volume <= 0) return;
@@ -160,6 +160,18 @@ export function sfx(name: Sfx) {
       // an index card slid out of the box
       burst(0.18, 0.09, 'bandpass', 3200, 0, 0.8, 1400);
       tone(880, 0.5, 0.025, 'sine', 0.05);
+      break;
+    case 'ring':
+      // an old desk phone: two short rings of the bell
+      for (const start of [0, 0.42])
+        for (let i = 0; i < 10; i++) {
+          tone(i % 2 ? 1180 : 960, 0.028, 0.045, 'square', start + i * 0.032);
+          tone(2360, 0.02, 0.012, 'sine', start + i * 0.032);
+        }
+      break;
+    case 'hangup':
+      burst(0.06, 0.16, 'lowpass', 1400);
+      tone(140, 0.08, 0.08, 'triangle', 0.01);
       break;
     case 'title':
       // the title card: a low bell under a door slam

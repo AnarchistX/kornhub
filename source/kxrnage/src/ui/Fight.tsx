@@ -4,7 +4,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { card } from '../content/cards';
 import { foe as foeDef } from '../content/foes';
 import { keepsake } from '../content/keepsakes';
-import { canPlay, choices, costOf, endTurn, findUnit, isRevealed, play, units, view, type Choice } from '../engine/fight';
+import { canPlay, choices, costOf, endTurn, findUnit, hangUp, isRevealed, linePrice, pickUp, play, units, view, type Choice } from '../engine/fight';
+import { caller } from '../content/callers';
+import { POSITIONS, tarot } from '../content/tarot';
+import { TarotArt } from './TarotFace';
+import { createPortal } from 'react-dom';
 import type { Fight as FightState, FightEvent, Inst, Side, UnitView, View } from '../engine/types';
 import { finishFight, nodeById, type Run } from '../engine/run';
 import { themeFor, type Theme } from '../art/city';
@@ -13,12 +17,15 @@ import { TIPS, type Tip } from '../content/tips';
 import type { LessonStep } from '../content/lesson';
 import { CardFace, Engraving, KW_TEXT } from './CardFace';
 import { CardRead } from './CardRead';
+import { CallerFace } from './CallerFace';
 import { City } from './City';
-import { ALL_TIPS, Coach, type Note } from './Coach';
+import { ALL_TIPS, Coach, verbed, type Note } from './Coach';
 import { sfx } from '../audio/sfx';
 import { clockAt } from '../engine/run';
 
 const DUR: Partial<Record<FightEvent['t'], number>> = {
+  call: 600,
+  spread: 1100,
   turn: 650,
   draw: 140,
   play: 420,
@@ -142,6 +149,16 @@ export function Fight({
         return `${nameOf(e.uid)} gets back up.`;
       case 'say':
         return e.text;
+      case 'spread':
+        return e.text;
+      case 'call': {
+        const k = caller(e.caller);
+        if (e.what === 'ring') return `The phone rings: ${k.name}.`;
+        if (e.what === 'up') return `You pick up. ${k.name}: “${k.says}”`;
+        if (e.what === 'tick') return `${k.name}, on the line: ${k.gift}${e.nerve ? ` −${e.nerve} Nerve.` : ''}${e.cash ? ` +$${e.cash}.` : ''}`;
+        if (e.what === 'down') return `You hang up on ${k.name}.`;
+        return `Missed call: ${k.name}.`;
+      }
       case 'cash':
         return Math.abs(e.n) >= 3 ? `${e.n > 0 ? '+' : '−'}$${Math.abs(e.n)}.` : null;
       case 'end':
@@ -240,6 +257,29 @@ export function Fight({
           setAnim({ say: e.text });
           await wait(d);
           break;
+        case 'spread':
+          setShown(e.view!);
+          sfx('rite');
+          setAnim({ say: e.text });
+          await wait(d);
+          break;
+        case 'call': {
+          setShown(e.view!);
+          const k = caller(e.caller);
+          if (e.what === 'ring') {
+            sfx('ring');
+            setAnim({ say: `The phone is ringing: ${k.name}.` });
+            await wait(d + 300);
+          } else if (e.what === 'up') {
+            sfx('tap');
+            setAnim({ say: `${k.name}: “${k.says}”` });
+            await wait(d + 700);
+          } else if (e.what === 'down') {
+            sfx('hangup');
+            await wait(150);
+          } else if (e.what === 'tick') await wait(150);
+          break;
+        }
         case 'end':
           setShown(e.view!);
           sfx(e.result === 'won' ? 'win' : 'lose');
@@ -293,6 +333,14 @@ export function Fight({
       return { id: step.id, text: step.text, mode: d ? 'do' : 'read', focus: step.focus, anatomy: step.anatomy, doText };
     }
     const t = ((): Tip | null => {
+      if (f.hero === 'jamonte') {
+        if (!has('sight') && f.plan.some((p) => !p.rite)) return TIPS.sight;
+        if (!has('call') && f.call?.ringing) return TIPS.call;
+        if (!has('chute') && f.foe === 'castle') return TIPS.chute;
+        if (!has('rite') && f.r[0].hand.some((h) => card(h.def).kind === 'rite' && canPlay(f, 0, h.iid))) return TIPS.rite;
+        if (!has('corpse') && f.lanes.some((l) => l.corpses > 0)) return TIPS.corpse;
+        return null;
+      }
       if (!has('intro')) return TIPS.intro;
       if (!has('table')) return TIPS.table;
       if (!has('place') && canPlaceDead) return TIPS.place;
@@ -375,6 +423,25 @@ export function Fight({
     sfx('page');
     onChange();
   };
+
+  // Ja'Monte's phone: pick up a ringing line, hang up on whoever's on it
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const [readingOpen, setReadingOpen] = useState(false);
+  const elder = f.hero === 'jamonte' ? 'Nana' : 'Grandma';
+  const canPhone = !busy && !f.over && !splash && !blocked && f.side === 0 && !!(f.call?.ringing || f.call?.on);
+  const lineAct = (fn: typeof pickUp) => {
+    const before = JSON.stringify(f);
+    const events = fn(f);
+    setPhoneOpen(false);
+    if (!events.length) return;
+    history.current.push(before);
+    setSel(null);
+    setHint(null);
+    push(events);
+  };
+  useEffect(() => {
+    if (!canPhone) setPhoneOpen(false);
+  }, [canPhone]);
 
   const canAsk = !busy && !f.over && !splash && askOk;
   const ask = () => {
@@ -745,6 +812,19 @@ export function Fight({
           <span className="lbl">Cash</span>
           <span className="amber">${shown.cash}</span>
         </div>
+        {f.call && (
+          <div className={`side-row line-row${f.call.ringing ? ' ringing' : ''}`}>
+            <span className="lbl">The line</span>
+            <span>
+              {f.call.on
+                ? `${caller(f.call.on).name} · −${linePrice(f, f.call.on)} Nerve, +$${caller(f.call.on).wage} a turn`
+                : f.call.ringing
+                  ? `Ringing: ${caller(f.call.ringing).name}`
+                  : 'Free'}
+            </span>
+          </div>
+        )}
+        {f.spread && <SpreadList f={f} compact />}
         <div className="side-row">
           <span className="lbl">Deck · discard</span>
           <span>
@@ -831,8 +911,41 @@ export function Fight({
                 <path d="M5.5 6 Q5.5 3 8 3 Q10.5 3 10.5 5.5 Q10.5 7 9 7.8 Q8 8.4 8 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                 <circle cx="8" cy="12.8" r="1.1" fill="currentColor" />
               </svg>
-              <span>Ask Grandma</span>
+              <span>Ask {elder}</span>
             </button>
+            {f.call && (
+              <button
+                className={`phone-btn${f.call.ringing ? ' ringing' : f.call.on ? ' on' : ''}`}
+                disabled={!canPhone}
+                onClick={() => {
+                  sfx('tap');
+                  setPhoneOpen(true);
+                }}
+                title={f.call.ringing ? `${caller(f.call.ringing).name} is calling` : f.call.on ? `On the line: ${caller(f.call.on).name}` : 'The line is free'}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden>
+                  <path d="M4.5 2.5 L6.5 2.5 L7.5 5.5 L6 6.5 Q7 9 9.5 10 L10.5 8.5 L13.5 9.5 L13.5 11.5 Q13.5 13.5 11.5 13.5 Q3 13 2.5 4.5 Q2.5 2.5 4.5 2.5 Z" fill="currentColor" />
+                </svg>
+                <span>{f.call.ringing ? 'Ringing' : f.call.on ? 'On the line' : 'Line free'}</span>
+              </button>
+            )}
+            {f.spread && (
+              <button
+                className="reading-btn"
+                onClick={() => {
+                  sfx('tap');
+                  setReadingOpen(true);
+                }}
+                title="Your reading for this fight"
+              >
+                <svg viewBox="0 0 16 16" aria-hidden>
+                  <rect x="1.5" y="4" width="4" height="8" rx="0.8" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                  <rect x="6" y="3" width="4" height="10" rx="0.8" fill="currentColor" />
+                  <rect x="10.5" y="4" width="4" height="8" rx="0.8" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                </svg>
+                <span>Reading</span>
+              </button>
+            )}
           </div>
           <div className="end-wrap">
             {pv && !splash && (pv.lethal || pv.win) && <span className={`end-warn${pv.lethal ? ' lethal' : ' win'}`}>{pv.lethal ? 'This kills you' : 'This finishes them'}</span>}
@@ -909,6 +1022,23 @@ export function Fight({
       )}
 
       {zoom && <CardRead card={zoom} onClose={closeZoom} />}
+      {phoneOpen && f.call && (f.call.ringing || f.call.on) && (
+        <CardRead
+          card={{ def: 'runner' }}
+          face={<CallerFace id={(f.call.ringing ?? f.call.on)!} />}
+          notes={
+            <p>
+              <b>Every turn on the line</b> {caller((f.call.ringing ?? f.call.on)!).gift} You lose {linePrice(f, (f.call.ringing ?? f.call.on)!)} Nerve
+              {(f.call.ringing ?? f.call.on) === 'breather' ? '' : ' (never your last)'}, and the line pays you ${caller((f.call.ringing ?? f.call.on)!).wage}.
+              {f.call.ringing && f.call.on ? ` Picking up hangs up on ${caller(f.call.on).name}.` : ''}
+            </p>
+          }
+          backLabel={f.call.ringing ? 'Let it ring' : 'Stay on the line'}
+          onClose={() => setPhoneOpen(false)}
+          actions={f.call.ringing ? [{ label: 'Pick up', primary: true, onClick: () => lineAct(pickUp) }] : [{ label: 'Hang up', onClick: () => lineAct(hangUp) }]}
+        />
+      )}
+      {readingOpen && f.spread && <SpreadOverlay f={f} onClose={() => setReadingOpen(false)} />}
 
       {hover && !zoom && note?.mode !== 'read' && !splash && !(hover.from === 'hand' && sel !== null) && <HoverCard h={hover} />}
 
@@ -921,6 +1051,7 @@ export function Fight({
 
       {hint ? (
         <Coach
+          elder={elder}
           note={{ id: 'hint', text: hint.text, mode: 'hint', focus: hint.iid !== undefined ? [`iid:${hint.iid}`, ...(hint.ch?.uid !== undefined ? [`uid:${hint.ch.uid}`] : hint.ch?.rank !== undefined ? [`space:${hint.ch.lane}-0-${hint.ch.rank}`] : hint.ch?.lane !== undefined ? [`lane:${hint.ch.lane}`] : [])] : ['end'] }}
           hidden={!!zoom || busy}
           onGot={() => setHint(null)}
@@ -928,8 +1059,9 @@ export function Fight({
         />
       ) : (
         <Coach
+          elder={elder}
           note={note}
-          hidden={!!zoom || (note?.mode === 'do' && sel !== null)}
+          hidden={!!zoom || phoneOpen || readingOpen || (note?.mode === 'do' && sel !== null)}
           onGot={advance}
           onSkip={lesson ? onSkipLesson : skipNotes}
           skipLabel={lesson ? 'Skip the lesson' : 'Skip her notes'}
@@ -1030,5 +1162,54 @@ function HoverCard({ h }: { h: Hover }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Where each card of the reading stands: done, every turn, or how many turns until it lands. */
+function spreadState(f: FightState, i: number): string {
+  const t = f.r[0].turns;
+  if (i === 0) return 'done';
+  if (i === 1) return 'every turn';
+  return t >= 4 ? 'done' : t === 3 ? 'next turn' : `in ${4 - t} turns`;
+}
+
+function SpreadList({ f, compact }: { f: FightState; compact?: boolean }) {
+  return (
+    <div className={`side-spread${compact ? ' compact' : ''}`}>
+      <span className="lbl">The reading</span>
+      {f.spread!.map((id, i) => {
+        const t = tarot(id);
+        const rd = [t.past, t.present, t.future][i];
+        const st = spreadState(f, i);
+        return (
+          <div key={i} className={`ss-row${st === 'done' ? ' done' : ''}`}>
+            <div className="ss-art">
+              <TarotArt id={id} />
+            </div>
+            <div className="ss-body">
+              <div className="ss-head">
+                <b>{POSITIONS[i]}</b> · {t.name} <small>{st}</small>
+              </div>
+              <div className="ss-text">{rd.text}</div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function SpreadOverlay({ f, onClose }: { f: FightState; onClose: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    addEventListener('keydown', k);
+    return () => removeEventListener('keydown', k);
+  }, [onClose]);
+  return createPortal(
+    <div className="zoom spread-overlay" onClick={onClose} role="dialog" aria-label="Your reading">
+      <SpreadList f={f} />
+      <p className="close">{verbed('Tap to close')}</p>
+    </div>,
+    document.body,
   );
 }

@@ -3,7 +3,7 @@
 // different rates with the pointer or the phone's tilt, plus a live layer for snow, the El,
 // flickering neon and sodium light.
 
-export type Theme = 'loop' | 'river' | 'under' | 'yards' | 'office' | 'room' | 'el' | 'market' | 'diner' | 'botanica' | 'church';
+export type Theme = 'loop' | 'river' | 'under' | 'yards' | 'office' | 'room' | 'el' | 'market' | 'diner' | 'botanica' | 'church' | 'hotline' | 'street63' | 'post';
 
 export const W = 320;
 export const H = 180;
@@ -139,24 +139,43 @@ function skyline(theme: Theme, seed: number) {
 
   const [far, gf] = canvas();
   const base = theme === 'river' ? 118 : 128;
-  for (let x = -4; x < W; ) {
-    const w = 8 + Math.floor(r() * 16);
-    const h = 18 + Math.floor(r() * 44);
-    gf.fillStyle = C.far;
-    gf.fillRect(x, base - h, w, h);
-    if (r() < 0.25) gf.fillRect(x + 2, base - h - 4, w - 4, 4);
-    windows(gf, r, x, base - h, w, h, 0.22, [C.farLit, C.amber, C.farLit]);
-    x += w + Math.floor(r() * 3);
+  const low = theme === 'street63' || theme === 'post';
+  if (low) {
+    // Englewood: bungalows and two-flats, and downtown seven miles north, very small
+    for (let x = -4; x < W; ) {
+      const w = 10 + Math.floor(r() * 14);
+      const h = 6 + Math.floor(r() * 12);
+      gf.fillStyle = C.far;
+      gf.fillRect(x, base - h, w, h);
+      if (r() < 0.5) {
+        // a pitched roof
+        for (let k = 0; k < Math.floor(w / 2); k++) gf.fillRect(x + k, base - h - Math.min(k, w - k), 1, 1);
+      }
+      windows(gf, r, x, base - h, w, h, 0.12, [C.amber, C.farLit]);
+      x += w + 1 + Math.floor(r() * 4);
+    }
+    sears(gf, 262, base - 6, 0.42);
+    hancock(gf, 236, base - 6, 0.36);
+  } else {
+    for (let x = -4; x < W; ) {
+      const w = 8 + Math.floor(r() * 16);
+      const h = 18 + Math.floor(r() * 44);
+      gf.fillStyle = C.far;
+      gf.fillRect(x, base - h, w, h);
+      if (r() < 0.25) gf.fillRect(x + 2, base - h - 4, w - 4, 4);
+      windows(gf, r, x, base - h, w, h, 0.22, [C.farLit, C.amber, C.farLit]);
+      x += w + Math.floor(r() * 3);
+    }
+    sears(gf, 148, base, 1);
+    hancock(gf, 210, base, 0.9);
+    windows(gf, r, 148, base - 70, 18, 70, 0.3, [C.farLit, C.amber]);
   }
-  sears(gf, 148, base, 1);
-  hancock(gf, 210, base, 0.9);
-  windows(gf, r, 148, base - 70, 18, 70, 0.3, [C.farLit, C.amber]);
 
   const [mid, gm] = canvas();
   const mbase = theme === 'river' ? 124 : 146;
   for (let x = -6; x < W; ) {
     const w = 14 + Math.floor(r() * 22);
-    const h = 26 + Math.floor(r() * 40);
+    const h = low ? 16 + Math.floor(r() * 16) : 26 + Math.floor(r() * 40);
     gm.fillStyle = C.mid;
     gm.fillRect(x, mbase - h, w, h);
     // water towers on the old ones
@@ -170,7 +189,7 @@ function skyline(theme: Theme, seed: number) {
     x += w + 1 + Math.floor(r() * 4);
   }
   // a neon sign or two
-  const signs = theme === 'river' ? [] : [
+  const signs = theme === 'river' ? [] : low ? STREET63_SIGNS(mbase) : [
     [32, mbase - 40, 'HOTEL'],
     [244, mbase - 34, 'LIQUORS'],
   ];
@@ -181,6 +200,14 @@ function skyline(theme: Theme, seed: number) {
   }
   return { sky, far, mid, base, mbase };
 }
+
+/** 63rd Street's neon: the currency exchange, a liquor store, chicken, the beauty supply. */
+const STREET63_SIGNS = (mbase: number): [number, number, string][] => [
+  [14, mbase - 24, 'CURRENCY'],
+  [118, mbase - 22, 'CHICKEN'],
+  [206, mbase - 26, 'LIQUORS'],
+  [272, mbase - 20, 'BEAUTY'],
+];
 
 /** A 3×5 pixel font, enough for signs. */
 const FONT: Record<string, string[]> = {
@@ -273,6 +300,53 @@ function street(theme: Theme, seed: number, mbase: number) {
     g.fillRect(208, 136, W - 208, 1);
     g.fillRect(0, 141, 112, 1);
     g.fillRect(208, 141, W - 208, 1);
+    return near;
+  }
+  if (theme === 'post') {
+    // the post office at 63rd and Wallace, 1938: limestone, flat roof, an eagle over the door,
+    // on the lot where the doctor's hotel stood
+    g.fillStyle = '#07060a';
+    g.fillRect(0, 150, W, 30);
+    g.fillStyle = '#26221f';
+    g.fillRect(70, 98, 180, 54);
+    g.fillStyle = '#332d29';
+    g.fillRect(66, 94, 188, 6);
+    for (let x = 84; x < 240; x += 26) {
+      g.fillStyle = '#0d0b0c';
+      g.fillRect(x, 110, 12, 22);
+      g.fillStyle = C.amber;
+      g.globalAlpha = 0.18 + r() * 0.3;
+      g.fillRect(x + 1, 111, 10, 20);
+      g.globalAlpha = 1;
+    }
+    // the door, and the eagle
+    g.fillStyle = '#0a0809';
+    g.fillRect(150, 122, 20, 30);
+    g.fillStyle = C.bone;
+    g.fillRect(155, 102, 10, 3);
+    g.fillRect(151, 101, 4, 2);
+    g.fillRect(165, 101, 4, 2);
+    g.fillRect(159, 105, 2, 3);
+    pixelText(g, 'POST OFFICE', 138, 140 - 26, C.bone);
+    // the flagpole, and something red that isn't a flag
+    g.fillStyle = '#0e0d12';
+    g.fillRect(262, 70, 1, 82);
+    g.fillStyle = C.red;
+    g.fillRect(263, 71, 8, 5);
+    // snow on the steps and the curb
+    g.fillStyle = '#9a98a8';
+    for (let x = 0; x < W; x++) {
+      const h = 2 + Math.floor(Math.sin(x * 0.11) * 1.5 + r() * 2);
+      g.fillRect(x, 150 - h, 1, h);
+    }
+    // a mail truck, early
+    g.fillStyle = '#1c1c22';
+    g.fillRect(14, 132, 34, 18);
+    g.fillRect(48, 138, 10, 12);
+    g.fillStyle = C.red;
+    g.fillRect(16, 140, 30, 2);
+    g.fillStyle = C.sodium;
+    g.fillRect(56, 141, 2, 2);
     return near;
   }
   if (theme === 'under') {
@@ -430,6 +504,52 @@ function interior(theme: Theme, seed: number): HTMLCanvasElement[] {
     pixelText(g2, '24 HOURS', 34, 30, C.red);
     return [back, front];
   }
+  if (theme === 'hotline') {
+    dither(g, 0, 0, W, H, '#0a0810', '#170f1b', 5);
+    // the storefront window onto Western Avenue: across the street, sodium light on the snow
+    g.fillStyle = '#05050a';
+    g.fillRect(16, 14, 288, 76);
+    dither(g, 18, 16, 284, 72, C.sky0, '#2a1a26', 4);
+    g.fillStyle = C.far;
+    g.fillRect(18, 54, 284, 34);
+    windows(g, r, 18, 54, 284, 34, 0.08, [C.sodium, C.amber]);
+    g.fillStyle = '#9a98a8';
+    g.fillRect(18, 86, 284, 2);
+    g.fillStyle = '#05050a';
+    for (let x = 16; x <= 304; x += 72) g.fillRect(x, 14, 2, 76);
+    // the neon in the window, backwards from in here: ORION SEES ALL, one S dark since August
+    const neon = '#c25bff';
+    pixelText(g, 'ORION', 104, 46, neon);
+    pixelText(g, 'S', 128, 46, '#3a2047');
+    pixelText(g, 'EES ALL', 132, 46, neon);
+    g.fillStyle = neon;
+    g.globalAlpha = 0.12;
+    g.fillRect(98, 40, 66, 17);
+    g.globalAlpha = 1;
+    // the booths: partitions, desks, phones, a light on every line
+    g2.fillStyle = '#0d0b10';
+    g2.fillRect(0, 120, W, 60);
+    for (let x = 4; x < W; x += 64) {
+      g2.fillStyle = '#17141c';
+      g2.fillRect(x, 94, 3, 70);
+      g2.fillStyle = '#211c27';
+      g2.fillRect(x + 6, 114, 52, 4);
+      g2.fillStyle = '#0a090c';
+      g2.fillRect(x + 14, 108, 12, 6);
+      g2.fillRect(x + 12, 105, 16, 3);
+      g2.fillStyle = r() < 0.7 ? C.red : '#3a1012';
+      g2.fillRect(x + 32, 110, 2, 2);
+      g2.fillRect(x + 36, 110, 2, 2);
+    }
+    // the space heater
+    g2.fillStyle = '#1a1214';
+    g2.fillRect(250, 142, 22, 18);
+    g2.fillStyle = C.sodium;
+    g2.globalAlpha = 0.85;
+    for (let y = 145; y < 158; y += 3) g2.fillRect(253, y, 16, 1);
+    g2.globalAlpha = 1;
+    return [back, front];
+  }
   if (theme === 'botanica' || theme === 'church') {
     dither(g, 0, 0, W, H, '#0c0a0e', '#1c1214', 4);
     // shelves of seven-day candles
@@ -458,7 +578,7 @@ export function scene(theme: Theme, seed = 1): Scene {
   const hit = cache.get(key);
   if (hit) return hit;
   let s: Scene;
-  if (['office', 'room', 'diner', 'botanica', 'church'].includes(theme)) {
+  if (['office', 'room', 'diner', 'botanica', 'church', 'hotline'].includes(theme)) {
     s = { layers: interior(theme, seed), theme, lamps: [], elY: null, signs: [] };
   } else {
     const sk = skyline(theme, seed);
@@ -466,9 +586,17 @@ export function scene(theme: Theme, seed = 1): Scene {
     s = {
       layers: [sk.sky, sk.far, sk.mid, near],
       theme,
-      lamps: theme === 'loop' || theme === 'el' || theme === 'market' ? [30, 102, 174, 246, 318].map((x) => [x + 6, 125] as [number, number]) : [],
-      elY: theme === 'loop' || theme === 'el' || theme === 'market' ? 108 : null,
-      signs: theme === 'loop' || theme === 'el' || theme === 'market' ? [[32, sk.mbase - 40, 21], [244, sk.mbase - 34, 29]] : [],
+      lamps: theme === 'loop' || theme === 'el' || theme === 'market' || theme === 'street63' ? [30, 102, 174, 246, 318].map((x) => [x + 6, 125] as [number, number]) : [],
+      elY: theme === 'loop' || theme === 'el' || theme === 'market' || theme === 'street63' ? 108 : null,
+      signs:
+        theme === 'street63'
+          ? STREET63_SIGNS(sk.mbase).map(([x, y, t]) => [x, y, t.length * 4 + 1] as [number, number, number])
+          : theme === 'loop' || theme === 'el' || theme === 'market'
+            ? [
+                [32, sk.mbase - 40, 21],
+                [244, sk.mbase - 34, 29],
+              ]
+            : [],
     };
   }
   cache.set(key, s);
@@ -478,6 +606,10 @@ export function scene(theme: Theme, seed = 1): Scene {
 /** Which scene a place on the map looks like. */
 export function themeFor(place: string): Theme {
   const p = place.toLowerCase();
+  // Night 2: Western Avenue to Wallace
+  if (p.includes('orion')) return 'hotline';
+  if (p.includes('wallace') || p.includes('post office')) return 'post';
+  if (p.includes('63rd') || /western|hoyne|damen|wood street|marshfield|ashland|ogden|loomis|throop|racine|zodiac|morgan|peoria|union avenue|emerald|lowe|currency|englewood|sears/.test(p)) return 'street63';
   if (p.includes('wacker')) return 'under';
   if (p.includes('river') || p.includes('union station') || p.includes('canal')) return 'river';
   if (p.includes('stock yards') || p.includes('yards') || p.includes('47th')) return 'yards';

@@ -2,10 +2,12 @@
 // rewards, the botánica, the diner, payphones and séances, dawn or death). Plain data, saved after
 // every step so a night can be picked up anywhere.
 import { ARCANA, card, SHOP_POOL, STARTER } from '../content/cards';
-import { allEvents, event as eventDef, type EventApi } from '../content/events';
+import { event as eventDef, type EventApi } from '../content/events';
 import { foe as foeDef } from '../content/foes';
 import { allKeepsakes, keepsake } from '../content/keepsakes';
-import { NIGHT1, type NightDef, type NodeKind, type Place } from '../content/night1';
+import type { NightDef, NodeKind, Place } from '../content/night1';
+import { NIGHTS } from '../content/nights';
+import { allTarot } from '../content/tarot';
 import { newFight } from './fight';
 import { mix, rng } from './rng';
 import type { Fight, Inst } from './types';
@@ -21,10 +23,10 @@ export interface MapNode {
   next: string[];
 }
 
-export type Phase = 'map' | 'fight' | 'reward' | 'shop' | 'diner' | 'event' | 'pick' | 'dawn' | 'dead';
+export type Phase = 'map' | 'reading' | 'fight' | 'reward' | 'shop' | 'diner' | 'event' | 'pick' | 'dawn' | 'dead';
 
 export interface ShopItem {
-  kind: 'card' | 'keepsake';
+  kind: 'card' | 'keepsake' | 'tarot';
   id: string;
   price: number;
   sold?: boolean;
@@ -64,10 +66,16 @@ export interface Run {
   rc: number;
   notes: string[]; // things that just happened (keepsakes and such), shown on the map
   stats: { fights: number; won: number; raised: number; spent: number; killed: number; startedAt: number };
+  /** Ja'Monte's Major Arcana: three are laid out before every fight. */
+  tarot?: string[];
+  /** The three cards drawn for the coming fight, waiting to be arranged. */
+  reading?: { foe: string; bonus: number; cards: string[] } | null;
+  /** A scene waiting to be played before the stop (the 3 a.m. call). */
+  story?: string | null;
 }
 
-const NIGHTS: Record<string, NightDef> = { night1: NIGHT1 };
-export const nightDef = (id: string) => NIGHTS[id];
+const BY_ID: Record<string, NightDef> = Object.fromEntries(NIGHTS.map((n) => [n.id, n]));
+export const nightDef = (id: string) => BY_ID[id];
 
 function r01(run: Run): number {
   return rng(mix(run.seed, 'run', run.rc++))();
@@ -92,9 +100,9 @@ export function newRun(seed: number, nightId = 'night1'): Run {
     seed,
     night: nightId,
     hero: n.hero,
-    nerve: 40,
-    maxNerve: 40,
-    cash: 25,
+    nerve: n.nerve,
+    maxNerve: n.nerve,
+    cash: n.cash,
     deck,
     iid: deck.length + 1,
     keepsakes: [],
@@ -112,6 +120,9 @@ export function newRun(seed: number, nightId = 'night1'): Run {
     rc: 0,
     notes: [],
     stats: { fights: 0, won: 0, raised: 0, spent: 0, killed: 0, startedAt: Date.now() },
+    tarot: n.tarot ? n.tarot.slice() : [],
+    reading: null,
+    story: null,
   };
   run.nodes = makeMap(run, n);
   return run;
@@ -120,29 +131,19 @@ export function newRun(seed: number, nightId = 'night1'): Run {
 function makeMap(run: Run, n: NightDef): MapNode[] {
   const nodes: MapNode[] = [];
   const rows: MapNode[][] = [];
-  const phones = shuffled(
-    run,
-    allEvents()
-      .filter((e) => e.kind === 'phone')
-      .map((e) => e.id),
-  );
-  const seances = shuffled(
-    run,
-    allEvents()
-      .filter((e) => e.kind === 'seance')
-      .map((e) => e.id),
-  );
+  const phones = shuffled(run, n.phones);
+  const seances = shuffled(run, n.seances);
   n.rows.forEach((row, r) => {
     const kinds = row.kinds.length > 1 ? shuffled(run, row.kinds) : row.kinds;
     const places = row.places.length > 1 ? shuffled(run, row.places) : row.places;
     const list: MapNode[] = kinds.map((kind, c) => {
       const place = places[c % places.length];
       const node: MapNode = { id: `r${r}c${c}`, row: r, col: c, kind, place, next: [] };
-      if (kind === 'fight') node.foe = place.foe ?? 'basement';
-      if (kind === 'elite') node.foe = 'hennessy';
-      if (kind === 'boss') node.foe = 'butcher';
-      if (kind === 'phone') node.event = phones.shift() ?? 'voter';
-      if (kind === 'seance') node.event = seances.shift() ?? 'grandma';
+      if (kind === 'fight') node.foe = place.foe ?? n.rows[0].places[0].foe;
+      if (kind === 'elite') node.foe = n.elite;
+      if (kind === 'boss') node.foe = n.boss;
+      if (kind === 'phone') node.event = phones.shift() ?? n.phones[0];
+      if (kind === 'seance') node.event = seances.shift() ?? n.seances[0];
       return node;
     });
     rows.push(list);
@@ -198,11 +199,13 @@ export function travel(run: Run, id: string) {
     const note = keepsake(k)?.arrive?.(run);
     if (note) run.notes.push(note);
   }
+  const n = nightDef(run.night);
+  if (n.interlude && node.row === n.interlude.row) run.story = n.interlude.story;
   switch (node.kind) {
     case 'fight':
     case 'elite':
     case 'boss':
-      startFight(run, node.foe!, 0);
+      beginFight(run, node.foe!, 0);
       break;
     case 'shop':
       openShop(run);
@@ -221,7 +224,25 @@ export function travel(run: Run, id: string) {
 
 // ---------------------------------------------------------------- fights
 
-export function startFight(run: Run, foe: string, bonus: number) {
+/** A fight is coming: Ja'Monte reads for it first; everyone else goes straight in. */
+export function beginFight(run: Run, foe: string, bonus: number) {
+  const tarot = run.tarot ?? [];
+  if (!tarot.length) return startFight(run, foe, bonus);
+  run.reading = { foe, bonus, cards: shuffled(run, tarot).slice(0, 3) };
+  run.phase = 'reading';
+}
+
+/** The reading is laid out (in this order: past, present, future): the fight starts. */
+export function readCards(run: Run, order: string[]) {
+  const rd = run.reading;
+  if (!rd || run.phase !== 'reading') return;
+  const same = order.length === rd.cards.length && rd.cards.every((c) => order.includes(c));
+  run.reading = null;
+  startFight(run, rd.foe, rd.bonus, same ? order : rd.cards);
+}
+
+export function startFight(run: Run, foe: string, bonus: number, spread: string[] = []) {
+  const n = nightDef(run.night);
   const { f } = newFight({
     seed: mix(run.seed, 'fight', run.path.length, run.rc++),
     hero: run.hero,
@@ -231,6 +252,9 @@ export function startFight(run: Run, foe: string, bonus: number) {
     cash: run.cash,
     keepsakes: run.keepsakes,
     foe,
+    sight: n.sight,
+    spread,
+    callers: n.callers,
   });
   run.fight = f;
   run.fightBonus = bonus;
@@ -307,17 +331,32 @@ export function leaveReward(run: Run) {
 
 const PRICE: Record<string, [number, number]> = { common: [32, 40], uncommon: [50, 60], rare: [75, 85], arcana: [110, 125] };
 
+/** What a reader's botánica stocks: their own cards, and the shared ones that suit them. */
+export function shopPool(hero: string) {
+  return SHOP_POOL.filter((d) => (d.who ? d.who === hero : d.suit !== 'pentacles' || hero === 'kaz'));
+}
+
 function openShop(run: Run) {
   const items: ShopItem[] = [];
-  const pool = (r: string) => SHOP_POOL.filter((d) => d.rarity === r && (d.suit !== 'pentacles' || run.hero === 'kaz'));
+  const pool = (r: string) => shopPool(run.hero).filter((d) => d.rarity === r);
   const pickFrom = (r: string, n: number) => shuffled(run, pool(r)).slice(0, n);
   for (const d of [...pickFrom('common', 3), ...pickFrom('uncommon', 1), ...pickFrom('rare', 1)]) {
     const [a, b] = PRICE[d.rarity];
     items.push({ kind: 'card', id: d.id, price: randInt(run, a, b) });
   }
-  if (r01(run) < 0.6) {
-    const d = shuffled(run, ARCANA)[0];
-    items.push({ kind: 'card', id: d.id, price: randInt(run, ...PRICE.arcana) });
+  const tarot = run.tarot ?? [];
+  if (run.hero === 'kaz') {
+    if (r01(run) < 0.6) {
+      const d = shuffled(run, ARCANA)[0];
+      items.push({ kind: 'card', id: d.id, price: randInt(run, ...PRICE.arcana) });
+    }
+  } else if (tarot.length) {
+    // the reader who carries the Major Arcana buys them for his spread, not his deck
+    const t = shuffled(
+      run,
+      allTarot().filter((x) => !tarot.includes(x.id)),
+    )[0];
+    if (t) items.push({ kind: 'tarot', id: t.id, price: randInt(run, 70, 85) });
   }
   for (const k of shuffled(
     run,
@@ -335,6 +374,7 @@ export function buy(run: Run, index: number) {
   run.stats.spent += it.price;
   it.sold = true;
   if (it.kind === 'card') run.deck.push({ iid: run.iid++, def: it.id });
+  else if (it.kind === 'tarot') (run.tarot ??= []).push(it.id);
   else run.keepsakes.push(it.id);
 }
 
@@ -438,6 +478,13 @@ export function choose(run: Run, index: number) {
       return true;
     },
     hasKeepsake: (id) => run.keepsakes.includes(id),
+    tarot: (id) => {
+      const t = (run.tarot ??= []);
+      if (t.includes(id)) return false;
+      t.push(id);
+      return true;
+    },
+    hasTarot: (id) => (run.tarot ?? []).includes(id),
   };
   if (ch.can && !ch.can(api)) return;
   ev.outcome = ch.do(api);
@@ -448,7 +495,7 @@ export function leaveEvent(run: Run) {
   const ev = run.event;
   if (!ev || ev.outcome === undefined) return;
   run.event = null;
-  if (ev.then === 'fight' && ev.foe) startFight(run, ev.foe, ev.bonus ?? 0);
+  if (ev.then === 'fight' && ev.foe) beginFight(run, ev.foe, ev.bonus ?? 0);
   else if (ev.then === 'pick' && ev.pickKind) {
     run.pick = { kind: ev.pickKind, from: 'event' };
     run.phase = 'pick';

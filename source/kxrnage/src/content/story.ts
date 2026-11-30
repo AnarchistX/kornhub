@@ -146,5 +146,5 @@ export const CHANNEL_NIGHT1: Spot[] = [
     lines: ['Brother Lyle has blessed Lake Michigan.', 'Personally. By phone.', 'Thirty-two ounces, $19.95.', 'Do not drink.', 'Do not not drink.'],
     tag: 'Resurrection Hour · Channel 62',
   },
-  { kind: 'bump', lines: ['night 2', 'coming soon.'] },
+  { kind: 'bump', lines: ['night 2', 'the psychic line is open.', 'orion picks up.'] },
 ];
