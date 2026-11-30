@@ -355,8 +355,8 @@ function HowTo({ onBack, notesRead, onResetNotes }: { onBack: () => void; notesR
           <b>Kaz</b> is a broker: <b>$</b> buys things at the botánica, and some of his cards cost money instead of Breath. He makes a dollar every time an enemy goes down.
         </p>
         <p className="muted">
-          On a computer, hover over any card to read it big, click a card and then where it goes, right-click to zoom. E or Space ends your turn, Z undoes, H asks Grandma, Esc puts a card back. On a phone, tap a card and then where it goes;
-          tap a card on the table to read it.
+          On a computer, hover over any card to read it big, click a card and then where it goes, right-click to zoom. E or Space ends your turn, Z undoes, H asks Grandma, Esc puts a card back. On a phone, tap a card: it grows so you can
+          read it, then tap where it goes. Tap a card on the table to read it. Wherever you choose a card (a reward, the botánica, an upgrade, the fire), it opens big first and you choose from there.
         </p>
         <p className="muted">
           The first night starts with Grandma’s lesson; you can replay it from the title. She also left notes for the first time each thing comes up.{' '}

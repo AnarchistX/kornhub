@@ -12,6 +12,7 @@ import { advise, bestPlay, preview, type Advice } from '../engine/ai';
 import { TIPS, type Tip } from '../content/tips';
 import type { LessonStep } from '../content/lesson';
 import { CardFace, Engraving, KW_TEXT } from './CardFace';
+import { CardRead } from './CardRead';
 import { City } from './City';
 import { ALL_TIPS, Coach, type Note } from './Coach';
 import { sfx } from '../audio/sfx';
@@ -106,6 +107,7 @@ export function Fight({
   const [busy, setBusy] = useState(false);
   const [sel, setSel] = useState<number | null>(null);
   const [zoom, setZoom] = useState<{ def: string; up?: boolean; raised?: boolean; power?: number; hold?: number; maxHold?: number } | null>(null);
+  const closeZoom = useCallback(() => setZoom(null), []);
   const queue = useRef<FightEvent[]>([]);
   const running = useRef(false);
   const floatKey = useRef(1);
@@ -906,26 +908,7 @@ export function Fight({
         </div>
       )}
 
-      {zoom && (
-        <div className="zoom" onClick={() => setZoom(null)}>
-          <div className="zoom-card">
-            <CardFace {...zoom} />
-          </div>
-          <div className="zoom-notes">
-            {(card(zoom.def).kw ?? []).map((k) => (
-              <p key={k}>
-                <b>{KW_TEXT[k][0]}</b> {KW_TEXT[k][1]}
-              </p>
-            ))}
-            {(card(zoom.def).feed ?? 0) > 0 && (
-              <p>
-                <b>Feed {card(zoom.def).feed}</b> Eats that many corpses from the lane it’s played into.
-              </p>
-            )}
-            <p className="close">Tap to close</p>
-          </div>
-        </div>
-      )}
+      {zoom && <CardRead card={zoom} onClose={closeZoom} />}
 
       {hover && !zoom && note?.mode !== 'read' && !splash && !(hover.from === 'hand' && sel !== null) && <HoverCard h={hover} />}
 

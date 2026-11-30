@@ -172,9 +172,21 @@ strike, death and raise sounds.
   so nothing is cut off.
 - On a phone or tablet the card you pick up grows (round 4): as far as the room above the hand
   allows, up to about 200px across, while most of your back row stays in sight (Fight.tsx `lift`).
-  Grown, it hides the italic flavor line so the rules can be bigger (6.6cqw, 6 for long ones, 7.6
-  for short ones), unless the flavor is all it says. It takes taps itself, so tapping it puts it
-  back (or plays a rite that needs no aim) and never falls through to End turn. That's about 12px
-  of rules on a phone, against 6 before. Every card fits at every size (checked at 80 and 98px).
+  It takes taps itself, so tapping it puts it back (or plays a rite that needs no aim) and never
+  falls through to End turn.
+- Grown, it becomes a reading card (round 5): the engraving shrinks to the middle (56% wide), the
+  italic flavor line steps aside unless it's all the card says, and the rules get the room: 9cqw,
+  8.2 for long ones, 10 for short ones (CardFace's `brief` and `dense`). About 15-16px of rules on
+  a phone, against 6 in the hand. Every card fits with room to spare (fullest box 80%, checked at
+  80 and 98px wide).
+- Read before you choose (round 5, CardRead.tsx): anywhere a card is a choice, a tap opens it big
+  first, with its keywords spelled out, and the choice is made there: raise it (reward), buy it
+  (the botánica; a card you can't afford can still be read), burn it, upgrade it (with what the
+  upgrade changes listed: cost, power, hold, keywords, and the old words), or just read it (your
+  deck, the fight's Read and a tap on the table). It's drawn on the page itself (a portal), so a
+  screen that's animating can't trap it, and it sizes the card to the screen's height so the
+  buttons always fit (about 15px rules on a phone, 17px on a desktop).
+- Dev server only: `?nerve=999` (big Nerve), `?autoplay` (the bot plays your turns), `?channel`
+  (the late-night channel), `?sheet` (every card on one page).
 - Dev server only: `?nerve=999` (big Nerve), `?autoplay` (the bot plays your turns), `?channel`
   (the late-night channel), `?sheet` (every card on one page).

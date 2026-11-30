@@ -510,6 +510,9 @@ button:disabled {
 .shop-item.poor .price {
   color: var(--bone3);
 }
+.shop-item.poor .kcard {
+  filter: brightness(0.6) saturate(0.6);
+}
 .shop-item:not(:disabled):hover {
   transform: translateY(-3px);
 }
@@ -522,26 +525,8 @@ button:disabled {
 .deck-card {
   transition: transform 0.15s;
 }
-.deck-card.chosen {
-  outline: 3px solid var(--red);
-  outline-offset: 2px;
-  transform: translateY(-4px);
-}
 .deck-card:disabled {
   opacity: 0.3;
-}
-.pick-compare {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-.pick-compare .kcard {
-  width: min(170px, 40vw);
-}
-.pick-compare .arrow {
-  font-size: 30px;
-  color: var(--red);
 }
 .overlay {
   position: fixed;
@@ -553,7 +538,7 @@ button:disabled {
   justify-content: center;
   padding: 12px;
 }
-.overlay .close {
+.overlay .btn.close {
   position: absolute;
   right: 14px;
   top: 14px;
@@ -1352,27 +1337,35 @@ g.stop.k-boss .disc {
     0 20px 40px rgba(0, 0, 0, 0.8);
   filter: none;
 }
-/* grown to be read (phones and tablets): the italic flavor line steps aside so the rules can be
-   bigger. It takes taps too, so a tap on it plays a rite that needs no aim, or puts the card back,
-   and never falls through to whatever it covers (End turn, say) */
+/* grown to be read (phones and tablets), it turns into a reading card: the engraving shrinks to
+   the middle and the words get the room, about 15px of rules on a phone. The italic flavor line
+   steps aside too, unless it's all the card says. It takes taps, so a tap on it plays a rite that
+   needs no aim, or puts the card back, and never falls through to whatever it covers (End turn) */
 .hand-card.zoomed .kcard {
   pointer-events: auto;
+}
+.hand-card.zoomed .kc-art {
+  width: 56%;
+  align-self: center;
 }
 .hand-card.zoomed .kc-text p:not(.kc-flavor) ~ .kc-flavor {
   display: none;
 }
-/* a card whose only words are its flavor keeps them, a size up */
-.hand-card.zoomed .kc-flavor:only-child {
-  font-size: 5.6cqw;
-}
 .hand-card.zoomed .kc-text {
-  font-size: 6.6cqw;
+  font-size: 9cqw;
+  line-height: 1.12;
 }
 .hand-card.zoomed .kc-text.dense {
-  font-size: 6cqw;
+  font-size: 8.2cqw;
 }
 .hand-card.zoomed .kc-text.brief {
-  font-size: 7.6cqw;
+  font-size: 10cqw;
+}
+.hand-card.zoomed .kc-flavor:only-child {
+  font-size: 8.4cqw;
+}
+.hand-card.zoomed .kc-type {
+  font-size: 5.4cqw;
 }
 @media (hover: hover) {
   .hand-card:hover {
@@ -1504,16 +1497,52 @@ g.stop.k-boss .disc {
   position: fixed;
   inset: 0;
   z-index: 45;
-  background: rgba(5, 4, 6, 0.86);
+  background: rgba(5, 4, 6, 0.94);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 14px;
-  padding: 16px;
+  padding: calc(16px + var(--safe-t)) 16px calc(16px + var(--safe-b));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: fade 0.15s;
+}
+/* centred when it fits, scrolls from the top when it doesn't */
+.zoom > :first-child {
+  margin-top: auto;
+}
+.zoom > :last-child {
+  margin-bottom: auto;
 }
 .zoom-card {
+  flex: none;
   width: min(300px, 76vw);
+  width: min(300px, 76vw, calc(60dvh / 1.4));
+}
+.zoom.choosing .zoom-card {
+  width: min(300px, 76vw, calc(54dvh / 1.4));
+}
+.zoom-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.zoom-changes {
+  text-align: left;
+  border-left: 3px solid var(--amber);
+  background: rgba(240, 177, 74, 0.07);
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+.zoom-changes b {
+  display: block;
+  color: var(--amber);
+  margin-bottom: 4px;
+}
+.zoom-changes p {
+  margin: 0 0 2px;
 }
 .zoom-notes {
   max-width: 340px;

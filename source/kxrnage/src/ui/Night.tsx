@@ -1,5 +1,5 @@
 // The night between fights: the map, and every kind of stop on it.
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { card } from '../content/cards';
 import { event as eventDef } from '../content/events';
 import { foe as foeDef } from '../content/foes';
@@ -7,6 +7,8 @@ import { keepsake } from '../content/keepsakes';
 import { buy, canUpgrade, choose, clockAt, eventChoiceAvailable, leaveEvent, leaveReward, leaveShop, nightDef, nodeById, pickCard, raiseCard, reachable, rest, sitWithCard, startBurn, takeKeepsake, travel, type MapNode, type Run } from '../engine/run';
 import { themeFor } from '../art/city';
 import { Engraving, CardFace } from './CardFace';
+import { CardRead, upgradeChanges } from './CardRead';
+import { verbed } from './Coach';
 import { City } from './City';
 import { sfx } from '../audio/sfx';
 import type { Inst } from '../engine/types';
@@ -217,6 +219,8 @@ export function MapScreen({ run, onChange, onDeck }: { run: Run; onChange: () =>
 export function RewardScreen({ run, onChange }: { run: Run; onChange: () => void }) {
   const rw = run.reward!;
   const done = rw.raised !== undefined && (rw.keepsakes.length === 0 || rw.tookKeepsake !== undefined);
+  const [look, setLook] = useState<Inst | null>(null);
+  const close = useCallback(() => setLook(null), []);
   return (
     <div className="screen stop reward">
       <City theme="loop" seed={run.path.length + 9} className="bg-city dim" still />
@@ -229,16 +233,15 @@ export function RewardScreen({ run, onChange }: { run: Run; onChange: () => void
         </p>
         {rw.raised === undefined ? (
           <>
-            <p className="muted">Raise one of them into your deck. It fights for you from now on.</p>
+            <p className="muted">{verbed('Raise one of them into your deck. It fights for you from now on. Tap one to read it.')}</p>
             <div className="card-row">
               {rw.raise.map((c) => (
                 <button
                   key={c.iid}
                   className="pick-card rising"
                   onClick={() => {
-                    sfx('raise');
-                    raiseCard(run, c.iid);
-                    onChange();
+                    sfx('tap');
+                    setLook(c);
                   }}
                 >
                   <CardFace def={c.def} up={c.up} raised />
@@ -258,6 +261,24 @@ export function RewardScreen({ run, onChange }: { run: Run; onChange: () => void
           </>
         ) : (
           <p className="muted">{rw.raised ? `${card(rw.raised).name} gets up and follows you.` : 'You leave them where they fell.'}</p>
+        )}
+        {look && (
+          <CardRead
+            card={{ def: look.def, up: look.up, raised: true }}
+            onClose={close}
+            actions={[
+              {
+                label: 'Raise this one',
+                primary: true,
+                onClick: () => {
+                  sfx('raise');
+                  raiseCard(run, look.iid);
+                  setLook(null);
+                  onChange();
+                },
+              },
+            ]}
+          />
         )}
         {rw.keepsakes.length > 0 && rw.raised !== undefined && rw.tookKeepsake === undefined && (
           <>
@@ -311,6 +332,9 @@ export function KeepArt({ id }: { id: string }) {
 export function ShopScreen({ run, onChange }: { run: Run; onChange: () => void }) {
   const s = run.shop!;
   const node = run.at ? nodeById(run, run.at) : null;
+  const [look, setLook] = useState<number | null>(null);
+  const close = useCallback(() => setLook(null), []);
+  const looking = look !== null ? s.items[look] : null;
   return (
     <div className="screen stop shop">
       <City theme="botanica" seed={run.path.length} className="bg-city dim" />
@@ -320,17 +344,17 @@ export function ShopScreen({ run, onChange }: { run: Run; onChange: () => void }
         <p className="lede">
           Candles, oils, saints, dirt from somewhere. You have <b>${run.cash}</b>.
         </p>
+        <p className="muted">{verbed('Tap a card to read it before you buy.')}</p>
         <div className="shop-grid">
           {s.items.map((it, i) =>
             it.kind === 'card' ? (
               <button
                 key={i}
                 className={`shop-item${it.sold ? ' sold' : ''}${run.cash < it.price ? ' poor' : ''}`}
-                disabled={it.sold || run.cash < it.price}
+                disabled={it.sold}
                 onClick={() => {
-                  sfx('buy');
-                  buy(run, i);
-                  onChange();
+                  sfx('tap');
+                  setLook(i);
                 }}
               >
                 <CardFace def={it.id} />
@@ -379,6 +403,25 @@ export function ShopScreen({ run, onChange }: { run: Run; onChange: () => void }
             Leave
           </button>
         </div>
+        {looking && looking.kind === 'card' && (
+          <CardRead
+            card={{ def: looking.id }}
+            onClose={close}
+            actions={[
+              {
+                label: run.cash < looking.price ? `$${looking.price} · You have $${run.cash}` : `Buy it · $${looking.price}`,
+                primary: true,
+                disabled: run.cash < looking.price,
+                onClick: () => {
+                  sfx('buy');
+                  buy(run, look!);
+                  setLook(null);
+                  onChange();
+                },
+              },
+            ]}
+          />
+        )}
       </div>
     </div>
   );
@@ -494,28 +537,19 @@ const order = (a: Inst, b: Inst) => {
 
 export function PickScreen({ run, onChange }: { run: Run; onChange: () => void }) {
   const p = run.pick!;
-  const [chosen, setChosen] = useState<number | null>(null);
+  const [look, setLook] = useState<Inst | null>(null);
+  const close = useCallback(() => setLook(null), []);
   const deck = run.deck.slice().sort(order);
   const allowed = (c: Inst) => (p.kind === 'upgrade' ? canUpgrade(c) : true);
-  const ch = chosen !== null ? run.deck.find((c) => c.iid === chosen) : null;
+  const burn = p.kind === 'remove';
   return (
     <div className="screen stop pick">
       <div className="stop-panel wide">
-        <div className="kicker">{p.kind === 'remove' ? 'Burn a card' : 'Upgrade a card'}</div>
-        <h1>{p.kind === 'remove' ? 'Which one goes in the fire?' : 'Which one do you sit with?'}</h1>
-        {ch && (
-          <div className="pick-compare">
-            <CardFace def={ch.def} up={ch.up} raised={ch.raised} />
-            {p.kind === 'upgrade' && (
-              <>
-                <span className="arrow">→</span>
-                <CardFace def={ch.def} up raised={ch.raised} />
-              </>
-            )}
-          </div>
-        )}
-        <div className="row">
-          {p.from === 'diner' && (
+        <div className="kicker">{burn ? 'Burn a card' : 'Upgrade a card'}</div>
+        <h1>{burn ? 'Which one goes in the fire?' : 'Which one do you sit with?'}</h1>
+        <p className="muted">{verbed(burn ? 'Tap a card to read it. Burned, it’s gone for the rest of the night.' : 'Tap a card to see what sitting with it changes.')}</p>
+        {p.from === 'diner' && (
+          <div className="row">
             <button
               className="btn"
               onClick={() => {
@@ -525,33 +559,51 @@ export function PickScreen({ run, onChange }: { run: Run; onChange: () => void }
             >
               Back
             </button>
-          )}
-          <button
-            className="btn primary"
-            disabled={!ch}
-            onClick={() => {
-              sfx(p.kind === 'remove' ? 'death' : 'rite');
-              pickCard(run, chosen);
-              onChange();
-            }}
-          >
-            {p.kind === 'remove' ? 'Burn it' : 'Upgrade it'}
-          </button>
-        </div>
+          </div>
+        )}
         <div className="deck-grid">
           {deck.map((c) => (
-            <button key={c.iid} className={`deck-card${chosen === c.iid ? ' chosen' : ''}`} disabled={!allowed(c)} onClick={() => setChosen(c.iid)}>
+            <button
+              key={c.iid}
+              className="deck-card"
+              disabled={!allowed(c)}
+              onClick={() => {
+                sfx('tap');
+                setLook(c);
+              }}
+            >
               <CardFace def={c.def} up={c.up} raised={c.raised} />
             </button>
           ))}
         </div>
       </div>
+      {look && (
+        <CardRead
+          card={{ def: look.def, up: burn ? look.up : true, raised: look.raised }}
+          changes={burn ? undefined : upgradeChanges(look.def)}
+          onClose={close}
+          actions={[
+            {
+              label: burn ? 'Burn it' : 'Upgrade it',
+              primary: true,
+              onClick: () => {
+                sfx(burn ? 'death' : 'rite');
+                pickCard(run, look.iid);
+                setLook(null);
+                onChange();
+              },
+            },
+          ]}
+        />
+      )}
     </div>
   );
 }
 
 export function DeckView({ run, onClose }: { run: Run; onClose: () => void }) {
   const deck = run.deck.slice().sort(order);
+  const [look, setLook] = useState<Inst | null>(null);
+  const close = useCallback(() => setLook(null), []);
   return (
     <div className="overlay deck-view" onClick={onClose}>
       <div className="stop-panel wide" onClick={(e) => e.stopPropagation()}>
@@ -562,11 +614,12 @@ export function DeckView({ run, onClose }: { run: Run; onClose: () => void }) {
         </button>
         <div className="deck-grid">
           {deck.map((c) => (
-            <div key={c.iid} className="deck-card">
+            <button key={c.iid} className="deck-card" onClick={() => setLook(c)}>
               <CardFace def={c.def} up={c.up} raised={c.raised} />
-            </div>
+            </button>
           ))}
         </div>
+        {look && <CardRead card={{ def: look.def, up: look.up, raised: look.raised }} onClose={close} />}
       </div>
     </div>
   );
