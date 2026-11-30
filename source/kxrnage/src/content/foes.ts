@@ -1,6 +1,6 @@
 // Who you fight: the dead of each place, a rival reader each night, and what's waiting at the end
 // of the line (the stockyards gate, the post office at 63rd and Wallace).
-import type { Ctx, Rank } from '../engine/types';
+import type { Ctx, Fight, Rank } from '../engine/types';
 
 export interface Foe {
   id: string;
@@ -21,6 +21,8 @@ export interface Foe {
   endTurn?: (c: Ctx) => void;
   /** Its turns, decided in advance (the lesson): what it plays, and where, on its 1st, 2nd... turn. */
   script?: { def: string; lane?: number; rank?: Rank }[][];
+  /** A lane the place itself is about to do something to, for the screen to warn about (soon: not this coming turn, the one after). */
+  hazard?: (f: Fight) => { lane: number; soon: boolean } | null;
 }
 
 const F: Record<string, Foe> = {};
@@ -394,6 +396,106 @@ add({
     }
     c.say('He calls in his contracts: everything of yours he’s marked takes 2.');
     marked.forEach((u) => c.damage(u, 2));
+  },
+});
+
+// ---------------------------------------------------------------- Night 4: the night shift
+
+add({
+  id: 'garage',
+  name: 'The Wolf Point Cab Company',
+  tier: 'fight',
+  nerve: 22,
+  deck: ['grease-monkey', 'grease-monkey', 'grease-monkey+', 'shop-steward', 'fare-beater', 'fare-beater', 'tow-truck', 'tow-truck', 'alley-shiv', 'tunnel-rat'],
+  lanes: ['the gas pumps', 'the wash bay', 'the dispatch window'],
+  cash: [12, 16],
+  portrait: 'cab',
+  intro: 'Lake Street, under the El. The garage has run nights since 1936. Tonight the cabs came back by themselves, meters running, nobody at the wheel.',
+  lines: { start: 'You’re late for your shift, Hollis.', hurt: 'Union rules! Union rules!', low: 'Park it, Birdie. Park it for good.' },
+});
+add({
+  id: 'navy-pier',
+  name: 'Navy Pier, Under Renovation',
+  tier: 'fight',
+  nerve: 24,
+  deck: ['drowned-sailor', 'drowned-sailor', 'drowned-sailor+', 'marathon-dancer', 'marathon-dancer', 'lake-ice', 'undertow', 'river-hand', 'drowned-temp'],
+  lanes: ['the ballroom', 'the scaffolding', 'the ice'],
+  cash: [14, 18],
+  portrait: 'sailor',
+  intro: 'The city is rebuilding the pier for the tourists. At two in the morning in December it’s plywood, scaffolding and a mile of black ice, and the Navy’s dead are still reporting for training.',
+  lines: { start: 'Permission to come aboard, ma’am.', hurt: 'Man overboard! Man overboard!', low: 'The water’s only cold for the first minute. After that it’s home.' },
+});
+add({
+  id: 'hotel',
+  name: 'The Lorelei Hotel',
+  tier: 'fight',
+  nerve: 24,
+  deck: ['doorman', 'doorman', 'flapper', 'flapper', 'flapper+', 'bellhop', 'bellhop', 'fare-beater', 'hit-man'],
+  lanes: ['the cab stand', 'the revolving door', 'the ballroom'],
+  cash: [16, 20],
+  portrait: 'doorman',
+  intro: 'Michigan Avenue. The Lorelei closed in 1971 and they’ve been trying to tear it down ever since. The doorman still whistles for a cab at two in the morning. Tonight one stopped.',
+  lines: { start: 'Taxi! Taxi, please. The lady needs a taxi.', hurt: 'Mind the door. Mind the door!', low: 'There’s a room for you upstairs, miss. There’s always a room.' },
+});
+add({
+  id: 's-curve',
+  name: 'The S-Curve',
+  tier: 'fight',
+  nerve: 24,
+  deck: ['wrong-way', 'wrong-way', 'wrong-way+', 'rubbernecker', 'rubbernecker', 'the-wreck', 'third-rail', 'drowned-temp', 'river-hand'],
+  lanes: ['the outer drive', 'the curve', 'Oak Street Beach'],
+  cash: [14, 18],
+  portrait: 'cab',
+  red: 'lights',
+  intro: 'Lake Shore Drive at Oak Street. They straightened the S-curve in 1986. Nobody told the people who didn’t make it.',
+  lines: { start: 'Slow down. Slow down. SLOW DOWN.', hurt: 'I had the right of way!', low: 'Everybody takes the curve too fast the first time.' },
+});
+
+add({
+  id: 'hearse',
+  name: 'Sal Pellegrino',
+  tier: 'elite',
+  nerve: 36,
+  breath: 1,
+  deck: ['body-in-the-trunk', 'body-in-the-trunk', 'body-in-the-trunk+', 'cement-shoes', 'cement-shoes', 'pinkie-ring', 'hit-man', 'hit-man', 'alley-shiv', 'alley-shiv', 'river-hand', 'drowned-temp'],
+  opening: ['drowned-temp'],
+  lanes: ['the funeral home', 'the hearse', 'the Clark Street dock'],
+  cash: [28, 34],
+  portrait: 'hearse',
+  intro: 'He drives a 1959 Cadillac hearse for a funeral home on Taylor Street, and on the side he moves the dead for the Outfit, from where they fell to where nobody looks. Tonight he’s been delivering to your address. He doesn’t like the competition.',
+  lines: { start: 'Birdie Hollis. You’re taking food out of my mouth.', hurt: 'You know who I work for?', low: 'There’s room in the back. There’s always room in the back.' },
+});
+
+/** The river under South Water Street comes up every other turn of his, one lane at a time, left to right. */
+const floodLane = (turn: number) => (turn > 0 && turn % 2 === 0 ? (turn / 2 - 1) % 3 : -1);
+add({
+  id: 'south-water',
+  name: 'The Commission Man',
+  tier: 'boss',
+  nerve: 46,
+  breath: 1,
+  deck: ['mudlark', 'mudlark', 'mudlark', 'mudlark+', 'market-porter', 'market-porter', 'no-bottom-here', 'no-bottom-here', 'commission-man', 'river-hand', 'drowned-temp', 'market-porter+'],
+  opening: ['mudlark', 'no-bottom-here'],
+  lanes: ['the onion stalls', 'South Water Street', 'the wharf'],
+  cash: [0, 0],
+  portrait: 'marketman',
+  red: 'scale',
+  intro: 'Behind a door in the river wall of Lower Wacker, the old street is still there: cobbles, gas lamps, commission houses with their awnings down, and a man in sleeve garters weighing something on a brass scale. It isn’t onions.',
+  lines: { start: 'Nineteen South Water Street. You found it, Mrs. Hollis. They always do.', hurt: 'Ten percent. I only ever took ten percent.', low: 'Every load comes to market in the end. Even the driver.' },
+  endTurn: (c) => {
+    const lane = floodLane(c.f.r[1].turns);
+    if (lane < 0) return;
+    const hers = c.units(c.other()).filter((u) => u.lane === lane);
+    c.say(`The river comes up through ${c.f.lanes[lane].name}.${hers.length ? ' Everything of yours standing in it goes under, and takes 2.' : ' Nothing of yours is standing in it.'}`);
+    for (const u of hers) {
+      c.drown(u);
+      c.damage(u, 2);
+    }
+  },
+  hazard: (f) => {
+    const next = f.r[1].turns + 1; // his coming turn
+    if (floodLane(next) >= 0) return { lane: floodLane(next), soon: false };
+    return floodLane(next + 1) >= 0 ? { lane: floodLane(next + 1), soon: true } : null;
   },
 });
 

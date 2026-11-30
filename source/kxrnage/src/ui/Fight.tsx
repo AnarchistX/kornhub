@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { card } from '../content/cards';
 import { foe as foeDef } from '../content/foes';
 import { keepsake } from '../content/keepsakes';
-import { canInterrogate, canPlay, choices, costOf, endTurn, EVIDENCE_MAX, findUnit, hangUp, interrogate, INTERROGATE_COST, isRevealed, linePrice, pickUp, play, units, view, type Choice } from '../engine/fight';
+import { canDrive, canInterrogate, canPlay, choices, costOf, drive, driveTargets, endTurn, EVIDENCE_MAX, findUnit, hangUp, interrogate, INTERROGATE_COST, isRevealed, linePrice, METER_MAX, METER_PAY, pickUp, play, units, view, type Choice } from '../engine/fight';
 import { caller } from '../content/callers';
 import { POSITIONS, tarot } from '../content/tarot';
 import { TarotArt } from './TarotFace';
@@ -12,7 +12,7 @@ import { createPortal } from 'react-dom';
 import type { Fight as FightState, FightEvent, Inst, Side, UnitView, View } from '../engine/types';
 import { finishFight, nodeById, type Run } from '../engine/run';
 import { themeFor, type Theme } from '../art/city';
-import { advise, bestPlay, preview, type Advice } from '../engine/ai';
+import { advise, bestDrive, bestPlay, preview, type Advice } from '../engine/ai';
 import { TIPS, type Tip } from '../content/tips';
 import type { LessonStep } from '../content/lesson';
 import { CardFace, Engraving, KW_TEXT } from './CardFace';
@@ -24,6 +24,8 @@ import { sfx } from '../audio/sfx';
 import { clockAt } from '../engine/run';
 
 const DUR: Partial<Record<FightEvent['t'], number>> = {
+  meter: 300,
+  drive: 400,
   interrogate: 520,
   evidence: 420,
   call: 600,
@@ -80,6 +82,8 @@ interface Anim {
   say?: string;
   shown?: string; // the card the opponent just played, held up for a moment
   evid?: number; // Evidence just gained or lost, for the counter to flash
+  meter?: number; // clicks just gained or spent
+  drove?: { uid: number; dir: -1 | 1; swap?: number }; // a unit sliding in from the lane beside
 }
 
 export function Fight({
@@ -158,6 +162,10 @@ export function Fight({
         return `${e.n > 0 ? '+' : '−'}${Math.abs(e.n)} Evidence.`;
       case 'interrogate':
         return `You lean on ${nameOf(e.uid)}.`;
+      case 'meter':
+        return e.n > 0 ? null : `−${-e.n} off the meter.`;
+      case 'drive':
+        return `You drive ${nameOf(e.uid)} over to ${f.lanes[e.lane].name}${e.swap !== undefined ? `, and ${nameOf(e.swap)} the other way` : ''}.`;
       case 'call': {
         const k = caller(e.caller);
         if (e.what === 'ring') return `The phone rings: ${k.name}.`;
@@ -282,6 +290,18 @@ export function Fight({
           setAnim({ evid: e.n });
           await wait(d);
           break;
+        case 'meter':
+          setShown(e.view!);
+          sfx(e.n > 0 ? 'meter' : 'cash');
+          setAnim({ meter: e.n });
+          await wait(d);
+          break;
+        case 'drive':
+          setShown(e.view!);
+          sfx('drive');
+          setAnim({ drove: { uid: e.uid, dir: e.lane > e.from ? 1 : -1, swap: e.swap } });
+          await wait(d);
+          break;
         case 'call': {
           setShown(e.view!);
           const k = caller(e.caller);
@@ -352,6 +372,15 @@ export function Fight({
       return { id: step.id, text: step.text, mode: d ? 'do' : 'read', focus: step.focus, anatomy: step.anatomy, doText };
     }
     const t = ((): Tip | null => {
+      if (f.hero === 'birdie') {
+        if (!has('meter')) return TIPS.meter;
+        if (!has('drive') && canDrive(f)) return TIPS.drive;
+        if (!has('flood') && f.foe === 'south-water') return TIPS.flood;
+        if (!has('fare') && has('drive') && f.r[0].hand.some((h) => (card(h.def).fare ?? 0) > 0)) return TIPS.fare;
+        if (!has('rite') && f.r[0].hand.some((h) => card(h.def).kind === 'rite' && canPlay(f, 0, h.iid))) return TIPS.rite;
+        if (!has('corpse') && f.lanes.some((l) => l.corpses > 0)) return TIPS.corpse;
+        return null;
+      }
       if (f.hero === 'lorraine') {
         if (!has('evidence')) return TIPS.evidence;
         if (!has('interrogate') && canInterrogate(f)) return TIPS.interrogate;
@@ -474,6 +503,37 @@ export function Fight({
   useEffect(() => {
     if (!canQuestion) setAsking(false);
   }, [canQuestion]);
+  // Birdie: once a turn (more with some cards), one of hers into the lane beside it
+  const [driving, setDriving] = useState(false);
+  const [driver, setDriver] = useState<number | null>(null);
+  const canDriveNow = !busy && !splash && !blocked && f.meter !== undefined && canDrive(f);
+  const driverUnit = driver !== null ? findUnit(f, driver) : null;
+  const driveTo = driver !== null ? driveTargets(f, driver) : [];
+  const doDrive = (uid: number, lane: number) => {
+    if (!canDriveNow) return;
+    const before = JSON.stringify(f);
+    const events = drive(f, uid, lane);
+    setDriving(false);
+    setDriver(null);
+    setZoom(null);
+    if (!events.length) return;
+    history.current.push(before);
+    setSel(null);
+    setHint(null);
+    push(events);
+  };
+  const toggleDrive = () => {
+    setSel(null);
+    setHint(null);
+    setDriver(null);
+    setDriving((d) => !d);
+  };
+  useEffect(() => {
+    if (!canDriveNow) {
+      setDriving(false);
+      setDriver(null);
+    }
+  }, [canDriveNow]);
   const canPhone = !busy && !f.over && !splash && !blocked && f.side === 0 && !!(f.call?.ringing || f.call?.on);
   const lineAct = (fn: typeof pickUp) => {
     const before = JSON.stringify(f);
@@ -501,6 +561,8 @@ export function Fight({
   const onHand = (c: Inst) => {
     if (busy || f.over || blocked || !cardOk(c)) return;
     sfx('tap');
+    setDriving(false);
+    setDriver(null);
     if (sel === c.iid) {
       // a rite with nothing to aim at plays on a second tap
       const opts = choices(f, 0, c.iid);
@@ -553,6 +615,16 @@ export function Fight({
     if (asking) {
       if (u && u.side === 1) return question(u.uid);
       return setAsking(false);
+    }
+    if (driving) {
+      if (driver !== null && _side === 0 && driverUnit && rank === driverUnit.rank && driveTo.some((t) => t.lane === lane)) return doDrive(driver, lane);
+      if (u && _side === 0 && u.uid !== driver && driveTargets(f, u.uid).length) {
+        sfx('tap');
+        return setDriver(u.uid);
+      }
+      if (u && u.uid === driver) return setDriver(null);
+      setDriver(null);
+      return setDriving(false);
     }
     if (sel !== null) {
       const ch = options.find((o) => (u ? o.uid === u.uid : o.lane === lane && o.rank === rank && o.uid === undefined));
@@ -633,7 +705,10 @@ export function Fight({
         setSel(null);
         setHint(null);
         setAsking(false);
+        setDriving(false);
+        setDriver(null);
       }
+      if ((e.key === 'd' || e.key === 'D') && f.meter !== undefined && (canDriveNow || driving)) toggleDrive();
       if ((e.key === 'i' || e.key === 'I') && f.evidence !== undefined && (canQuestion || asking)) {
         setSel(null);
         setAsking((a) => !a);
@@ -669,13 +744,16 @@ export function Fight({
         if (c && ch) return playIt(c.iid, ch);
       }
       const b = bestPlay(f, 0);
-      if (b) playIt(b.iid, b.ch);
+      if (b) return playIt(b.iid, b.ch);
+      const dr = f.meter !== undefined && canDriveNow ? bestDrive(f) : null;
+      if (dr) doDrive(dr.uid, dr.lane);
       else end();
     }, 60);
     return () => clearTimeout(id);
   });
 
   const revealed = isRevealed(f);
+  const hazard = !busy && !f.over && f.side === 0 ? (fd.hazard?.(f) ?? null) : null;
   const tells = !busy && !f.over ? f.plan : [];
   const riteTells = tells.filter((p) => p.rite);
   const canEnd = !busy && !f.over && endOk;
@@ -687,7 +765,9 @@ export function Fight({
 
   const space = (lane: number, side: Side, rank: 0 | 1) => {
     const u = shown.lanes[lane].units[side][rank];
-    const isTarget = (asking && !!u && side === 1) || (sel !== null && options.some((o) => choiceOk(o) && (u ? o.uid === u.uid : o.lane === lane && o.rank === rank && o.uid === undefined && side === 0)));
+    const driveDest = driving && driver !== null && side === 0 && !!driverUnit && rank === driverUnit.rank && driveTo.some((t) => t.lane === lane);
+    const driveHere = driveDest || (driving && driver === null && side === 0 && !!u && driveTargets(f, u.uid).length > 0);
+    const isTarget = driveHere || (asking && !!u && side === 1) || (sel !== null && options.some((o) => choiceOk(o) && (u ? o.uid === u.uid : o.lane === lane && o.rank === rank && o.uid === undefined && side === 0)));
     const laneTarget = sel !== null && options.some((o) => choiceOk(o) && o.lane === lane && o.uid === undefined && o.rank === undefined);
     const tell = side === 1 && !u ? tells.find((p) => !p.rite && p.lane === lane && p.rank === rank) : undefined;
     const arrival = side === 1 && !u && pvOn ? pvOn.arrivals.find((a) => a.lane === lane && a.rank === rank) : undefined;
@@ -707,6 +787,10 @@ export function Fight({
       u && anim.entering === u.uid ? 'entering' : '',
       u && anim.rising === u.uid ? 'rising' : '',
       u && anim.stepping === u.uid ? 'stepping' : '',
+      u && anim.drove?.uid === u.uid ? (anim.drove.dir > 0 ? 'drive-from-left' : 'drive-from-right') : '',
+      u && anim.drove?.swap === u.uid ? (anim.drove.dir > 0 ? 'drive-from-right' : 'drive-from-left') : '',
+      u && driver === u.uid ? 'driver' : '',
+      driveDest ? 'drive-to' : '',
       tell ? 'tell' : '',
       goes !== undefined ? 'doomed' : '',
     ]
@@ -734,7 +818,12 @@ export function Fight({
             Drowned
           </span>
         )}
-        {tell && (revealed ? <div className="ghost"><CardFace def={tell.def} compact /></div> : <span className="q">?</span>)}
+        {driveDest && (
+          <span className="drive-arrow" aria-hidden>
+            {u ? '⇄' : lane > (driverUnit?.lane ?? 0) ? '→' : '←'}
+          </span>
+        )}
+        {tell && (revealed ?<div className="ghost"><CardFace def={tell.def} compact /></div> : <span className="q">?</span>)}
         {sw && (
           <span className={`intent atk s${side}${sw.to === null ? ' reader' : ''}`} title={sw.to === null ? `Hits ${side === 0 ? 'them' : 'you'} for ${sw.dmg}` : `Hits for ${sw.dmg}`}>
             <svg viewBox="0 0 10 8" aria-hidden>
@@ -795,7 +884,7 @@ export function Fight({
   };
 
   return (
-    <div className={`fight${sel !== null ? ' selecting' : ''}${dread ? ' dread' : ''}${lethal ? ' lethal' : ''}`}>
+    <div className={`fight${sel !== null ? ' selecting' : ''}${driving ? ' driving' : ''}${dread ? ' dread' : ''}${lethal ? ' lethal' : ''}`}>
       <div className="dread-edge" aria-hidden />
       <City theme={theme ?? themeFor(node?.place.name ?? '')} seed={run.path.length + 3} className="fight-city" />
       <div className="fight-shade" />
@@ -880,6 +969,23 @@ export function Fight({
           </div>
         )}
         {f.spread && <SpreadList f={f} compact />}
+        {f.meter !== undefined && (
+          <div className="side-row big meter-row">
+            <span className="lbl">The meter</span>
+            <span>
+              {shown.meter ?? 0}
+              <small>
+                /{METER_MAX} · pays ${(shown.meter ?? 0) * METER_PAY}
+              </small>
+            </span>
+          </div>
+        )}
+        {hazard && (
+          <div className="side-row flood-row">
+            <span className="lbl">The river</span>
+            <span>{hazard.soon ? `Rising under ${f.lanes[hazard.lane].name}. It comes up the turn after next.` : `Comes up through ${f.lanes[hazard.lane].name} at the end of their turn.`}</span>
+          </div>
+        )}
         {f.evidence !== undefined && (
           <div className="side-row big evid-row">
             <span className="lbl">Evidence</span>
@@ -921,7 +1027,7 @@ export function Fight({
               {space(lane, 1, 1)}
               {space(lane, 1, 0)}
               <div
-                className={`lane-mid${sel !== null && options.some((o) => choiceOk(o) && o.lane === lane && o.uid === undefined && o.rank === undefined) ? ' target' : ''}`}
+                className={`lane-mid${sel !== null && options.some((o) => choiceOk(o) && o.lane === lane && o.uid === undefined && o.rank === undefined) ? ' target' : ''}${hazard?.lane === lane ? (hazard.soon ? ' flood-soon' : ' flood') : ''}`}
                 data-lane={lane}
                 onClick={() => {
                   const ch = options.find((o) => o.lane === lane && o.uid === undefined && o.rank === undefined);
@@ -929,6 +1035,7 @@ export function Fight({
                 }}
               >
                 <span className="lane-name">{f.lanes[lane].name}</span>
+                {hazard?.lane === lane && <span className="flood-tag">{hazard.soon ? 'Water rising' : 'Floods on their turn'}</span>}
                 <span className="corpses" title={`${shown.lanes[lane].corpses} corpses`}>
                   {shown.lanes[lane].corpses > 0 && (
                     <>
@@ -950,7 +1057,7 @@ export function Fight({
       </div>
 
       <footer className="me-bar">
-        <div className={`me-stats${shown.evidence !== undefined ? ' has-evid' : ''}`}>
+        <div className={`me-stats${shown.evidence !== undefined ? ' has-evid' : ''}${shown.meter !== undefined ? ' has-meter' : ''}`}>
           {nerveBar(0)}
           <div className="breath" title="Breath">
             {Array.from({ length: Math.max(5, shown.breath) }, (_, i) => (
@@ -966,6 +1073,12 @@ export function Fight({
               </svg>
               {shown.evidence}
               <small>/{EVIDENCE_MAX}</small>
+            </div>
+          )}
+          {shown.meter !== undefined && (
+            <div className={`meter${anim.meter ? (anim.meter > 0 ? ' up' : ' down') : ''}`} title={`The meter: ${shown.meter} of ${METER_MAX}. Fare cards are paid in clicks; what's left pays $${METER_PAY} a click when they go down.`}>
+              <span className="m-lbl">Meter</span>
+              <b>{shown.meter}</b>
             </div>
           )}
           <div className="piles">
@@ -1022,6 +1135,24 @@ export function Fight({
                 <span>{f.asked === f.r[0].turns ? 'Asked' : asking ? 'Pick one' : 'Interrogate'}</span>
               </button>
             )}
+            {f.meter !== undefined && (
+              <button
+                className={`drive-btn${driving ? ' on' : ''}`}
+                disabled={!canDriveNow && !driving}
+                onClick={() => {
+                  sfx('tap');
+                  toggleDrive();
+                }}
+                title="Drive one of yours into the lane beside it; if one of yours is there, they trade places (D)"
+              >
+                <svg viewBox="0 0 16 16" aria-hidden>
+                  <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                  <circle cx="8" cy="8" r="1.6" fill="currentColor" />
+                  <path d="M2.2 7 Q8 5 13.8 7 M8 9.6 V14" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                </svg>
+                <span>{driving ? (driver === null ? 'Pick one' : 'Where to?') : (f.drives ?? 0) > 1 ? `Drive ×${f.drives}` : (f.drives ?? 0) === 0 && f.side === 0 ? 'Parked' : 'Drive'}</span>
+              </button>
+            )}
             {f.spread && (
               <button
                 className="reading-btn"
@@ -1073,7 +1204,7 @@ export function Fight({
                   setZoom({ def: c.def, up: c.up, raised: c.raised });
                 }}
               >
-                <CardFace def={c.def} up={c.up} raised={c.raised} cost={k.breath} cash={k.cash || undefined} evidence={k.evidence || undefined} />
+                <CardFace def={c.def} up={c.up} raised={c.raised} cost={k.breath} cash={k.cash || undefined} evidence={k.evidence || undefined} fare={k.fare || undefined} />
               </button>
             );
           })}
@@ -1121,7 +1252,9 @@ export function Fight({
           actions={
             canQuestion && zoom.side === 1 && zoom.uid !== undefined
               ? [{ label: `Interrogate · ${INTERROGATE_COST} Breath`, primary: true, onClick: () => question(zoom.uid!) }]
-              : undefined
+              : canDriveNow && zoom.side === 0 && zoom.uid !== undefined && driveTargets(f, zoom.uid).length
+                ? driveTargets(f, zoom.uid).map((t, i) => ({ label: `Drive to ${f.lanes[t.lane].name}${t.swap !== undefined ? ' (trade places)' : ''}`, primary: i === 0, onClick: () => doDrive(zoom.uid!, t.lane) }))
+                : undefined
           }
           notes={
             canQuestion && zoom.side === 1 ? (
@@ -1131,6 +1264,27 @@ export function Fight({
             ) : undefined
           }
         />
+      )}
+      {driving && (
+        <div className="hint driving">
+          <div className="hint-card">
+            <b>Drive</b>
+            {driver === null
+              ? verbed('Tap one of yours to drive it into the lane beside it.')
+              : verbed(`Tap a lit space to drive ${card(driverUnit?.def ?? 'runner').name} there. If one of yours is in it, they trade places.`)}
+          </div>
+          <div className="hint-do">
+            <span>{(f.drives ?? 0) > 1 ? `${f.drives} drives left this turn` : 'Once a turn'}</span>
+            <button
+              onClick={() => {
+                setDriving(false);
+                setDriver(null);
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
       )}
       {asking && (
         <div className="hint asking">
@@ -1174,10 +1328,19 @@ export function Fight({
       {hint ? (
         <Coach
           elder={elder}
-          note={{ id: 'hint', text: hint.text, mode: 'hint', focus: hint.iid !== undefined ? [`iid:${hint.iid}`, ...(hint.ch?.uid !== undefined ? [`uid:${hint.ch.uid}`] : hint.ch?.rank !== undefined ? [`space:${hint.ch.lane}-0-${hint.ch.rank}`] : hint.ch?.lane !== undefined ? [`lane:${hint.ch.lane}`] : [])] : ['end'] }}
+          note={{
+            id: 'hint',
+            text: hint.text,
+            mode: 'hint',
+            focus: hint.drive
+              ? [`uid:${hint.drive.uid}`, `space:${hint.drive.lane}-0-${findUnit(f, hint.drive.uid)?.rank ?? 0}`]
+              : hint.iid !== undefined
+                ? [`iid:${hint.iid}`, ...(hint.ch?.uid !== undefined ? [`uid:${hint.ch.uid}`] : hint.ch?.rank !== undefined ? [`space:${hint.ch.lane}-0-${hint.ch.rank}`] : hint.ch?.lane !== undefined ? [`lane:${hint.ch.lane}`] : [])]
+                : ['end'],
+          }}
           hidden={!!zoom || busy}
           onGot={() => setHint(null)}
-          onDo={hint.iid !== undefined && hint.ch ? () => playIt(hint.iid!, hint.ch!) : undefined}
+          onDo={hint.drive ? () => doDrive(hint.drive!.uid, hint.drive!.lane) : hint.iid !== undefined && hint.ch ? () => playIt(hint.iid!, hint.ch!) : undefined}
         />
       ) : (
         <Coach
@@ -1186,7 +1349,7 @@ export function Fight({
           hidden={!!zoom || phoneOpen || readingOpen || (note?.mode === 'do' && sel !== null)}
           onGot={advance}
           onSkip={lesson ? onSkipLesson : skipNotes}
-          skipLabel={lesson ? 'Skip the lesson' : 'Skip her notes'}
+          skipLabel={lesson ? 'Skip the lesson' : elder === 'Eddie' || elder === 'Marv' ? 'Skip his notes' : 'Skip her notes'}
         />
       )}
 

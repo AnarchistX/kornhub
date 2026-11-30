@@ -2,7 +2,7 @@
 // Each one turns up the first time it's needed. Two of them, early in the first fight, wait for
 // you to actually do the thing.
 
-export type Focus = 'table' | 'hand' | 'end' | 'tells' | 'corpses' | 'cash' | 'nerve' | 'breath' | 'foe' | 'phone' | 'reading' | 'evidence' | 'interrogate';
+export type Focus = 'table' | 'hand' | 'end' | 'tells' | 'corpses' | 'cash' | 'nerve' | 'breath' | 'foe' | 'phone' | 'reading' | 'evidence' | 'interrogate' | 'meter' | 'drive' | 'flood';
 
 export interface Tip {
   id: string;
@@ -131,6 +131,31 @@ export const TIPS: Record<string, Tip> = {
     id: 'collection',
     mode: 'read',
     text: 'That’s him, Lo. The man who put Halvorsen in the river. Every turn he calls in his contracts: anything of yours he’s marked takes two. Don’t let him mark your best, and kill what he’s marking with.',
+  },
+  // Birdie: Marv, on the radio
+  meter: {
+    id: 'meter',
+    mode: 'read',
+    focus: 'meter',
+    text: 'Birdie, honey, the meter’s running. It goes up one every turn, and some of your fares run it up when they get in. Cards with a meter tag are paid for in clicks, not Breath. Whatever’s left on it when they go down, they pay you: two dollars a click.',
+  },
+  drive: {
+    id: 'drive',
+    mode: 'read',
+    focus: 'drive',
+    text: 'Once a turn you can drive. Hit Drive, tap one of yours, then tap the lane beside it. If one of yours is there, they trade places. Get your people out from in front of what’s coming, or into the lane where they’ll do some good.',
+  },
+  fare: {
+    id: 'fare',
+    mode: 'read',
+    focus: 'hand',
+    text: 'See the meter tag on that card? It costs clicks off the meter, not Breath. Spend them and you hit hard now. Keep them and they pay you at the end. Your call, honey. It always was.',
+  },
+  flood: {
+    id: 'flood',
+    mode: 'read',
+    focus: 'flood',
+    text: 'This is it, Birdie. The river’s under this street. Every other turn of his it comes up through one lane, left to right: everything of yours standing there goes under and takes two. The lane that’s next is lit. Drive them out of it.',
   },
   // the rest of the night
   map: {

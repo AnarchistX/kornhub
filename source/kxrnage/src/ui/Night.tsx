@@ -654,7 +654,7 @@ export function DeadScreen({ run, onAgain, onTitle }: { run: Run; onAgain: () =>
   const node = run.at ? nodeById(run, run.at) : null;
   const fd = node?.foe ? foeDef(node.foe) : null;
   const n = nightDef(run.night);
-  const [them, their] = run.hero === 'lorraine' ? ['her', 'her'] : ['him', 'his'];
+  const [them, their] = run.hero === 'lorraine' || run.hero === 'birdie' ? ['her', 'her'] : ['him', 'his'];
   return (
     <div className="screen stop dead">
       <City theme={node ? themeFor(node.place.name) : 'loop'} seed={4} className="bg-city dim red" still />

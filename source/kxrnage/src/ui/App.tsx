@@ -436,10 +436,14 @@ function HowTo({ onBack, notesRead, onResetNotes }: { onBack: () => void; notesR
           1 <b>Evidence</b>. Every marked one of theirs that goes down is more Evidence. Some of her cards are paid for in Evidence instead of Breath, like a Warrant that destroys a marked target outright.
         </p>
         <p>
+          <b>Birdie</b> (Night 4) drives a night cab. <b>The meter</b> goes up one every turn (and when some of her fares get in), and cards with a meter tag are paid for in clicks instead of Breath. Whatever is left on it when a fight is
+          won pays $2 a click. Once a turn she can <b>drive</b>: tap Drive, then one of hers, then the lane beside it, and it moves over (if one of hers is standing there, they trade places).
+        </p>
+        <p>
           <b>The nights</b> come in order. Survive one to dawn and the next opens; you can play any night you’ve survived again from the title.
         </p>
         <p className="muted">
-          On a computer, hover over any card to read it big, click a card and then where it goes, right-click to zoom. E or Space ends your turn, Z undoes, H asks Grandma, Esc puts a card back. On a phone, tap a card: it grows so you can
+          On a computer, hover over any card to read it big, click a card and then where it goes, right-click to zoom. E or Space ends your turn, Z undoes, H asks for advice, I interrogates (Lorraine), D drives (Birdie), Esc puts a card back. On a phone, tap a card: it grows so you can
           read it, then tap where it goes. Tap a card on the table to read it. Wherever you choose a card (a reward, the botánica, an upgrade, the fire), it opens big first and you choose from there.
         </p>
         <p className="muted">

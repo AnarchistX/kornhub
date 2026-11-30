@@ -198,7 +198,7 @@ strike, death and raise sounds.
   from before there was a second night counts Night 1 as done if it ever survived one.
 - The title offers the next night (or "Continue the night" while one is in progress). "The nights"
   lists every night: done ones can be replayed, the next is open, and the rest of Act I is shown
-  greyed out as coming (Lorraine, Birdie, Teo).
+  greyed out as coming (Teo, Night 5).
 - A night carries its own reader, rival, boss, payphones and séances, starting Nerve and cash,
   opening, dawn and late-night channel (src/content/stories.ts), and can have a scene partway
   through: Night 2 plays the 3 a.m. call the first time you reach that row.
@@ -290,3 +290,59 @@ out), KACZMAREK, and a blank. "Case twenty."
 - Radio and payphones: a ten-one from a patrolman who died in 1958, Ricky the dead informant, a
   reporter from the morning paper, Mrs. Halvorsen. Séances: the back seat; Holy Name Cathedral.
 - A morgue backdrop; the Loop, the river and the office backdrops from Night 1.
+
+## Night 4 — No Such Address (Birdie)
+
+Sunday, December 12, 1993. Birdie Hollis has driven nights for the Wolf Point Cab Company, out of a
+garage under the Lake Street El, since 1962: one cab, medallion 1187. Since the Flood a third of her
+fares are dead, and tonight every one of them asks for the same address, 19 South Water Street, a
+street that was torn out in 1925 to build Wacker Drive. Marv Shapiro, the overnight dispatcher, dead
+since the blizzard of '79, still runs the board and talks her through it on the radio. At 3 a.m. a
+live fare flags her down in front of the Board of Trade, with a man in a red jacket watching from the
+curb: Kaz, who knows from his grandmother what South Water Street is. "The market. That's where they
+sell you." At dawn the Commission Man comes apart on his own scale, and his ledger names the buyer
+(THE EXCHANGE, LASALLE STREET) and the date of delivery: March 20, 1994, the first day of spring, the
+day the futures come due.
+
+### How Birdie plays
+
+- **The meter** (0 to 8, red numbers in a black window by her cash): +1 at the start of each of her
+  turns, and some cards run it up (a Dead Fare entering, Old Coins, the Ferryman, the Night
+  Dispatcher). Cards with a meter tag are paid for in clicks instead of Breath (Hit and Run: 3 clicks,
+  deal 4; Airport Run: 2 clicks, draw 3). Whatever's left when a fight is won pays $2 a click
+  (`METER_PAY`), noted on the reward screen. Collect the Fare spends the whole meter for 2 damage to
+  their reader per click. Fare Beaters take clicks away.
+- **Drive** (once a turn, free): tap Drive (or press D), one of hers, then a lit space in the lane
+  beside it (same row). If one of hers is standing there, they trade places. Reading one of hers on
+  the table also offers "Drive to..." buttons. Radio Call, Detour, Lake Shore Drive and the Girl on
+  Archer Avenue give extra drives; Riding Shotgun hits the front unit of the lane it's driven into.
+  A unit driven out of the front leaves the one behind it where it is until the end of the turn.
+- **Riptide** (and their Tow Truck) drags a front unit to the back of its lane if the space behind it
+  is empty: the lane's strike goes through to the reader this turn.
+- **Her deck:** three Dead Fares, the Wet Man (Drown), Angie Russo, Cab 412 (Guard), two Riptides, Hit
+  and Run, Radio Call, Old Coins. The garage's parts counter sells Detour, Riding Shotgun, Snow Chains,
+  the Girl on Archer Avenue, the Night Dispatcher, Airport Run, Night Rate, Lake Shore Drive, the
+  Ferryman and Collect the Fare.
+- **Marv** teaches her on the radio ("Ten-four, Marv"): the meter, driving, the meter tag, and the
+  flood. Ask Marv also suggests drives: every drive is tried on a copy through the end of her turn
+  and their next one (`bestDrive` in src/engine/ai.ts), which is how the balance bot drives too.
+- Balance (`npx tsx scripts/night.ts 300 night4`): the bot wins about 39%, reaches the boss 96% of the
+  time and beats it about 40%. Driving is most of it: `... night4 x nodrive` wins 8%.
+
+### The night
+
+- Fights: the Wolf Point Cab Company (the cabs came back on their own), Lower Wacker and the river
+  (from Night 1), Navy Pier under renovation (the Navy's drowned fliers, a marathon dancer from
+  1932), the Lorelei Hotel on Michigan Avenue (the doorman, a girl from 1928), and the S-curve on Lake
+  Shore Drive (straightened in 1986; nobody told the people who didn't make it). Rival: Sal
+  Pellegrino, who drives a 1959 hearse for a funeral home on Taylor Street and moves the dead for the
+  Outfit; his Cement Shoes destroy a drowned unit. Boss: the Commission Man at 19 South Water Street.
+  Every other turn of his the river comes up through one lane, left to right: everything of hers
+  standing in it is drowned and takes 2. The lane that's next is lit in blue on the table (and named
+  in the side panel on wide screens), so she can drive out of it. The place itself names the lane
+  through the foe's `hazard`.
+- Radio and payphones: Marv asking her twenty, a dead man who wants to call Orion, a medallion
+  for sale on Rush Street, an airport run for a flight that left in 1958. Séances: the girl on Archer
+  Avenue; the coin jar under the driver's seat.
+- A new backdrop: inside the cab (the windshield, the mirror with eyes in it, the dash, the meter
+  reading 19.93). The rest of the night uses the El, the river, the Loop and Lower Wacker.

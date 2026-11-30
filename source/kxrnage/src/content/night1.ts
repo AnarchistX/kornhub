@@ -31,6 +31,8 @@ export interface NightDef {
   sight?: boolean;
   /** Lorraine: she builds a case (Evidence) and interrogates. */
   evidence?: boolean;
+  /** Birdie: the meter runs every fight, and she can drive. */
+  meter?: boolean;
   /** A scene that plays the first time you reach a row (Night 2: the call at 3 a.m.). */
   interlude?: { row: number; story: string };
   rows: { kinds: NodeKind[]; places: Place[] }[];

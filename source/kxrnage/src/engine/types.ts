@@ -37,7 +37,7 @@ export interface CardDef {
   target?: Target;
   art: Art;
   /** What upgrading changes, beyond the effect reading `c.up`. */
-  up?: { cost?: number; cash?: number; power?: number; hold?: number; kw?: Kw[] };
+  up?: { cost?: number; cash?: number; power?: number; hold?: number; kw?: Kw[]; fare?: number };
   /** Arcana number for the Major Arcana. */
   numeral?: string;
   /** Rites: the effect. Dead: when it enters the table. */
@@ -68,6 +68,10 @@ export interface CardDef {
   who?: string;
   /** Lorraine: Evidence it costs, spent when played. */
   evidence?: number;
+  /** Birdie: clicks of the meter it costs, spent when played. */
+  fare?: number;
+  /** Dead: when Birdie drives it into another lane. */
+  drove?: (c: Ctx) => void;
 }
 
 /** One card in a deck. */
@@ -156,6 +160,9 @@ export interface Fight {
   /** Lorraine: the case she's building this fight (0 to 6), and the turn she last interrogated. */
   evidence?: number;
   asked?: number;
+  /** Birdie: the meter (0 to 8), and how many more times she can drive this turn. */
+  meter?: number;
+  drives?: number;
 }
 
 export interface CallState {
@@ -190,6 +197,8 @@ export interface View {
   debt: number;
   cash: number;
   evidence?: number;
+  meter?: number;
+  drives?: number;
   hand: Inst[];
   foeHand: number;
   deck: [number, number];
@@ -221,6 +230,8 @@ export type FightEvent = (
   | { t: 'spread'; pos: 0 | 1 | 2; id: string; text: string }
   | { t: 'evidence'; n: number }
   | { t: 'interrogate'; uid: number }
+  | { t: 'meter'; n: number }
+  | { t: 'drive'; uid: number; from: number; lane: number; swap?: number }
   | { t: 'end'; result: 'won' | 'lost' }
 ) & { view?: View };
 
@@ -263,6 +274,13 @@ export interface Ctx {
   /** Lorraine's case: add (or, for the other side, take away) Evidence; how much there is. */
   gainEvidence(n: number): void;
   evidence(): number;
+  /** Birdie's meter: add (or, for the other side, take away) clicks; how many there are. */
+  gainMeter(n: number): void;
+  meter(): number;
+  /** Birdie: she can drive n more times this turn. */
+  moreDrives(n: number): void;
+  /** Drag a front unit to the back of its lane, if the space behind it is empty. */
+  drag(u: Unit): boolean;
   units(side?: Side): Unit[];
   at(side: Side, lane: number, rank: Rank): Unit | null;
   power(u: Unit): number;

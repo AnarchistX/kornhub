@@ -4,7 +4,7 @@
 // the same code plays your side in the balance simulator.
 import { card } from '../content/cards';
 import { foe as foeDef } from '../content/foes';
-import { canPlay, choices, costOf, endTurnOnly, findUnit, other, play, power, startTurn, strikeTarget, takeEvents, turnBreath, units, type Choice } from './fight';
+import { canDrive, canPlay, choices, costOf, drive, driveTargets, endTurnOnly, findUnit, other, play, power, startTurn, strikeTarget, takeEvents, turnBreath, units, type Choice } from './fight';
 import type { Fight, FightEvent, PlanStep, Rank, Side } from './types';
 
 export function clone(f: Fight): Fight {
@@ -44,7 +44,37 @@ export function evaluate(f: Fight, side: Side): number {
   s += f.r[side].hand.length * 0.6;
   s -= f.r[side].debt * 1.5;
   if (side === 0) s += f.cash * 0.12;
+  // Birdie's meter: every click pays $2 at the end, or buys a Fare card now
+  if (f.meter !== undefined) s += (side === 0 ? 1 : -1) * f.meter * 0.3;
   return s;
+}
+
+/** Play the rest of the turn out on a copy: her end of turn, then theirs. How the table looks for her after. */
+function throughTheirTurn(g: Fight): number {
+  endTurnOnly(g, 0);
+  if (!g.over) {
+    g.turn++;
+    startTurn(g, 1);
+    executePlan(g);
+    if (!g.over) endTurnOnly(g, 1);
+  }
+  return evaluate(g, 0);
+}
+
+/** Birdie's best drive right now, if one is worth it: each is tried on a copy, through her end of turn and their next one. */
+export function bestDrive(f: Fight, threshold = 0.5): { uid: number; lane: number; gain: number } | null {
+  if (!canDrive(f)) return null;
+  const base = throughTheirTurn(clone(f));
+  let best: { uid: number; lane: number; gain: number } | null = null;
+  for (const u of units(f, 0))
+    for (const t of driveTargets(f, u.uid)) {
+      if (t.swap !== undefined && t.swap < u.uid) continue; // trading places is the same drive from either end
+      const g = clone(f);
+      drive(g, u.uid, t.lane);
+      const gain = throughTheirTurn(g) - base;
+      if (gain > threshold && (!best || gain > best.gain)) best = { uid: u.uid, lane: t.lane, gain };
+    }
+  return best;
 }
 
 /** The best single play for `side` right now, if any is worth making. */
@@ -210,6 +240,8 @@ export interface Advice {
   text: string;
   iid?: number;
   ch?: Choice;
+  /** Birdie: a drive, not a card. */
+  drive?: { uid: number; lane: number };
 }
 
 const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -218,12 +250,17 @@ export function advise(f: Fight): Advice {
   const before = preview(f);
   const b = bestPlay(f, 0, 0.1);
   if (!b) {
+    const dr = bestDrive(f, 0.8);
+    if (dr) return adviseDrive(f, dr, before);
     if (before.win) return { text: 'You don’t need anything else. End your turn and finish them.' };
-    if (before.lethal) return { text: `Nothing in your hand saves you this turn, ${f.hero === 'jamonte' ? 'baby' : f.hero === 'lorraine' ? 'Lo' : 'Teddy'}. End it, and hope I’m wrong.` };
+    if (before.lethal) return { text: `Nothing in your hand saves you this turn, ${f.hero === 'jamonte' ? 'baby' : f.hero === 'lorraine' ? 'Lo' : f.hero === 'birdie' ? 'honey' : 'Teddy'}. End it, and hope I’m wrong.` };
     const cost = before.me > 0 ? ` It will cost you ${before.me}.` : '';
     if (!f.r[0].hand.some((h) => canPlay(f, 0, h.iid))) return { text: `${f.r[0].breath === 0 ? 'You’re out of Breath.' : 'Nothing in your hand fits the Breath you have left.'} End your turn.${cost}` };
     return { text: `Nothing in your hand is worth playing right now. End your turn.${cost}` };
   }
+  // a drive that does more than any card
+  const dr = bestDrive(f, 0.8);
+  if (dr && dr.gain > b.gain) return adviseDrive(f, dr, before);
   const c = f.r[0].hand.find((h) => h.iid === b.iid)!;
   const d = card(c.def);
   const g = clone(f);
@@ -267,4 +304,37 @@ export function advise(f: Fight): Advice {
   }
   if (!why.length) why.push(d.text ? `${(c.up && d.upText) || d.text}` : 'It leaves the table better for you.');
   return { text: `${d.name}${where ? `, ${where}` : ''}. ${why.join(' ')}`, iid: b.iid, ch: b.ch };
+}
+
+/** Marv's advice when the move is a drive: which one, where to, and what it changes. */
+function adviseDrive(f: Fight, dr: { uid: number; lane: number }, before: Preview): Advice {
+  const u = findUnit(f, dr.uid)!;
+  const mate = f.lanes[dr.lane].units[0][u.rank];
+  const g = clone(f);
+  drive(g, dr.uid, dr.lane);
+  const after = preview(g);
+  const why: string[] = [];
+  const mine = (p: Preview) => Object.keys(p.dies).map(Number).filter((uid) => findUnit(f, uid)?.side === 0);
+  const spared = mine(before).filter((uid) => after.dies[uid] === undefined && findUnit(g, uid));
+  const theirsLater = Object.keys(after.dies)
+    .map(Number)
+    .filter((uid) => before.dies[uid] === undefined && findUnit(g, uid)?.side === 1)
+    .map((uid) => card(findUnit(g, uid)!.def).name);
+  const goneNow = units(f, 1)
+    .filter((x) => !findUnit(g, x.uid))
+    .map((x) => card(x.def).name);
+  if (after.win && !before.win) why.push('That finishes them.');
+  else {
+    if (before.lethal && !after.lethal) why.push('Stay where you are and they kill you this turn.');
+    if (goneNow.length) why.push(`It puts down their ${list(goneNow)} right now.`);
+    if (spared.length) why.push(`Your ${list(spared.map((uid) => card(findUnit(f, uid)!.def).name))} doesn’t go down.`);
+    if (theirsLater.length) why.push(`Your strikes put down their ${list(theirsLater)}.`);
+    const saved = before.me - after.me;
+    const extra = after.them - before.them;
+    if (saved > 0) why.push(`It saves you ${saved} Nerve.`);
+    if (extra > 0) why.push(`It hits them for ${extra} more.`);
+  }
+  if (!why.length) why.push('It leaves the table better for you.');
+  const swap = mate ? `, trading places with your ${card(mate.def).name}` : '';
+  return { text: `Drive your ${card(u.def).name} over to ${f.lanes[dr.lane].name}${swap}. ${why.join(' ')}`, drive: dr };
 }

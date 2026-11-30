@@ -1058,6 +1058,253 @@ export const MOTIFS: Record<string, M> = {
       <path d="M 72 34 H 88" stroke={INK} strokeWidth="1.4" />
     </g>
   ),
+
+  // ---------------------------------------------------------------- Night 4
+  cab: (red) => (
+    <g>
+      {/* a Checker, head on, on a wet street */}
+      {red === 'lights' && (
+        <g opacity="0.85">
+          <path d="M 19 46 L 2 80 H 34 Z" fill={redHatch} />
+          <path d="M 81 46 L 66 80 H 98 Z" fill={redHatch} />
+        </g>
+      )}
+      <ellipse cx="50" cy="75" rx="44" ry="3" fill={hatch} />
+      <rect x="39" y="9" width="22" height="8" rx="1.5" fill={red === 'sign' ? RED : PAPER} stroke={INK} strokeWidth="0.8" />
+      <text x="50" y="15.4" fontSize="5.2" textAnchor="middle" fill={red === 'sign' ? PAPER : INK} fontFamily="Georgia, serif" letterSpacing="0.8">
+        TAXI
+      </text>
+      <path d="M 25 35 L 31 17 H 69 L 75 35 Z" fill={INK} />
+      <path d="M 29.5 33.5 L 34 20 H 66 L 70.5 33.5 Z" fill={hatchLight} stroke={PAPER} strokeWidth="0.7" />
+      {/* somebody at the wheel, somebody in the back */}
+      <path d="M 37 33.5 Q 37 26 41.5 25 Q 46 26 46 33.5 Z" fill={INK} />
+      <circle cx="58" cy="27.5" r="2.6" fill="none" stroke={PAPER} strokeWidth="0.6" />
+      <rect x="12" y="34" width="76" height="22" rx="4" fill={INK} />
+      {/* the checker band */}
+      {Array.from({ length: 19 }, (_, i) => (
+        <g key={i}>
+          <rect x={12 + i * 4} y={i % 2 ? 44 : 46} width="4" height="2" fill={PAPER} />
+        </g>
+      ))}
+      <rect x="37" y="37" width="26" height="12" rx="1" fill={hatch} stroke={PAPER} strokeWidth="0.6" />
+      {[40, 44, 48, 52, 56, 60].map((x) => (
+        <path key={x} d={`M ${x} 38.5 V 47.5`} stroke={INK} strokeWidth="0.9" />
+      ))}
+      {[18.5, 81.5].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="41" r="4.2" fill={red === 'lights' ? RED : PAPER} stroke={INK} strokeWidth="1" />
+          <circle cx={x + (x < 50 ? 8.5 : -8.5)} cy="41" r="3.2" fill={red === 'lights' ? RED : PAPER} stroke={INK} strokeWidth="1" />
+        </g>
+      ))}
+      <rect x="8" y="54" width="84" height="5" rx="2" fill={PAPER} stroke={INK} strokeWidth="1" />
+      <rect x="46" y="55" width="8" height="3" fill={INK} />
+      <rect x="14" y="58" width="13" height="16" rx="2.5" fill={INK} />
+      <rect x="73" y="58" width="13" height="16" rx="2.5" fill={INK} />
+    </g>
+  ),
+  cabbie: (red) => {
+    const [l, r] = hands(50, 1, 'hold');
+    const wx = (l[0] + r[0]) / 2 - 1;
+    const wy = (l[1] + r[1]) / 2;
+    return (
+      <g>
+        <Ground w={24} />
+        <Figure coat="jacket" head="old" hat="cap" arms="hold" />
+        {/* the cap, with the medallion pinned to it */}
+        <path d="M 42.5 13.2 Q 50 5.2 57.5 13.2 L 63 14.6 L 42.5 14.8 Z" fill={red === 'cap' ? RED : INK} stroke={INK} strokeWidth="0.6" />
+        <rect x="47" y="9.4" width="4.4" height="3" fill={PAPER} stroke={INK} strokeWidth="0.4" />
+        {/* the wheel in her hands */}
+        <circle cx={wx} cy={wy} r="10" fill="none" stroke={PAPER} strokeWidth="3.4" />
+        <circle cx={wx} cy={wy} r="10" fill="none" stroke={INK} strokeWidth="1.8" />
+        <path d={`M ${wx - 10} ${wy} H ${wx + 10} M ${wx} ${wy} V ${wy + 10}`} stroke={INK} strokeWidth="1.3" />
+        <circle cx={wx} cy={wy} r="2.4" fill={INK} />
+      </g>
+    );
+  },
+  fare: (red) => {
+    const [l] = hands(50, 1, 'hold');
+    return (
+      <g>
+        {/* the curb, a puddle, the rain still coming off him */}
+        <path d="M 6 76 H 94" stroke={INK} strokeWidth="1" />
+        <ellipse cx="50" cy="77" rx="28" ry="2.6" fill={hlines} stroke={INK} strokeWidth="0.4" />
+        <Figure coat="coat" head="face" hat="fedora" arms="hold" />
+        {[
+          [36, 70],
+          [64, 70],
+          [42, 72],
+          [59, 73],
+          [33, 62],
+        ].map(([x, y], i) => (
+          <path key={i} d={`M ${x} ${y} q -0.8 2 0 3 q 0.8 -1 0 -3 Z`} fill={INK} />
+        ))}
+        {/* the slip of paper with the address on it */}
+        <g transform={`rotate(-14 ${l[0]} ${l[1]})`}>
+          <rect x={l[0] - 3} y={l[1] - 8} width="11" height="8" fill={red === 'slip' ? RED : PAPER} stroke={INK} strokeWidth="0.6" />
+          <path d={`M ${l[0] - 1} ${l[1] - 5.5} h 7 M ${l[0] - 1} ${l[1] - 3} h 5`} stroke={red === 'slip' ? PAPER : INK} strokeWidth="0.5" />
+        </g>
+      </g>
+    );
+  },
+  radio: (red) => (
+    <g>
+      {/* under the dash: the two-way, the dial lit, the handset on its hook */}
+      <path d="M 2 64 Q 50 54 98 64 V 80 H 2 Z" fill={hatch} stroke={INK} strokeWidth="1" />
+      <rect x="12" y="30" width="58" height="27" rx="2.5" fill={INK} />
+      <rect x="16" y="34" width="23" height="13" fill={PAPER} stroke={INK} strokeWidth="0.6" />
+      {[18, 21, 24, 27, 30, 33, 36].map((x) => (
+        <path key={x} d={`M ${x} 35 V ${x % 2 ? 38 : 37}`} stroke={INK} strokeWidth="0.5" />
+      ))}
+      <path d="M 29 46 L 26 36" stroke={RED} strokeWidth="0.9" />
+      {[35, 38, 41, 44, 47, 50].map((y) => (
+        <path key={y} d={`M 44 ${y} H 66`} stroke={PAPER} strokeWidth="0.7" />
+      ))}
+      <circle cx="20" cy="52" r="2.4" fill={PAPER} stroke={INK} strokeWidth="0.5" />
+      <circle cx="29" cy="52" r="2.4" fill={PAPER} stroke={INK} strokeWidth="0.5" />
+      <circle cx="64" cy="53" r="1.8" fill={red === 'light' ? RED : PAPER} />
+      {/* the voice coming out of it */}
+      <path d="M 74 37 q 4 5 0 10 M 78 34 q 6 8 0 16" fill="none" stroke={INK} strokeWidth="0.9" />
+      {/* the handset, and its cord curling down to the dash */}
+      <g transform="rotate(16 86 20)">
+        <rect x="80" y="8" width="12" height="20" rx="5" fill={INK} />
+        <Gouge d="M 83 12 H 89 M 83 14.5 H 89 M 83 17 H 89" w={0.6} />
+        <rect x="84.5" y="20" width="3" height="4" fill={PAPER} />
+      </g>
+      <path d="M 84 29 q -4 3 0 5 q 4 2 0 5 q -4 3 0 5 q 4 2 0 5 q -4 3 -10 5" fill="none" stroke={INK} strokeWidth="1.2" />
+    </g>
+  ),
+  sailor: (red) => (
+    <g>
+      {/* the ice off the end of the pier, in plates */}
+      <path d="M 4 76 L 20 72 L 40 75 L 58 71 L 80 74 L 96 71 V 80 H 4 Z" fill={hatchLight} stroke={INK} strokeWidth="0.8" />
+      <path d="M 20 72 L 24 80 M 58 71 L 55 80 M 80 74 L 84 80" stroke={INK} strokeWidth="0.6" />
+      <Figure coat="jacket" head="face" />
+      {/* the white cap, the scarf of a flier, a wet collar */}
+      <path d="M 43 13.4 Q 43.5 7.5 50 7.5 Q 56.5 7.5 57 13.4 Z" fill={PAPER} stroke={INK} strokeWidth="0.8" />
+      <path d="M 42 13.4 H 58" stroke={INK} strokeWidth="1.6" />
+      <path d="M 44 33 L 50 39 L 56 33 L 57 36 L 52 41 L 54 50 L 50 47 L 46 50 L 48 41 L 43 36 Z" fill={red === 'scarf' ? RED : PAPER} stroke={INK} strokeWidth="0.6" />
+      <path d="M 39 40 H 61 M 39.5 46 H 60.5" stroke={INK} strokeWidth="0.6" opacity="0.6" />
+      {[
+        [38, 58],
+        [62, 59],
+        [41, 64],
+      ].map(([x, y], i) => (
+        <path key={i} d={`M ${x} ${y} q -0.8 2 0 3 q 0.8 -1 0 -3 Z`} fill={INK} />
+      ))}
+    </g>
+  ),
+  flapper: (red) => (
+    <g>
+      <Ground w={20} />
+      <Figure coat="dress" head="face" arms="down" />
+      {/* a cloche hat pulled down to the brows */}
+      <path d="M 42.4 17 Q 42 9 50 8.6 Q 58 9 57.6 17 Q 50 15 42.4 17 Z" fill={INK} />
+      <path d="M 43 15 Q 50 13 57 15" stroke={PAPER} strokeWidth="0.7" fill="none" />
+      <circle cx="56" cy="13" r="1.4" fill={PAPER} />
+      {/* the beads, long enough to swing */}
+      {Array.from({ length: 13 }, (_, i) => {
+        const t = i / 12;
+        const x = 44 + t * 12;
+        const y = 33 + Math.sin(t * Math.PI) * 18;
+        return <circle key={i} cx={x} cy={y} r="1" fill={red === 'beads' ? RED : PAPER} stroke={INK} strokeWidth="0.3" />;
+      })}
+      {/* the fringe of the hem */}
+      {Array.from({ length: 12 }, (_, i) => (
+        <path key={i} d={`M ${33.5 + i * 3} 69 l -0.6 5`} stroke={INK} strokeWidth="0.8" />
+      ))}
+    </g>
+  ),
+  doorman: (red) => (
+    <g>
+      {/* the awning over the door, scalloped */}
+      <path d="M 4 4 H 96 V 12 Q 92 16 88 12 Q 84 16 80 12 Q 76 16 72 12 Q 68 16 64 12 Q 60 16 56 12 Q 52 16 48 12 Q 44 16 40 12 Q 36 16 32 12 Q 28 16 24 12 Q 20 16 16 12 Q 12 16 8 12 Q 6 14 4 12 Z" fill={hatch} stroke={INK} strokeWidth="0.8" />
+      <Ground w={24} />
+      <Figure coat="coat" head="old" hat="peaked" />
+      {/* two rows of buttons, the braid on the shoulders */}
+      {[38, 43, 48, 53, 58, 63].map((y) => (
+        <g key={y}>
+          <circle cx="45.5" cy={y} r="1" fill={red === 'buttons' ? RED : PAPER} />
+          <circle cx="54.5" cy={y} r="1" fill={red === 'buttons' ? RED : PAPER} />
+        </g>
+      ))}
+      <path d="M 37 34 L 42 33 M 63 34 L 58 33" stroke={PAPER} strokeWidth="1.6" />
+      {/* the whistle */}
+      <path d="M 50 25.5 L 57 26.5 L 57 29.5 L 52 29" fill={red === 'whistle' ? RED : PAPER} stroke={INK} strokeWidth="0.6" />
+      <path d="M 59 24 l 4 -2 M 59.5 27.5 h 5 M 59 31 l 4 2" stroke={INK} strokeWidth="0.7" />
+    </g>
+  ),
+  hearse: (red) => (
+    <g>
+      <ellipse cx="50" cy="73" rx="46" ry="3" fill={hatch} />
+      {/* a '59 Cadillac hearse in profile: long, low, finned */}
+      <path d="M 4 60 L 5 52 Q 7 47 16 46 L 27 45 L 33 31 Q 34 29 37 29 H 84 Q 88 29 89 33 L 92 46 L 95 41 L 96 47 L 95 60 Z" fill={INK} />
+      <path d="M 35 44 L 38.5 32 H 48 V 44 Z" fill={hatchLight} stroke={PAPER} strokeWidth="0.6" />
+      <path d="M 51 32 H 86 L 88 44 H 51 Z" fill={hatch} stroke={PAPER} strokeWidth="0.6" />
+      {/* curtains, and what's behind them */}
+      {[54, 58, 62].map((x) => (
+        <path key={x} d={`M ${x} 32.5 Q ${x + 1} 38 ${x} 43.5`} fill="none" stroke={PAPER} strokeWidth="0.5" />
+      ))}
+      <path d="M 66 41.5 L 69 37 H 84 L 86 41.5 Z" fill={red === 'coffin' ? RED : PAPER} stroke={INK} strokeWidth="0.6" />
+      {/* the landau bar */}
+      <path d="M 70 34 q 6 -3 9 2 q 3 5 8 2" fill="none" stroke={PAPER} strokeWidth="1.2" />
+      <path d="M 5 51 H 94" stroke={PAPER} strokeWidth="0.7" />
+      <circle cx="9" cy="50" r="1.8" fill={PAPER} />
+      {[22, 79].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="61" r="8" fill={INK} stroke={PAPER} strokeWidth="0.6" />
+          <circle cx={x} cy="61" r="3.4" fill={PAPER} stroke={INK} strokeWidth="0.8" />
+        </g>
+      ))}
+    </g>
+  ),
+  marketman: (red) => {
+    const [l, r] = hands(50, 1, 'out');
+    const bx = r[0] - 1;
+    return (
+      <g>
+        <Ground w={28} />
+        <Figure coat="apron" head="old" arms="out" />
+        {/* a bowler hat, sleeve garters */}
+        <ellipse cx="50" cy="13.6" rx="9.5" ry="1.8" fill={INK} />
+        <path d="M 43.6 13.6 Q 43.6 5 50 5 Q 56.4 5 56.4 13.6 Z" fill={INK} />
+        <path d={`M 26 41.5 l 2.5 4 M 74 41.5 l -2.5 4`} stroke={PAPER} strokeWidth="1.6" />
+        {/* the ledger in one hand */}
+        <rect x={l[0] - 5} y={l[1] - 9} width="9" height="11" fill={PAPER} stroke={INK} strokeWidth="0.7" transform={`rotate(-8 ${l[0]} ${l[1]})`} />
+        <path d={`M ${l[0] - 3} ${l[1] - 6} h 5 M ${l[0] - 3} ${l[1] - 4} h 5 M ${l[0] - 3} ${l[1] - 2} h 4`} stroke={INK} strokeWidth="0.4" transform={`rotate(-8 ${l[0]} ${l[1]})`} />
+        {/* the brass scale in the other: a pan of coins, and a pan with somebody in it */}
+        <path d={`M ${bx} ${r[1]} V ${r[1] + 6} M ${bx - 12} ${r[1] + 7} L ${bx + 12} ${r[1] + 5}`} stroke={INK} strokeWidth="1.2" />
+        <path d={`M ${bx - 12} ${r[1] + 7} L ${bx - 16} ${r[1] + 19} M ${bx - 12} ${r[1] + 7} L ${bx - 8} ${r[1] + 19} M ${bx + 12} ${r[1] + 5} L ${bx + 8} ${r[1] + 17} M ${bx + 12} ${r[1] + 5} L ${bx + 16} ${r[1] + 17}`} stroke={INK} strokeWidth="0.5" />
+        <path d={`M ${bx - 18} ${r[1] + 19} Q ${bx - 12} ${r[1] + 24} ${bx - 6} ${r[1] + 19} Z`} fill={INK} />
+        <path d={`M ${bx + 6} ${r[1] + 17} Q ${bx + 12} ${r[1] + 22} ${bx + 18} ${r[1] + 17} Z`} fill={INK} />
+        <circle cx={bx + 10} cy={r[1] + 15.6} r="1.6" fill={PAPER} stroke={INK} strokeWidth="0.4" />
+        <circle cx={bx + 13.5} cy={r[1] + 15.6} r="1.6" fill={PAPER} stroke={INK} strokeWidth="0.4" />
+        <g fill={red === 'scale' ? RED : PAPER} stroke={INK} strokeWidth="0.4">
+          <circle cx={bx - 12} cy={r[1] + 11.6} r="1.6" />
+          <path d={`M ${bx - 14} ${r[1] + 19} L ${bx - 13} ${r[1] + 13.4} H ${bx - 11} L ${bx - 10} ${r[1] + 19} Z`} />
+        </g>
+      </g>
+    );
+  },
+  girl: (red) => (
+    <g>
+      {/* the cemetery gate behind her */}
+      <path d="M 8 76 V 22 M 92 76 V 22 M 8 22 Q 50 6 92 22" fill="none" stroke={INK} strokeWidth="1.4" />
+      {[18, 28, 72, 82].map((x) => (
+        <g key={x}>
+          <path d={`M ${x} 76 V 22`} stroke={INK} strokeWidth="0.9" />
+          <path d={`M ${x - 1.6} 23 L ${x} 18.5 L ${x + 1.6} 23 Z`} fill={INK} />
+        </g>
+      ))}
+      <Ground w={20} />
+      <Figure coat="dress" head="hair" red={red === 'lips' ? 'lips' : undefined} />
+      {/* the white dress */}
+      <path d="M 37 33 L 63 33 L 68 70 L 32 70 Z" fill={PAPER} stroke={INK} strokeWidth="1.1" />
+      <path d="M 40 56 Q 50 59 60 56 M 37 66 Q 50 69 63 66" fill="none" stroke={INK} strokeWidth="0.5" />
+      <circle cx="56" cy="38" r="2" fill={red === 'flower' ? RED : INK} />
+      {/* dancing shoes */}
+      <path d="M 40 76 h 7 M 53 76 h 7" stroke={INK} strokeWidth="2.4" />
+    </g>
+  ),
 };
 
 /** Small props drawn beside the main motif. */

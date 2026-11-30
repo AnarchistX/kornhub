@@ -705,3 +705,201 @@ add({
     },
   ],
 });
+
+// ---------------------------------------------------------------- Night 4: the radio and the fares
+
+add({
+  id: 'radio-marv',
+  kind: 'phone',
+  title: 'What’s Your Twenty?',
+  motif: 'phone',
+  text: 'The radio: “Eleven-eighty-seven, what’s your twenty?” It’s Marv. He’s been dead since the blizzard of ’79, and he still runs the board on the overnight.',
+  choices: [
+    {
+      label: 'Take the pickup.',
+      hint: 'A fight, +$12',
+      do: (a) => {
+        a.fight('hotel', 12);
+        return '“Pickup at the Lorelei,” Marv says. “The doorman’s been whistling for an hour.” The Lorelei closed in 1971. The doorman is whistling anyway.';
+      },
+    },
+    {
+      label: 'Ask him to keep you company.',
+      hint: 'Heal 6',
+      do: (a) => {
+        a.heal(6);
+        return 'He talks you through the lights on Wacker like it’s 1971: the Cubs, the Sox, the mayor. You don’t feel alone. You aren’t.';
+      },
+    },
+    {
+      label: 'Ask him about the address.',
+      hint: '−3 Nerve, Collect the Fare',
+      do: (a) => {
+        a.hurt(3);
+        a.addCard('collect-the-fare');
+        return '“The old market,” Marv says. “They buried it when they built the drive. The dead go down there to be weighed.” And then? The radio hisses. “Then they’re sold, honey. Charge them for the ride.”';
+      },
+    },
+  ],
+});
+add({
+  id: 'fare-orion',
+  kind: 'phone',
+  title: 'A Call for Orion',
+  motif: 'phone',
+  text: 'A dead man in a camel coat gets in at Clark and Division and asks if you’d mind stopping at a payphone. He has to call Orion. “He’ll tell me where I’m going,” he says. “He told my sister.”',
+  choices: [
+    {
+      label: 'Stop at a payphone.',
+      hint: 'Heal 5',
+      do: (a) => {
+        a.heal(5);
+        return 'You wait with the meter off while he talks. Twenty-three minutes. When he gets back in he isn’t crying anymore. “Nineteen South Water Street,” he says. “Orion says it’s a market. Orion says not to go.”';
+      },
+    },
+    {
+      label: 'Tell him where he’s going.',
+      hint: '+$8, −2 Nerve',
+      do: (a) => {
+        a.cash(8);
+        a.hurt(2);
+        return 'You tell him: South Water Street. He pays in Liberty dimes, eight dollars’ worth, and doesn’t look at you the rest of the way.';
+      },
+    },
+    {
+      label: 'Turn up the radio.',
+      do: () => 'You turn up the radio. He gets out at a light. They always get out at a light.',
+    },
+  ],
+});
+add({
+  id: 'medallion',
+  kind: 'phone',
+  title: 'The Medallion',
+  motif: 'coin',
+  text: 'At the cab stand on Rush Street a man in a car coat taps on your window. He’s holding out a city medallion, number 1187, the same as yours. “Yours is a copy, honey. This one’s the real one. Belonged to a driver who went in the river.”',
+  choices: [
+    {
+      label: 'Buy it.',
+      hint: '−$15, upgrade a random card',
+      can: (a) => a.money() >= 15,
+      do: (a) => {
+        a.cash(-15);
+        const n = a.upgradeRandom();
+        return `Fifteen dollars. It’s cold and heavy and it fits the bracket on your dash like it was made for it.${n ? ` ${n} comes back stronger.` : ''}`;
+      },
+    },
+    {
+      label: 'Ask whose it was.',
+      hint: '−2 Nerve, Night Dispatcher',
+      do: (a) => {
+        a.hurt(2);
+        a.addCard('night-dispatcher');
+        return '“Marv Shapiro’s,” he says. “He didn’t need it anymore.” Marv never drove a cab in his life. You take it anyway. The radio is very quiet the rest of the block.';
+      },
+    },
+    {
+      label: 'Roll the window up.',
+      do: () => 'You roll the window up. He’s still standing at the stand when you pull away. He’s still standing there in the mirror three blocks later.',
+    },
+  ],
+});
+add({
+  id: 'airport-fare',
+  kind: 'phone',
+  title: 'O’Hare',
+  motif: 'ticket',
+  text: 'The radio sends you to the Palmer House for an airport run. He’s waiting under the marquee in a gray flannel suit, with a ticket for Northwest Orient to Minneapolis, December 1958.',
+  choices: [
+    {
+      label: 'Take him to O’Hare.',
+      hint: '+$20, −4 Nerve',
+      do: (a) => {
+        a.cash(20);
+        a.hurt(4);
+        return 'Forty minutes up the Kennedy in the snow. At the terminal he pays you twenty dollars in 1958 money and walks through a wall where a gate used to be.';
+      },
+    },
+    {
+      label: 'Tell him he missed it.',
+      hint: 'Airport Run',
+      do: (a) => {
+        a.addCard('airport-run');
+        return 'You tell him the flight left thirty-five years ago. He sits there a long time. Then he hands you the ticket. “Somebody should use it.”';
+      },
+    },
+    {
+      label: 'Off duty.',
+      do: () => 'You flip on the off-duty light. He waves at the next cab, and the next. Nobody stops for him. Nobody has stopped for him since 1958.',
+    },
+  ],
+});
+
+// ---------------------------------------------------------------- Night 4: séances
+
+add({
+  id: 'archer',
+  kind: 'seance',
+  title: 'Archer Avenue',
+  motif: 'grave',
+  text: 'Past the city line on Archer Avenue, by the cemetery gates, a girl in a white dress and dancing shoes has her thumb out. It’s ten degrees. She gets in without a word and asks you to take her home.',
+  choices: [
+    {
+      label: 'Take her home.',
+      hint: 'Heal 8',
+      do: (a) => {
+        a.heal(8);
+        return 'She gives you an address on South Damen. You drive. At the cemetery gates she says “here,” and when you look, the back seat is empty and the window is down. You feel better than you have in years. You don’t know why.';
+      },
+    },
+    {
+      label: 'Ask her name.',
+      hint: 'The Girl on Archer Avenue',
+      do: (a) => {
+        a.addCard('archer-avenue');
+        return 'She tells you. Then she asks if she can ride with you a while, since you asked. Nobody ever asks.';
+      },
+    },
+    {
+      label: 'Tell her you know what she is.',
+      hint: 'Burn a card from your deck',
+      do: (a) => {
+        a.pick('remove');
+        return 'She says she knows what you are, too. When she gets out at the gates she takes something with her, something you were carrying. It was heavier than you knew.';
+      },
+    },
+  ],
+});
+add({
+  id: 'coin-jar',
+  kind: 'seance',
+  title: 'The Coin Jar',
+  motif: 'coin',
+  text: 'Under the driver’s seat is a pickle jar of every old coin the dead ever paid you: Indian Heads, Liberty dimes, a Columbian half-dollar from the World’s Fair. Tonight the jar is warm.',
+  choices: [
+    {
+      label: 'Spend it.',
+      hint: '+$15',
+      do: (a) => {
+        a.cash(15);
+        return 'A coin dealer on Clark Street stays open all night for reasons he won’t discuss. He gives you fifteen dollars for the lot and won’t touch the Columbian half.';
+      },
+    },
+    {
+      label: 'Count it.',
+      hint: 'Old Coins, upgraded',
+      do: (a) => {
+        a.addCard('old-coins', true);
+        return 'You count it on the dash under the dome light, the way your father counted his tips. It comes to more than it did last week. It always does.';
+      },
+    },
+    {
+      label: 'Throw a coin in the river.',
+      hint: 'Upgrade a card',
+      do: (a) => {
+        a.pick('upgrade');
+        return 'For the ferryman. You throw the Columbian half off the Wells Street Bridge, and something under the ice says thank you.';
+      },
+    },
+  ],
+});

@@ -90,10 +90,11 @@ export interface FaceProps {
   cost?: number; // what it costs now (shown in red when it's changed)
   cash?: number;
   evidence?: number; // Lorraine's cards: Evidence it costs
+  fare?: number; // Birdie's cards: clicks of the meter it costs
   className?: string;
 }
 
-export const CardFace = memo(function CardFace({ def, up, raised, compact, power, hold, maxHold, cost, cash, evidence, className }: FaceProps) {
+export const CardFace = memo(function CardFace({ def, up, raised, compact, power, hold, maxHold, cost, cash, evidence, fare, className }: FaceProps) {
   const d = card(def);
   const baseCost = up && d.up?.cost !== undefined ? d.up.cost : d.cost;
   const showCost = cost ?? baseCost;
@@ -127,6 +128,15 @@ export const CardFace = memo(function CardFace({ def, up, raised, compact, power
                 <path d="M1.5 3 H5 L6 4.2 H10.5 V10 H1.5 Z" fill="currentColor" />
               </svg>
               {evidence ?? d.evidence}
+            </span>
+          )}
+          {!!(fare ?? (up && d.up?.fare !== undefined ? d.up.fare : d.fare)) && (
+            <span className="kc-fare" title="Clicks off the meter">
+              <svg viewBox="0 0 12 12" aria-hidden>
+                <rect x="1.5" y="2.5" width="9" height="7" rx="1" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                <path d="M3.5 5 H8.5 M3.5 7 H6.5" stroke="currentColor" strokeWidth="1.1" />
+              </svg>
+              {fare ?? (up && d.up?.fare !== undefined ? d.up.fare : d.fare)}
             </span>
           )}
         </div>

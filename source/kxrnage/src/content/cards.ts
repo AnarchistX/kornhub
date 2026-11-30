@@ -2287,10 +2287,662 @@ add({
   art: { motif: 'redjacket', red: 'jacket', bg: 'water' },
 });
 
+// ---------------------------------------------------------------- Birdie
+
+add({
+  id: 'dead-fare',
+  name: 'Dead Fare',
+  suit: 'cups',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  text: 'When this enters, the meter goes up 1.',
+  up: { power: 1 },
+  rarity: 'starter',
+  who: 'birdie',
+  play: (c) => c.side === 0 && c.gainMeter(1),
+  flavor: 'Flagged her down on Wacker. Wants 19 South Water Street. They all want 19 South Water Street.',
+  art: { motif: 'fare', red: 'slip', bg: 'water' },
+});
+add({
+  id: 'wet-man',
+  name: 'The Wet Man',
+  suit: 'cups',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 3,
+  kw: ['drown'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'starter',
+  who: 'birdie',
+  flavor: 'Has ridden behind her every night since the Flood. Leaves the seat soaked. Tips in river stones.',
+  art: { motif: 'drowned', extra: ['coin'], red: 'eyes', bg: 'water' },
+});
+add({
+  id: 'angie',
+  name: 'Angie Russo, Cab 412',
+  suit: 'cups',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 4,
+  kw: ['guard'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'starter',
+  who: 'birdie',
+  flavor: 'Drove the Lower Wacker loop for thirty years and went into the river at Wells in 1977. Still runs interference for her.',
+  art: { motif: 'cabbie', red: 'cap', bg: 'rays' },
+});
+add({
+  id: 'riptide',
+  name: 'Riptide',
+  suit: 'cups',
+  kind: 'rite',
+  cost: 1,
+  target: 'enemyUnit',
+  text: 'Drown a unit. If it’s in front and the space behind it is empty, drag it back there.',
+  upText: 'Drown a unit and deal 1 to it. If it’s in front and the space behind it is empty, drag it back there.',
+  rarity: 'starter',
+  who: 'birdie',
+  play: (c) => {
+    if (!c.target) return;
+    c.drown(c.target);
+    c.drag(c.target);
+    if (c.up) c.damage(c.target, 1);
+  },
+  flavor: 'The river runs backwards. So does everything in it.',
+  art: { motif: 'waves', extra: ['coin'], red: 'hand' },
+});
+add({
+  id: 'hit-and-run',
+  name: 'Hit and Run',
+  suit: 'cups',
+  kind: 'rite',
+  cost: 0,
+  fare: 3,
+  target: 'anyUnit',
+  text: 'Costs 3 on the meter. Deal 4 to a unit.',
+  upText: 'Costs 3 on the meter. Deal 6 to a unit.',
+  rarity: 'starter',
+  who: 'birdie',
+  play: (c) => c.target && c.damage(c.target, c.up ? 6 : 4),
+  flavor: 'She didn’t see a thing. Neither did he. He’s been dead since 1961.',
+  art: { motif: 'cab', red: 'lights', bg: 'rays' },
+});
+add({
+  id: 'radio-call',
+  name: 'Radio Call',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  text: 'Draw 2. You can drive one more time this turn.',
+  upText: 'Draw 3. You can drive one more time this turn.',
+  rarity: 'starter',
+  who: 'birdie',
+  play: (c) => {
+    c.draw(c.side, c.up ? 3 : 2);
+    c.moreDrives(1);
+  },
+  flavor: 'Eleven-eighty-seven, pick up at the Drake. Birdie, honey, it’s Marv. Pick up at the Drake.',
+  art: { motif: 'radio', red: 'light', bg: 'grid' },
+});
+add({
+  id: 'old-coins',
+  name: 'Old Coins',
+  suit: 'cups',
+  kind: 'rite',
+  cost: 0,
+  text: 'The meter goes up 2.',
+  upText: 'The meter goes up 3. Draw 1.',
+  rarity: 'starter',
+  who: 'birdie',
+  play: (c) => {
+    c.gainMeter(c.up ? 3 : 2);
+    if (c.up) c.draw(c.side, 1);
+  },
+  flavor: 'Indian Heads, Liberty dimes, a wheat penny from 1919. The dead pay with what they had on them.',
+  art: { motif: 'coin', red: 'coin', bg: 'plain' },
+});
+add({
+  id: 'birdie',
+  name: 'Birdie Hollis',
+  suit: 'cups',
+  kind: 'dead',
+  cost: 3,
+  power: 3,
+  hold: 4,
+  kw: ['reach'],
+  text: 'When this enters, drown their strongest unit.',
+  rarity: 'token',
+  token: true,
+  raise: false,
+  play: (c) => {
+    const us = c.units(c.other()).sort((a, b) => c.power(b) - c.power(a) || b.hold - a.hold);
+    if (us[0]) c.drown(us[0]);
+  },
+  flavor: 'Thirty-one years behind the wheel. The meter is still running.',
+  art: { motif: 'cabbie', red: 'cap', bg: 'water' },
+});
+
+// what the garage on Lake Street has on the shelf for her
+add({
+  id: 'detour',
+  name: 'Detour',
+  suit: 'none',
+  kind: 'rite',
+  cost: 0,
+  text: 'You can drive two more times this turn.',
+  upText: 'You can drive two more times this turn. Draw 1.',
+  rarity: 'common',
+  who: 'birdie',
+  play: (c) => {
+    c.moreDrives(2);
+    if (c.up) c.draw(c.side, 1);
+  },
+  flavor: 'Wacker’s closed at Wells. Wacker is always closed at Wells.',
+  art: { motif: 'cab', red: 'sign', bg: 'grid' },
+});
+add({
+  id: 'shotgun',
+  name: 'Riding Shotgun',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 2,
+  text: 'Whenever you drive this, deal 2 to the enemy front unit in its new lane.',
+  up: { hold: 2 },
+  rarity: 'common',
+  who: 'birdie',
+  drove: (c) => {
+    const t = c.self && c.at(c.other(), c.self.lane, 0);
+    if (t) c.damage(t, 2);
+  },
+  flavor: 'Rode up front with every hack on the North Side from 1946 to 1959. Brought his own shotgun.',
+  art: { motif: 'fedora', extra: ['coin'], red: 'band' },
+});
+add({
+  id: 'snow-chains',
+  name: 'Snow Chains',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  target: 'ownUnit',
+  text: 'A unit of yours gets +3 Hold. If it’s drowned, it isn’t anymore.',
+  upText: 'A unit of yours gets +1 Power and +3 Hold. If it’s drowned, it isn’t anymore.',
+  rarity: 'common',
+  who: 'birdie',
+  play: (c) => {
+    if (!c.target) return;
+    c.target.drowned = 0;
+    c.buff(c.target, c.up ? 1 : 0, 3);
+  },
+  flavor: 'The blizzard of ’67 put twenty-three inches on the Drive. She was the only cab out.',
+  art: { motif: 'chain', red: 'lock', bg: 'plain' },
+});
+add({
+  id: 'archer-avenue',
+  name: 'The Girl on Archer Avenue',
+  suit: 'cups',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  kw: ['restless'],
+  text: 'When this enters, you can drive one more time this turn.',
+  up: { power: 1 },
+  rarity: 'uncommon',
+  who: 'birdie',
+  play: (c) => c.moreDrives(1),
+  flavor: 'White dress, dancing shoes, thumb out by the cemetery gates. She’s been asking for a ride home since 1934.',
+  art: { motif: 'girl', red: 'flower', bg: 'moon' },
+});
+add({
+  id: 'night-dispatcher',
+  name: 'Night Dispatcher',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 1,
+  hold: 3,
+  text: 'At the end of your turn, the meter goes up 1.',
+  up: { hold: 2 },
+  rarity: 'uncommon',
+  who: 'birdie',
+  endTurn: (c) => c.side === 0 && c.gainMeter(1),
+  flavor: 'Marv’s chair at the garage. Nobody sits in it. Something does.',
+  art: { motif: 'radio', extra: ['ghost'], red: 'light' },
+});
+add({
+  id: 'airport-run',
+  name: 'Airport Run',
+  suit: 'none',
+  kind: 'rite',
+  cost: 0,
+  fare: 2,
+  text: 'Costs 2 on the meter. Draw 3.',
+  upText: 'Costs 1 on the meter. Draw 3.',
+  up: { fare: 1 },
+  rarity: 'uncommon',
+  who: 'birdie',
+  play: (c) => c.draw(c.side, 3),
+  flavor: 'O’Hare, forty minutes. He wants Concourse C, Northwest Orient, 1958. She doesn’t have the heart to tell him.',
+  art: { motif: 'ticket', red: 'stub', bg: 'stars' },
+});
+add({
+  id: 'night-rate',
+  name: 'Night Rate',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  text: 'Double the meter (it stops at 8).',
+  upText: 'Double the meter (it stops at 8). Draw 1.',
+  rarity: 'uncommon',
+  who: 'birdie',
+  can: (c) => c.meter() > 0,
+  play: (c) => {
+    c.gainMeter(c.meter());
+    if (c.up) c.draw(c.side, 1);
+  },
+  flavor: 'After midnight it’s time and a half. After death it’s double.',
+  art: { motif: 'watch', red: 'hand', bg: 'moon' },
+});
+add({
+  id: 'lake-shore-drive',
+  name: 'Lake Shore Drive',
+  suit: 'cups',
+  kind: 'rite',
+  cost: 2,
+  text: 'Drown every enemy front unit. You can drive one more time this turn.',
+  upText: 'Drown every enemy front unit and deal 1 to each. You can drive one more time this turn.',
+  rarity: 'rare',
+  who: 'birdie',
+  play: (c) => {
+    for (const u of fronts(c, c.other())) {
+      c.drown(u);
+      if (c.up) c.damage(u, 1);
+    }
+    c.moreDrives(1);
+  },
+  flavor: 'Eleven miles of lake on one side and the dead on the other. Do sixty. Don’t look left.',
+  art: { motif: 'waves', extra: ['star'], red: 'hand', bg: 'moon' },
+});
+add({
+  id: 'ferryman',
+  name: 'The Ferryman',
+  suit: 'cups',
+  kind: 'dead',
+  cost: 3,
+  power: 3,
+  hold: 5,
+  kw: ['drown'],
+  text: 'When this enters, the meter goes up 3.',
+  up: { power: 1 },
+  rarity: 'rare',
+  who: 'birdie',
+  play: (c) => c.side === 0 && c.gainMeter(3),
+  flavor: 'Ran the Rush Street ferry until they built the bridge in 1884. Still takes a coin for the crossing.',
+  art: { motif: 'oldman', extra: ['coin'], red: 'eyes', bg: 'water' },
+});
+add({
+  id: 'collect-the-fare',
+  name: 'Collect the Fare',
+  suit: 'cups',
+  kind: 'rite',
+  cost: 1,
+  text: 'Spend the whole meter: deal 2 to their reader for each click.',
+  upText: 'Spend the whole meter: deal 3 to their reader for each click.',
+  rarity: 'rare',
+  who: 'birdie',
+  can: (c) => c.meter() > 0,
+  play: (c) => {
+    const n = c.meter();
+    c.gainMeter(-n);
+    c.hitReader(c.other(), n * (c.up ? 3 : 2));
+  },
+  flavor: 'Nineteen South Water Street. That’s eleven dollars and your soul, mister. Keep the change.',
+  art: { motif: 'cab', extra: ['coin'], red: 'lights', bg: 'rays' },
+});
+
+// ---------------------------------------------------------------- the dead of the night shift
+
+// the Wolf Point Cab Company, Lake Street
+add({
+  id: 'grease-monkey',
+  name: 'Grease Monkey',
+  suit: 'none',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 3,
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Changed the oil on every Checker in the garage from 1948 to 1971. Still under one.',
+  art: { motif: 'man', red: 'keys' },
+});
+add({
+  id: 'shop-steward',
+  name: 'Shop Steward',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 1,
+  hold: 4,
+  kw: ['guard'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Called a strike in the winter of 1964. Nobody ever told him it was over.',
+  art: { motif: 'clipboard', red: 'button' },
+});
+add({
+  id: 'tow-truck',
+  name: 'Tow Truck',
+  suit: 'none',
+  kind: 'rite',
+  cost: 1,
+  target: 'enemyUnit',
+  text: 'Deal 1 to a unit. If it’s in front and the space behind it is empty, drag it back there.',
+  upText: 'Deal 2 to a unit. If it’s in front and the space behind it is empty, drag it back there.',
+  rarity: 'enemy',
+  play: (c) => {
+    if (!c.target) return;
+    c.damage(c.target, c.up ? 2 : 1);
+    c.drag(c.target);
+  },
+  flavor: 'Lake Street Towing, open all night, est. 1952. The driver was est. 1952, too.',
+  art: { motif: 'hook', red: 'drip', bg: 'grid' },
+});
+add({
+  id: 'fare-beater',
+  name: 'Fare Beater',
+  suit: 'swords',
+  kind: 'dead',
+  cost: 1,
+  power: 2,
+  hold: 1,
+  text: 'When this enters, the other reader’s meter goes down 2.',
+  up: { hold: 1 },
+  rarity: 'enemy',
+  play: (c) => c.gainMeter(-2),
+  flavor: 'Jumped out at a red light on Clark Street in 1966, straight into a bus.',
+  art: { motif: 'runner', red: 'eyes' },
+});
+
+// Navy Pier, under renovation
+add({
+  id: 'drowned-sailor',
+  name: 'Drowned Sailor',
+  suit: 'cups',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 3,
+  kw: ['drown'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Naval Air Training, Navy Pier, 1943. Put his Wildcat through the ice off the end of the pier. Still in his flight jacket.',
+  art: { motif: 'sailor', red: 'scarf', bg: 'water' },
+});
+add({
+  id: 'marathon-dancer',
+  name: 'Marathon Dancer',
+  suit: 'none',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  kw: ['restless'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'enemy',
+  flavor: 'Danced in the pier’s ballroom for twenty-two days in 1932. Won forty dollars. Didn’t stop.',
+  art: { motif: 'flapper', red: 'beads', bg: 'stars' },
+});
+add({
+  id: 'lake-ice',
+  name: 'Lake Ice',
+  suit: 'cups',
+  kind: 'rite',
+  cost: 2,
+  text: 'Drown the other reader’s front units in two lanes: the ones that hit hardest.',
+  upText: 'Drown every front unit of the other reader’s.',
+  rarity: 'enemy',
+  play: (c) => {
+    const us = fronts(c, c.other()).sort((a, b) => c.power(b) - c.power(a));
+    us.slice(0, c.up ? 3 : 2).forEach((u) => c.drown(u));
+  },
+  flavor: 'Out past the end of the pier the lake freezes in plates the size of streetcars. They grind all night.',
+  art: { motif: 'waves', extra: ['star'], bg: 'moon' },
+});
+
+// the Lorelei Hotel, Michigan Avenue
+add({
+  id: 'doorman',
+  name: 'Doorman',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 1,
+  hold: 4,
+  kw: ['guard'],
+  text: '',
+  up: { hold: 2 },
+  rarity: 'enemy',
+  flavor: 'Whistled up cabs on Michigan Avenue from 1931 to the night he stepped in front of one.',
+  art: { motif: 'doorman', red: 'whistle' },
+});
+add({
+  id: 'flapper',
+  name: 'The Girl from the Lorelei',
+  suit: 'swords',
+  kind: 'dead',
+  cost: 1,
+  power: 2,
+  hold: 1,
+  kw: ['pierce'],
+  text: '',
+  up: { hold: 1 },
+  rarity: 'enemy',
+  flavor: 'Left the Lorelei in 1928 with a man she didn’t know. Still waiting under the awning for a ride home.',
+  art: { motif: 'flapper', red: 'beads' },
+});
+add({
+  id: 'bellhop',
+  name: 'Bellhop',
+  suit: 'none',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  text: 'When this enters, its reader draws 1.',
+  up: { power: 1 },
+  rarity: 'enemy',
+  play: (c) => c.draw(c.side, 1),
+  flavor: 'Room 1408 rang for ice in 1939. He’s still on his way up.',
+  art: { motif: 'doorman', extra: ['keys'], red: 'buttons' },
+});
+
+// the S-curve, Lake Shore Drive
+add({
+  id: 'wrong-way',
+  name: 'Wrong-Way Driver',
+  suit: 'swords',
+  kind: 'dead',
+  cost: 1,
+  power: 2,
+  hold: 1,
+  kw: ['pierce'],
+  text: '',
+  up: { hold: 1 },
+  rarity: 'enemy',
+  flavor: 'Northbound in the southbound lanes, New Year’s, 1972. He’s still sure he’s right.',
+  art: { motif: 'cab', extra: ['skull'], red: 'lights' },
+});
+add({
+  id: 'rubbernecker',
+  name: 'Rubbernecker',
+  suit: 'none',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  text: 'When this enters, drown the other reader’s front unit in its lane.',
+  up: { hold: 1 },
+  rarity: 'enemy',
+  play: (c) => {
+    const t = c.self && c.at(c.other(), c.self.lane, 0);
+    if (t) c.drown(t);
+  },
+  flavor: 'Slowed down for a look at a wreck in 1964. Has been looking ever since.',
+  art: { motif: 'fedora', extra: ['eye'], red: 'eyes' },
+});
+add({
+  id: 'the-wreck',
+  name: 'The Wreck at Oak Street',
+  suit: 'none',
+  kind: 'dead',
+  cost: 3,
+  power: 2,
+  hold: 6,
+  kw: ['guard'],
+  text: '',
+  up: { hold: 2 },
+  rarity: 'enemy',
+  flavor: 'A ’59 DeSoto around the lamppost at the S-curve. Nobody got out. Nobody is going to.',
+  art: { motif: 'cab', extra: ['flame'] },
+});
+
+// Sal Pellegrino, the hearse
+add({
+  id: 'body-in-the-trunk',
+  name: 'Body in the Trunk',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 3,
+  kw: ['restless'],
+  text: '',
+  up: { power: 1 },
+  rarity: 'elite',
+  flavor: 'He’s been in there since 1957. He keeps getting out.',
+  art: { motif: 'hearse', red: 'coffin' },
+});
+add({
+  id: 'cement-shoes',
+  name: 'Cement Shoes',
+  suit: 'none',
+  kind: 'rite',
+  cost: 2,
+  target: 'enemyUnit',
+  text: 'Destroy a drowned unit.',
+  upText: 'Destroy a drowned unit. Draw 1.',
+  rarity: 'elite',
+  can: (c) => !!c.target && c.target.drowned > 0,
+  play: (c) => {
+    if (c.target) c.destroy(c.target);
+    if (c.up) c.draw(c.side, 1);
+  },
+  flavor: 'Size nine, quick-dry, delivered to the end of the Clark Street dock. Fits anybody.',
+  art: { motif: 'waves', extra: ['skull'], red: 'hand', bg: 'water' },
+});
+add({
+  id: 'pinkie-ring',
+  name: 'Pinkie Ring',
+  suit: 'pentacles',
+  kind: 'rite',
+  cost: 1,
+  target: 'ownUnit',
+  text: 'A unit of yours gets +2 Power. Drown the other reader’s front unit in its lane.',
+  upText: 'A unit of yours gets +3 Power. Drown the other reader’s front unit in its lane.',
+  rarity: 'elite',
+  play: (c) => {
+    if (!c.target) return;
+    c.buff(c.target, c.up ? 3 : 2, 0);
+    const t = c.at(c.other(), c.target.lane, 0);
+    if (t) c.drown(t);
+  },
+  flavor: 'Kiss it. Go on. Everybody on Taylor Street kisses it.',
+  art: { motif: 'hand', extra: ['coin'], red: 'ring' },
+});
+
+// South Water Street
+add({
+  id: 'mudlark',
+  name: 'Mudlark',
+  suit: 'cups',
+  kind: 'dead',
+  cost: 1,
+  power: 1,
+  hold: 2,
+  kw: [],
+  text: '',
+  up: { power: 1 },
+  rarity: 'boss',
+  flavor: 'Sold rags on South Water Street in 1855, back when the mud had no bottom. Found it.',
+  art: { motif: 'boy', bg: 'water' },
+});
+add({
+  id: 'market-porter',
+  name: 'Market Porter',
+  suit: 'none',
+  kind: 'dead',
+  cost: 2,
+  power: 2,
+  hold: 3,
+  kw: ['reach'],
+  text: '',
+  up: { hold: 2 },
+  rarity: 'boss',
+  flavor: 'Carried a hundredweight of onions up from the boats every morning of 1899. Carries anything you give him.',
+  art: { motif: 'man', red: 'keys', bg: 'water' },
+});
+add({
+  id: 'no-bottom-here',
+  name: 'No Bottom Here',
+  suit: 'cups',
+  kind: 'rite',
+  cost: 1,
+  target: 'enemyUnit',
+  text: 'Deal 2 to a unit and drown it.',
+  upText: 'Deal 3 to a unit and drown it.',
+  rarity: 'boss',
+  play: (c) => {
+    if (!c.target) return;
+    c.drown(c.target);
+    c.damage(c.target, c.up ? 3 : 2);
+  },
+  flavor: 'Somebody stuck a sign in the mud at Clark Street in 1855: NO BOTTOM HERE. It was true then, too.',
+  art: { motif: 'waves', extra: ['nails'], red: 'hand', bg: 'water' },
+});
+add({
+  id: 'commission-man',
+  name: 'The Commission Man',
+  suit: 'pentacles',
+  kind: 'dead',
+  cost: 5,
+  power: 4,
+  hold: 8,
+  kw: ['reach'],
+  text: 'When this enters, drown every unit of the other reader’s.',
+  rarity: 'boss',
+  play: (c) => c.units(c.other()).forEach((u) => c.drown(u)),
+  flavor: 'Bought from the farmers, sold to the grocers, kept ten percent. Buys the dead now. Same ten percent.',
+  art: { motif: 'marketman', red: 'scale', bg: 'water' },
+});
+
 export const STARTER: Record<string, string[]> = {
   kaz: ['runner', 'runner', 'runner', 'bagman', 'bagman', 'cold-call', 'cold-call', 'margin', 'grease', 'tip-sheet', 'mr-breen'],
   jamonte: ['night-caller', 'night-caller', 'night-caller', 'lonely-heart', 'collect-call', 'collect-call', 'hold-music', 'cold-reading', 'orion', 'accounting'],
   lorraine: ['one-of-nineteen', 'one-of-nineteen', 'one-of-nineteen', 'case-fourteen', 'eddie-ruiz', 'service-revolver', 'service-revolver', 'hard-questions', 'warrant', 'canvass'],
+  birdie: ['dead-fare', 'dead-fare', 'dead-fare', 'wet-man', 'angie', 'riptide', 'riptide', 'hit-and-run', 'radio-call', 'old-coins'],
 };
 
 /** What the botánica stocks, by rarity. */

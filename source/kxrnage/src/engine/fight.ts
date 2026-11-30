@@ -36,6 +36,8 @@ export interface FightSetup {
   callers?: string[];
   /** Lorraine: she builds a case (Evidence) and can interrogate. */
   evidence?: boolean;
+  /** Birdie: the meter runs, and she can drive. */
+  meter?: boolean;
 }
 
 export function newFight(s: FightSetup): { f: Fight; events: FightEvent[] } {
@@ -78,6 +80,10 @@ export function newFight(s: FightSetup): { f: Fight; events: FightEvent[] } {
   if (s.evidence) {
     f.evidence = 0;
     f.asked = -1;
+  }
+  if (s.meter) {
+    f.meter = 0;
+    f.drives = 0;
   }
   if (s.spread?.length) f.spread = s.spread.slice(0, 3);
   if (!s.ordered) {
@@ -133,6 +139,8 @@ export function view(f: Fight): View {
     debt: f.r[0].debt,
     cash: f.cash,
     evidence: f.evidence,
+    meter: f.meter,
+    drives: f.drives,
     hand: f.r[0].hand.map((c) => ({ ...c })),
     foeHand: f.r[1].hand.length,
     deck: [f.r[0].deck.length, f.r[1].deck.length],
@@ -202,12 +210,13 @@ function unplace(f: Fight, u: Unit) {
 // ---------------------------------------------------------------- cards in hand
 
 /** What playing a card would cost right now. */
-export function costOf(f: Fight, side: Side, c: Inst): { breath: number; cash: number; feed: number; evidence: number } {
+export function costOf(f: Fight, side: Side, c: Inst): { breath: number; cash: number; feed: number; evidence: number; fare: number } {
   const d = card(c.def);
   const breath = c.up && d.up?.cost !== undefined ? d.up.cost : d.cost;
   let cash = c.up && d.up?.cash !== undefined ? d.up.cash : (d.cash ?? 0);
   if (side === 0) for (const k of f.keepsakes) cash = keepsake(k)?.cash?.(cash) ?? cash;
-  return { breath, cash: side === 0 ? cash : 0, feed: d.feed ?? 0, evidence: side === 0 ? (d.evidence ?? 0) : 0 };
+  const fare = c.up && d.up?.fare !== undefined ? d.up.fare : (d.fare ?? 0);
+  return { breath, cash: side === 0 ? cash : 0, feed: d.feed ?? 0, evidence: side === 0 ? (d.evidence ?? 0) : 0, fare: side === 0 ? fare : 0 };
 }
 
 export function corpsesTotal(f: Fight) {
@@ -225,6 +234,7 @@ export function canPlay(f: Fight, side: Side, iid: number): boolean {
   if (k.breath > f.r[side].breath) return false;
   if (k.cash > f.cash) return false;
   if (k.evidence > (f.evidence ?? 0)) return false;
+  if (k.fare > (f.meter ?? 0)) return false;
   return choices(f, side, iid).length > 0;
 }
 
@@ -290,6 +300,7 @@ export function play(f: Fight, side: Side, iid: number, ch: Choice): FightEvent[
     emit(f, { t: 'cash', n: -k.cash });
   }
   if (k.evidence) gainEvidence(f, -k.evidence);
+  if (k.fare) gainMeter(f, -k.fare);
   if (d.kind === 'dead') {
     const lane = ch.lane!;
     if (k.feed) {
@@ -401,6 +412,10 @@ export function startTurn(f: Fight, side: Side) {
 /** His reading fires (past on the first turn, present every turn, future on the fourth), then the line. */
 function readerTurnStart(f: Fight) {
   const turn = f.r[0].turns;
+  if (f.meter !== undefined) {
+    f.drives = 1;
+    gainMeter(f, 1);
+  }
   if (f.spread) {
     const pos: [0 | 1 | 2, 'past' | 'present' | 'future'][] = [
       [0, 'past'],
@@ -473,6 +488,63 @@ export function interrogate(f: Fight, uid: number): FightEvent[] {
   gainEvidence(f, 1);
   f.revealed = f.turn;
   emit(f, { t: 'reveal' });
+  return leave();
+}
+
+// ---------------------------------------------------------------- Birdie: the meter and the drive
+
+export const METER_MAX = 8;
+/** What every click left on the meter pays when a fight is won. */
+export const METER_PAY = 2;
+
+function gainMeter(f: Fight, n: number) {
+  if (f.meter === undefined || n === 0) return;
+  const next = Math.max(0, Math.min(METER_MAX, f.meter + n));
+  const d = next - f.meter;
+  if (!d) return;
+  f.meter = next;
+  emit(f, { t: 'meter', n: d });
+}
+
+/** Where one of hers could drive to: the space beside it in the next lane over, either way (empty, or one of hers to trade places with). */
+export function driveTargets(f: Fight, uid: number): { lane: number; swap?: number }[] {
+  const u = findUnit(f, uid);
+  if (!u || u.side !== 0) return [];
+  const res: { lane: number; swap?: number }[] = [];
+  for (const dl of [-1, 1]) {
+    const lane = u.lane + dl;
+    if (lane < 0 || lane >= f.lanes.length) continue;
+    const there = f.lanes[lane].units[0][u.rank];
+    res.push({ lane, swap: there ? there.uid : undefined });
+  }
+  return res;
+}
+
+export function canDrive(f: Fight): boolean {
+  return f.meter !== undefined && !f.over && f.side === 0 && (f.drives ?? 0) > 0 && units(f, 0).length > 0;
+}
+
+/** Drive one of hers into the lane beside it. If one of hers is standing there, they trade places. */
+export function drive(f: Fight, uid: number, lane: number): FightEvent[] {
+  const u = findUnit(f, uid);
+  if (!canDrive(f) || !u || u.side !== 0) return [];
+  const t = driveTargets(f, uid).find((x) => x.lane === lane);
+  if (!t) return [];
+  depth++;
+  f.drives = (f.drives ?? 1) - 1;
+  const from = u.lane;
+  const rank = u.rank;
+  const mate = t.swap !== undefined ? findUnit(f, t.swap) : null;
+  unplace(f, u);
+  if (mate) {
+    unplace(f, mate);
+    place(f, mate, 0, from, rank);
+  }
+  place(f, u, 0, lane, rank);
+  emit(f, { t: 'drive', uid, from, lane, swap: mate?.uid });
+  card(u.def).drove?.(ctx(f, 0, u, u.up, null, lane));
+  if (mate && onTable(f, mate)) card(mate.def).drove?.(ctx(f, 0, mate, mate.up, null, from));
+  checkEnd(f);
   return leave();
 }
 
@@ -869,6 +941,21 @@ export function ctx(f: Fight, side: Side, self: Unit | null, up = self?.up ?? fa
     },
     gainEvidence: (n) => gainEvidence(f, n),
     evidence: () => f.evidence ?? 0,
+    gainMeter: (n) => gainMeter(f, n),
+    meter: () => f.meter ?? 0,
+    moreDrives: (n) => {
+      if (side === 0 && f.drives !== undefined) f.drives += n;
+    },
+    drag: (u) => {
+      if (!onTable(f, u) || u.rank !== 0) return false;
+      const l = f.lanes[u.lane];
+      if (l.units[u.side][1]) return false;
+      l.units[u.side][0] = null;
+      l.units[u.side][1] = u;
+      u.rank = 1;
+      emit(f, { t: 'step', uid: u.uid });
+      return true;
+    },
     payNerve: (n) => {
       const rd = f.r[side];
       const paid = Math.min(n, rd.nerve - 1);

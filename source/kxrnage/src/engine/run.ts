@@ -8,7 +8,7 @@ import { allKeepsakes, keepsake } from '../content/keepsakes';
 import type { NightDef, NodeKind, Place } from '../content/night1';
 import { NIGHTS } from '../content/nights';
 import { allTarot } from '../content/tarot';
-import { newFight } from './fight';
+import { METER_PAY, newFight } from './fight';
 import { mix, rng } from './rng';
 import type { Fight, Inst } from './types';
 
@@ -256,6 +256,7 @@ export function startFight(run: Run, foe: string, bonus: number, spread: string[
     spread,
     callers: n.callers,
     evidence: n.evidence,
+    meter: n.meter,
   });
   run.fight = f;
   run.fightBonus = bonus;
@@ -282,6 +283,11 @@ export function finishFight(run: Run) {
   for (const k of run.keepsakes) {
     const note = keepsake(k)?.afterFight?.(run);
     if (note) notes.push(note);
+  }
+  // Birdie: what's left on the meter is paid, in whatever the dead had on them
+  if (f.meter) {
+    cash += f.meter * METER_PAY;
+    notes.push(`The meter: $${f.meter * METER_PAY}, in old coins`);
   }
   run.cash += cash;
   // the dead you can raise: one of each kind, at most four to choose from

@@ -3,7 +3,7 @@
 // different rates with the pointer or the phone's tilt, plus a live layer for snow, the El,
 // flickering neon and sodium light.
 
-export type Theme = 'loop' | 'river' | 'under' | 'yards' | 'office' | 'room' | 'el' | 'market' | 'diner' | 'botanica' | 'church' | 'hotline' | 'street63' | 'post' | 'morgue';
+export type Theme = 'loop' | 'river' | 'under' | 'yards' | 'office' | 'room' | 'el' | 'market' | 'diner' | 'botanica' | 'church' | 'hotline' | 'street63' | 'post' | 'morgue' | 'cab';
 
 export const W = 320;
 export const H = 180;
@@ -592,6 +592,172 @@ function interior(theme: Theme, seed: number): HTMLCanvasElement[] {
     g2.globalAlpha = 1;
     return [back, front];
   }
+  if (theme === 'cab') {
+    // through the windshield: a wet street running away under the sodium lamps
+    dither(g, 0, 0, W, H, C.sky0, '#2c1724', 6);
+    const vx = 160;
+    const vy = 88;
+    g.fillStyle = '#0a0a11';
+    g.beginPath();
+    g.moveTo(0, H);
+    g.lineTo(vx - 6, vy);
+    g.lineTo(vx + 6, vy);
+    g.lineTo(W, H);
+    g.fill();
+    // buildings on both sides, their roofs running down to the far end of the street
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 7; k++) {
+        const x0 = side < 0 ? k * 22 : W - k * 22;
+        const x1 = side < 0 ? x0 + 22 : x0 - 22;
+        const near = 1 - k / 8;
+        const top = vy - 70 * near - r() * 14 * near;
+        const bot = vy + (H - vy) * near * 0.55;
+        g.fillStyle = k % 2 ? C.mid : C.far;
+        g.beginPath();
+        g.moveTo(x0, top);
+        g.lineTo(x1, top + 6 * (1 - near));
+        g.lineTo(x1, bot);
+        g.lineTo(x0, bot);
+        g.fill();
+        windows(g, r, Math.min(x0, x1), Math.round(top) + 2, 22, Math.round(bot - top) - 6, 0.18 * near, [C.amber, C.warm, C.farLit]);
+      }
+    }
+    g.fillStyle = '#0a0a11';
+    g.beginPath();
+    g.moveTo(40, H);
+    g.lineTo(vx - 6, vy);
+    g.lineTo(vx + 6, vy);
+    g.lineTo(W - 40, H);
+    g.fill();
+    // the lane line, and the lamps doubled in the wet
+    g.fillStyle = '#c9b67a';
+    for (let t = 0.08; t < 1; t += 0.13) {
+      const y = vy + (H - vy) * t * t;
+      g.fillRect(vx - 1, Math.round(y), Math.max(1, Math.round(3 * t)), Math.max(1, Math.round(6 * t)));
+    }
+    for (const side of [-1, 1])
+      for (let t = 0.15; t < 1; t += 0.2) {
+        const y = vy + (H - vy) * t * t * 0.7;
+        const x = vx + side * (12 + 140 * t * t);
+        const h = 4 + 40 * t * t;
+        g.fillStyle = '#16141c';
+        g.fillRect(Math.round(x), Math.round(y - h), 1, Math.round(h));
+        g.fillStyle = C.sodium;
+        g.fillRect(Math.round(x - side * 2), Math.round(y - h), 3, 1);
+        g.globalAlpha = 0.18;
+        g.fillRect(Math.round(x - side * 2), Math.round(y + 4), 3, Math.round(h * 0.8));
+        g.globalAlpha = 1;
+      }
+    // a cab coming the other way, far off: two headlights
+    g.fillStyle = C.warm;
+    g.fillRect(vx + 8, vy + 6, 1, 1);
+    g.fillRect(vx + 11, vy + 6, 1, 1);
+
+    // the cab itself: pillars, the mirror, the dash, the wheel, the meter
+    g2.fillStyle = '#07060a';
+    g2.fillRect(0, 0, W, 9);
+    g2.beginPath();
+    g2.moveTo(0, 0);
+    g2.lineTo(58, 0);
+    g2.lineTo(30, 132);
+    g2.lineTo(0, 132);
+    g2.fill();
+    g2.beginPath();
+    g2.moveTo(W, 0);
+    g2.lineTo(W - 58, 0);
+    g2.lineTo(W - 30, 132);
+    g2.lineTo(W, 132);
+    g2.fill();
+    // the inside edge of each pillar catches a little light
+    g2.fillStyle = '#1c1720';
+    for (let y = 0; y < 132; y++) {
+      g2.fillRect(Math.round(58 - (28 * y) / 132), y, 1, 1);
+      g2.fillRect(Math.round(W - 59 + (28 * y) / 132), y, 1, 1);
+    }
+    // a wiper parked across the bottom of the glass
+    g2.strokeStyle = '#08070b';
+    g2.lineWidth = 2;
+    g2.beginPath();
+    g2.moveTo(70, 126);
+    g2.lineTo(150, 112);
+    g2.stroke();
+    // the mirror, and who's in it
+    g2.fillStyle = '#0d0b10';
+    g2.fillRect(158, 8, 4, 17);
+    g2.fillRect(132, 24, 56, 15);
+    g2.fillStyle = '#241d28';
+    g2.fillRect(134, 26, 52, 11);
+    g2.fillStyle = '#3a2f3c';
+    g2.fillRect(134, 26, 52, 1);
+    g2.fillStyle = C.red;
+    g2.fillRect(145, 31, 2, 1);
+    g2.fillRect(150, 31, 2, 1);
+    g2.fillStyle = '#c9c1ad';
+    g2.globalAlpha = 0.7;
+    g2.fillRect(167, 30, 1, 1);
+    g2.fillRect(171, 30, 1, 1);
+    g2.fillRect(177, 32, 1, 1);
+    g2.fillRect(180, 32, 1, 1);
+    g2.globalAlpha = 1;
+    // the dash
+    g2.fillStyle = '#0c0a0d';
+    g2.beginPath();
+    g2.moveTo(0, 132);
+    g2.quadraticCurveTo(160, 112, W, 132);
+    g2.lineTo(W, H);
+    g2.lineTo(0, H);
+    g2.fill();
+    g2.fillStyle = '#1d171b';
+    g2.fillRect(0, 131, W, 1);
+    // the medallion on the dash, and the radio's handset on its hook
+    g2.fillStyle = '#6d6250';
+    g2.fillRect(186, 128, 10, 6);
+    g2.fillStyle = '#0c0a0d';
+    g2.fillRect(189, 130, 4, 2);
+    g2.fillStyle = '#18141a';
+    g2.fillRect(118, 134, 8, 14);
+    g2.fillRect(120, 148, 1, 10);
+    // the meter: red numbers in a black window
+    g2.fillStyle = '#040303';
+    g2.fillRect(222, 120, 54, 22);
+    g2.fillStyle = '#2a0c0a';
+    g2.fillRect(224, 122, 50, 18);
+    const digit: Record<string, string[]> = {
+      '1': ['01', '01', '01', '01', '01'],
+      '9': ['111', '101', '111', '001', '111'],
+      '3': ['111', '001', '111', '001', '111'],
+      '.': ['0', '0', '0', '0', '1'],
+    };
+    let dx = 230;
+    for (const ch of '19.93') {
+      const glyph = digit[ch];
+      glyph.forEach((row, ry) =>
+        [...row].forEach((on, rx) => {
+          if (on !== '1') return;
+          g2.fillStyle = '#ff4b3a';
+          g2.fillRect(dx + rx * 2, 125 + ry * 2, 2, 2);
+        }),
+      );
+      dx += glyph[0].length * 2 + 3;
+    }
+    g2.fillStyle = '#ff4b3a';
+    g2.globalAlpha = 0.12;
+    g2.fillRect(222, 116, 54, 30);
+    g2.globalAlpha = 1;
+    pixelText(g2, 'FARE', 226, 144, '#7a2a22');
+    // the wheel
+    g2.strokeStyle = '#141116';
+    g2.lineWidth = 7;
+    g2.beginPath();
+    g2.ellipse(92, 176, 62, 34, 0, Math.PI, Math.PI * 2);
+    g2.stroke();
+    g2.strokeStyle = '#2a2328';
+    g2.lineWidth = 1;
+    g2.beginPath();
+    g2.ellipse(92, 174, 61, 33, 0, Math.PI * 1.1, Math.PI * 1.6);
+    g2.stroke();
+    return [back, front];
+  }
   if (theme === 'botanica' || theme === 'church') {
     dither(g, 0, 0, W, H, '#0c0a0e', '#1c1214', 4);
     // shelves of seven-day candles
@@ -620,7 +786,7 @@ export function scene(theme: Theme, seed = 1): Scene {
   const hit = cache.get(key);
   if (hit) return hit;
   let s: Scene;
-  if (['office', 'room', 'diner', 'botanica', 'church', 'hotline', 'morgue'].includes(theme)) {
+  if (['office', 'room', 'diner', 'botanica', 'church', 'hotline', 'morgue', 'cab'].includes(theme)) {
     s = { layers: interior(theme, seed), theme, lamps: [], elY: null, signs: [] };
   } else {
     const sk = skyline(theme, seed);
@@ -648,6 +814,11 @@ export function scene(theme: Theme, seed = 1): Scene {
 /** Which scene a place on the map looks like. */
 export function themeFor(place: string): Theme {
   const p = place.toLowerCase();
+  // Night 4: the night shift
+  if (p.includes('south water') || p.includes('lower michigan')) return 'under';
+  if (p.includes('cab company') || p.includes('lake street el') || p.includes('taylor street') || p.includes('halsted')) return 'el';
+  if (p.includes('navy pier') || p.includes('grand avenue') || p.includes('s-curve') || p.includes('oak street') || p.includes('dock') || p.includes('clark street bridge')) return 'river';
+  if (p.includes('lorelei') || p.includes('gold coast') || p.includes('rush street') || p.includes('division')) return 'loop';
   // Night 3: the Halvorsen case
   if (p.includes('morgue')) return 'morgue';
   if (p.includes('halvorsen') || p.includes('eleventh and state') || p.includes('squad room')) return 'office';

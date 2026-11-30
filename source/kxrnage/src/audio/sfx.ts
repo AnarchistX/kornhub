@@ -75,7 +75,7 @@ function burst(dur: number, peak: number, filter: BiquadFilterType, freq: number
   s.stop(t + dur + 0.05);
 }
 
-export type Sfx = 'tap' | 'place' | 'rite' | 'strike' | 'hit' | 'hurt' | 'death' | 'cash' | 'turn' | 'end' | 'win' | 'lose' | 'raise' | 'buy' | 'page' | 'travel' | 'tv' | 'heart' | 'whisper' | 'note' | 'title' | 'ring' | 'hangup';
+export type Sfx = 'tap' | 'place' | 'rite' | 'strike' | 'hit' | 'hurt' | 'death' | 'cash' | 'turn' | 'end' | 'win' | 'lose' | 'raise' | 'buy' | 'page' | 'travel' | 'tv' | 'heart' | 'whisper' | 'note' | 'title' | 'ring' | 'hangup' | 'meter' | 'drive';
 
 export function sfx(name: Sfx) {
   if (!audio() || volume <= 0) return;
@@ -172,6 +172,18 @@ export function sfx(name: Sfx) {
     case 'hangup':
       burst(0.06, 0.16, 'lowpass', 1400);
       tone(140, 0.08, 0.08, 'triangle', 0.01);
+      break;
+    case 'meter':
+      // the meter turns over: a relay clicks and the drum rolls one number
+      burst(0.02, 0.12, 'highpass', 2500);
+      tone(1650, 0.04, 0.03, 'square', 0.01);
+      burst(0.05, 0.05, 'bandpass', 1200, 0.03, 2);
+      break;
+    case 'drive':
+      // a Checker pulling out: the engine coming up, tires on wet pavement
+      tone(55, 0.5, 0.09, 'sawtooth', 0, 95);
+      tone(110, 0.45, 0.03, 'square', 0.02, 170);
+      burst(0.5, 0.06, 'bandpass', 900, 0.05, 0.6, 2200);
       break;
     case 'title':
       // the title card: a low bell under a door slam
