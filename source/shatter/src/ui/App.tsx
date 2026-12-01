@@ -258,7 +258,7 @@ export function App() {
               </span>
             ))}
           </h1>
-          <p className="tagline">Break the glass. Make the music.</p>
+          <p className="tagline">Break the glass.</p>
           <div className="menu">
             <button className="btn primary big" onClick={play}>
               {fresh ? 'Play' : 'Continue'}

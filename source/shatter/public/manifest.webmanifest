@@ -1,7 +1,7 @@
 {
   "name": "Shatter",
   "short_name": "Shatter",
-  "description": "Break the glass, make the music.",
+  "description": "Break the glass.",
   "start_url": "/shatter/",
   "scope": "/shatter/",
   "display": "standalone",
