@@ -1,0 +1,133 @@
+WEBVTT
+
+1
+00:00:01.300 --> 00:00:07.668
+The Distance Formula looks scary, but it's really just the Pythagorean Theorem in a disguise. Watch.
+
+2
+00:00:08.548 --> 00:00:12.569
+Here are two points. A is at one, one, and B is at four, five.
+
+3
+00:00:12.569 --> 00:00:14.061
+How far apart are they?
+
+4
+00:00:14.441 --> 00:00:16.377
+Draw a right triangle underneath.
+
+5
+00:00:16.377 --> 00:00:19.368
+Walk straight across from A, then straight up to B.
+
+6
+00:00:19.748 --> 00:00:22.188
+The bottom leg is the change in x.
+
+7
+00:00:22.188 --> 00:00:26.278
+Four minus one is three. The side leg is the change in y.
+
+8
+00:00:26.278 --> 00:00:27.929
+Five minus one is four.
+
+9
+00:00:28.309 --> 00:00:33.570
+Now use Pythagoras. Leg squared plus leg squared equals the hypotenuse squared.
+
+10
+00:00:33.570 --> 00:00:38.565
+Three squared plus four squared is nine plus sixteen, which is twenty five.
+
+11
+00:00:38.945 --> 00:00:42.552
+So the distance is the square root of twenty five, which is five.
+
+12
+00:00:43.532 --> 00:00:46.622
+Now swap the numbers for the general version.
+
+13
+00:00:46.622 --> 00:00:50.330
+The legs are x two minus x one, and y two minus y one.
+
+14
+00:00:50.330 --> 00:00:53.625
+Square them, add them, and take the square root.
+
+15
+00:00:53.625 --> 00:00:55.548
+That's the Distance Formula.
+
+16
+00:00:55.928 --> 00:01:01.109
+Notice the squares. Even if a difference comes out negative, squaring makes it positive.
+
+17
+00:01:01.109 --> 00:01:04.641
+That's why it doesn't matter which point you call point one.
+
+18
+00:01:05.021 --> 00:01:11.722
+Here's a shortcut. If a segment is perfectly horizontal or vertical, you don't need the formula.
+
+19
+00:01:11.722 --> 00:01:16.678
+Just subtract the coordinates that change, and take the absolute value.
+
+20
+00:01:16.678 --> 00:01:18.772
+Your book writes it like this:
+
+21
+00:01:18.772 --> 00:01:22.820
+O V equals the absolute value of H minus zero, which is H.
+
+22
+00:01:23.800 --> 00:01:27.541
+Now with letters, from exercise eleven. N is at H, K.
+
+23
+00:01:27.541 --> 00:01:32.905
+Its distance from the origin is the square root of H squared plus K squared.
+
+24
+00:01:33.285 --> 00:01:40.979
+M is at two H, zero. H minus two H is negative H, and negative H squared is positive H squared.
+
+25
+00:01:40.979 --> 00:01:45.758
+So M N is also the square root of H squared plus K squared.
+
+26
+00:01:46.138 --> 00:01:49.119
+Same length! So triangle O N M is isosceles.
+
+27
+00:01:49.119 --> 00:01:54.201
+And because we used letters, that's true for every triangle built this way.
+
+28
+00:01:55.181 --> 00:01:57.878
+Keep an eye out for famous number trios:
+
+29
+00:01:57.878 --> 00:02:00.710
+three, four, five. Five, twelve, thirteen.
+
+30
+00:02:00.710 --> 00:02:02.733
+And eight, fifteen, seventeen.
+
+31
+00:02:02.733 --> 00:02:06.441
+When you see them, the square root comes out perfectly.
+
+32
+00:02:06.821 --> 00:02:09.184
+Distance proves congruent sides.
+
+33
+00:02:09.184 --> 00:02:14.501
+When a problem says isosceles, congruent, or S S S, reach for this tool.

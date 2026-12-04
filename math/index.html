@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Proof Lab · Coordinate Proofs (Geometry 5.8)</title>
+<meta name="description" content="Videos, step-by-step solutions, games, and unlimited practice for Big Ideas Geometry 5.8: Coordinate Proofs.">
+<meta name="theme-color" content="#fbf8f1">
+<meta property="og:title" content="Proof Lab · Coordinate Proofs">
+<meta property="og:description" content="Videos, every answer step by step, games, and practice for Geometry 5.8.">
+<meta property="og:image" content="https://kxrnage.com/math/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/math/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/math/apple-touch-icon.png">
+<link rel="manifest" href="/math/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Proof Lab">
+<link rel="stylesheet" href="/math/assets/katex/katex.min.css">
+<link rel="stylesheet" href="/math/assets/site.css">
+<style>
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+  @media (max-width:860px){.hero-grid{grid-template-columns:1fr}}
+  .hero-art{position:relative}
+  .tool{display:flex;flex-direction:column;gap:8px}
+  .tool h3{margin:0;display:flex;align-items:center;gap:10px}
+  .tool .formula{margin:4px 0}
+  .tool .proves{font-weight:700}
+  .stuck-q{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));margin-top:12px}
+  .stuck-ans{margin-top:14px}
+  .badges{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+  .plan-day{display:flex;gap:14px;align-items:flex-start}
+  .plan-day .pill-num{flex:none}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+  .mini-link{font-weight:700}
+</style>
+<script src="/math/assets/katex/katex.min.js" defer></script>
+<script src="/math/assets/core.js" defer></script>
+<script src="/math/home.js" defer></script>
+</head>
+<body data-page="home">
+<main id="top">
+  <section class="hero wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="kicker">Geometry 5.8 · Coordinate Proofs</span>
+        <h1>Coordinate proofs, <span class="hl">finally</span> making sense.</h1>
+        <p class="lead">Put the shape on a grid. Label the corners. Let three formulas do the arguing. That's the whole trick, and this site walks you through it with videos, every homework answer step by step, games, and unlimited practice.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/math/videos/#v1">▶ Start: the 3-minute big idea</a>
+          <a class="btn btn-hi" href="/math/solutions/">⭐ My homework, step by step</a>
+        </div>
+        <p class="hand mt2" style="font-size:1.6rem">You can do this. Seriously. →</p>
+      </div>
+      <div class="hero-art"><div id="heroPlane"></div><div class="plane-cap">Drag the top corner. AB and BC stay equal while it's on the dashed line.</div></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Your 3 tools <span class="faint" style="font-size:1rem;font-weight:400">(same notation as your class notes)</span></h2>
+    <div class="grid-3">
+      <div class="card tool">
+        <h3><span class="chip dist">D</span> Distance</h3>
+        <div class="formula dist"><span class="texd">d=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}</span></div>
+        <div class="proves c-dist">Proves sides are congruent</div>
+        <div class="muted">isosceles · scalene · congruent segments · SSS / SAS</div>
+      </div>
+      <div class="card tool">
+        <h3><span class="chip mid">M</span> Midpoint</h3>
+        <div class="formula mid"><span class="texd">\text{Midpt}=\left(\frac{x_1+x_2}{2},\frac{y_1+y_2}{2}\right)</span></div>
+        <div class="proves c-mid">Proves a point is the middle</div>
+        <div class="muted">bisects · "is the midpoint of" · finding hidden points</div>
+      </div>
+      <div class="card tool">
+        <h3><span class="chip slope">S</span> Slope</h3>
+        <div class="formula slope"><span class="texd">m=\frac{y_2-y_1}{x_2-x_1}</span></div>
+        <div class="proves c-slope">Proves parallel &amp; perpendicular</div>
+        <div class="muted">same slope → ∥ · product −1 → ⟂ (right angle)</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="flex-between"><h2 class="mb0">Your game plan</h2><span class="muted" id="pathCount"></span></div>
+    <p class="muted">Do these in order the first time. Everything saves on this device, so steps turn green as you go.</p>
+    <ol class="path" id="path"></ol>
+  </section>
+
+  <section class="wrap">
+    <div class="card" style="background:var(--hi-bg)">
+      <h2 class="mt0">😵 I'm stuck on a problem!</h2>
+      <p class="mb0"><b>What does the problem ask you to prove or find?</b> Tap the closest match.</p>
+      <div class="stuck-q" id="stuckQ"></div>
+      <div class="stuck-ans" id="stuckA" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Badges</h2>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="wrap">
+    <h2>Test coming up? A 4-day plan</h2>
+    <div class="grid-2">
+      <div class="card plan-day"><span class="pill-num">1</span><div><b>Understand.</b> Watch lessons 1–3, then read <a href="/math/learn/#tools">the toolkit</a>. Play <a href="/math/games/which-tool/">Which Tool?</a> until you score 15+.</div></div>
+      <div class="card plan-day"><span class="pill-num">2</span><div><b>Place &amp; plan.</b> Watch lessons 4–5. Play <a href="/math/games/placement/">Smart Placement</a> and <a href="/math/games/notes-recall/">Notes Recall</a>. Redo #1–4, #13–14 with hints only.</div></div>
+      <div class="card plan-day"><span class="pill-num">3</span><div><b>Prove.</b> Watch lesson 6. Play <a href="/math/games/proof-builder/">Proof Builder</a> and <a href="/math/games/spot-the-mistake/">Spot the Mistake</a>. Do 15 <a href="/math/practice/">practice problems</a>.</div></div>
+      <div class="card plan-day"><span class="pill-num">4</span><div><b>Test yourself.</b> Take the <a href="/math/test/">practice test</a>. Review anything you missed, then print the <a href="/math/cheatsheet/">cheat sheet</a> and read it before bed.</div></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>stage</title>
+<link rel="stylesheet" href="/math/assets/katex/katex.min.css">
+<style>
+@font-face{font-family:"Bricolage";src:url(/math/assets/fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2");font-weight:800}
+@font-face{font-family:"Bricolage";src:url(/math/assets/fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Atkinson";src:url(/math/assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Atkinson";src:url(/math/assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"JBMono";src:url(/math/assets/fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Caveat";src:url(/math/assets/fonts/caveat-latin-600-normal.woff2) format("woff2");font-weight:600}
+html,body{margin:0;padding:0;background:#fbf8f1;overflow:hidden}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;background:#fbf8f1;color:#1b2232;font-family:Atkinson,sans-serif}
+#c{position:absolute;inset:0}
+#ov{position:absolute;inset:0}
+.o{position:absolute;will-change:opacity,transform;opacity:0}
+.panel-text{font-size:34px;line-height:1.22;font-weight:700;font-family:Atkinson}
+.small{font-size:27px;font-weight:400;line-height:1.3;color:#4b5468}
+.head{font-family:Bricolage;font-weight:800;font-size:46px;line-height:1.05;letter-spacing:-.01em}
+.chip{display:inline-block;font-family:JBMono;font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;background:#1b2232;color:#fbf8f1;padding:6px 14px;border-radius:999px}
+.card{background:#fff;border:3px solid #1b2232;border-radius:18px;box-shadow:6px 6px 0 #1b2232;padding:16px 22px}
+.dist{background:#ffe7e1;border-color:#b8331f}.mid{background:#dcf6ea;border-color:#0b7552}.slope{background:#e1eaff;border-color:#2050b8}.proof{background:#ece3ff;border-color:#5b2bc4}.hi{background:#fff6c7}
+.c-dist{color:#b8331f}.c-mid{color:#0b7552}.c-slope{color:#2050b8}.c-proof{color:#5b2bc4}
+.tex .katex{font-size:40px}
+.tex.sm .katex{font-size:32px}
+.tex.lg .katex{font-size:50px}
+.tex .katex-display{margin:0}
+.stamp{font-family:Bricolage;font-weight:800;font-size:46px;letter-spacing:.02em;color:#0b7552;border:5px solid #0b7552;border-radius:14px;padding:4px 18px;background:rgba(220,246,234,.92)}
+.stamp.red{color:#b8331f;border-color:#b8331f;background:rgba(255,231,225,.95)}
+.tool-card{width:520px;display:flex;gap:18px;align-items:center}
+.tool-card .name{font-family:Bricolage;font-weight:800;font-size:34px;min-width:170px}
+.tool-card .tex .katex{font-size:32px}
+.proves{font-size:26px;line-height:1.3;font-weight:700}
+.title-wrap{position:absolute;left:0;top:0;width:1280px;height:720px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-left:110px;box-sizing:border-box}
+.big-title{font-family:Bricolage;font-weight:800;font-size:96px;line-height:.98;letter-spacing:-.02em}
+.big-sub{font-size:38px;color:#4b5468;margin-top:18px;font-weight:700}
+.hl{background:linear-gradient(transparent 58%,#ffe15c 58%);padding:0 .08em}
+.rule{display:flex;gap:16px;align-items:flex-start;font-size:31px;line-height:1.25;font-weight:700;width:560px}
+.rule .n{flex:none;width:48px;height:48px;border-radius:12px;background:#1b2232;color:#fbf8f1;display:grid;place-items:center;font-family:Bricolage;font-weight:800;font-size:28px}
+.u{background:linear-gradient(transparent 60%,#ffe15c 60%)}
+.hand{font-family:Caveat;font-weight:600;font-size:44px;color:#5b2bc4;line-height:1.05}
+.arrow{font-family:JBMono;font-weight:700;font-size:34px;color:#4b5468}
+</style>
+<script src="/math/assets/katex/katex.min.js"></script>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1280" height="720"></canvas><div id="ov"></div></div>
+<script src="/_stage/stage.js"></script>
+</body>
+</html>

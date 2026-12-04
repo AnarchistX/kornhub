@@ -1,0 +1,113 @@
+{
+  "voice": "af_heart",
+  "speed": 0.92,
+  "videos": [
+    {
+      "id": "v1", "title": "The big idea", "sub": "Coordinate proofs in about 3 minutes",
+      "beats": [
+        {"id": "intro", "text": "Hey! Let's figure out coordinate proofs. Here's the whole idea in one sentence: put the shape on a grid, label the corners, and let three formulas do the arguing for you.", "pause": 0.6},
+        {"id": "measure", "text": "Normally, proving something about a triangle takes clever reasoning. On a coordinate plane, you can just measure it. Every corner gets an address: an x and a y."},
+        {"id": "tools", "text": "And you only need three tools. The Distance Formula measures how long a segment is. The Midpoint Formula finds the exact middle. And the Slope Formula tells you how steep a line is.", "pause": 0.6},
+        {"id": "dist", "text": "Each tool proves certain things. Distance proves that sides are congruent. So it's your tool for isosceles triangles, and for congruent triangles using S S S."},
+        {"id": "mid", "text": "Midpoint proves that a point is exactly in the middle, or that a segment gets cut in half."},
+        {"id": "slope", "text": "Slope proves parallel and perpendicular. The same slope means parallel. Slopes that multiply to negative one mean perpendicular, and that means a right angle.", "pause": 0.7},
+        {"id": "ex", "text": "Let's try one. Exercise seventeen: a piece of metal is a triangle with corners at zero, zero, five, twelve, and ten, zero. Prove it's isosceles."},
+        {"id": "plan", "text": "Isosceles means two congruent sides. Sides means lengths. And lengths means the Distance Formula."},
+        {"id": "ab", "text": "A B is the square root of five squared plus twelve squared. That's twenty five plus one hundred forty four, which is one hundred sixty nine. The square root is thirteen."},
+        {"id": "bc", "text": "B C is the square root of five squared plus negative twelve squared. Same numbers, so it's also thirteen."},
+        {"id": "ac", "text": "A C lies flat on the x-axis, so just subtract. Ten minus zero is ten."},
+        {"id": "done", "text": "A B equals B C. Two congruent sides, so the triangle is isosceles. That's a complete coordinate proof!", "pause": 0.8},
+        {"id": "vars", "text": "One last big idea. When the coordinates are letters, like H and K, instead of numbers, your proof works for every shape of that type, not just one. Your notes say it perfectly: when variables are used for the coordinates, the result is true for all figures of that type."},
+        {"id": "recap", "text": "So remember the recipe. Place it, label it, pick your tool, calculate, and conclude. You've got this.", "pause": 1.4}
+      ]
+    },
+    {
+      "id": "v2", "title": "Distance = Pythagoras", "sub": "The Distance Formula is just a right triangle",
+      "beats": [
+        {"id": "intro", "text": "The Distance Formula looks scary, but it's really just the Pythagorean Theorem in a disguise. Watch.", "pause": 0.5},
+        {"id": "pts", "text": "Here are two points. A is at one, one, and B is at four, five. How far apart are they?"},
+        {"id": "tri", "text": "Draw a right triangle underneath. Walk straight across from A, then straight up to B."},
+        {"id": "legs", "text": "The bottom leg is the change in x. Four minus one is three. The side leg is the change in y. Five minus one is four."},
+        {"id": "pyth", "text": "Now use Pythagoras. Leg squared plus leg squared equals the hypotenuse squared. Three squared plus four squared is nine plus sixteen, which is twenty five."},
+        {"id": "five", "text": "So the distance is the square root of twenty five, which is five.", "pause": 0.6},
+        {"id": "general", "text": "Now swap the numbers for the general version. The legs are x two minus x one, and y two minus y one. Square them, add them, and take the square root. That's the Distance Formula."},
+        {"id": "neg", "text": "Notice the squares. Even if a difference comes out negative, squaring makes it positive. That's why it doesn't matter which point you call point one."},
+        {"id": "flat", "text": "Here's a shortcut. If a segment is perfectly horizontal or vertical, you don't need the formula. Just subtract the coordinates that change, and take the absolute value. Your book writes it like this: O V equals the absolute value of H minus zero, which is H.", "pause": 0.6},
+        {"id": "vars", "text": "Now with letters, from exercise eleven. N is at H, K. Its distance from the origin is the square root of H squared plus K squared."},
+        {"id": "mn", "text": "M is at two H, zero. H minus two H is negative H, and negative H squared is positive H squared. So M N is also the square root of H squared plus K squared."},
+        {"id": "same", "text": "Same length! So triangle O N M is isosceles. And because we used letters, that's true for every triangle built this way.", "pause": 0.6},
+        {"id": "triples", "text": "Keep an eye out for famous number trios: three, four, five. Five, twelve, thirteen. And eight, fifteen, seventeen. When you see them, the square root comes out perfectly."},
+        {"id": "recap", "text": "Distance proves congruent sides. When a problem says isosceles, congruent, or S S S, reach for this tool.", "pause": 1.4}
+      ]
+    },
+    {
+      "id": "v3", "title": "Midpoint & Slope", "sub": "Two tools, and exactly what each one proves",
+      "beats": [
+        {"id": "intro", "text": "Two more tools: midpoint and slope. Let's make both of them feel obvious.", "pause": 0.4},
+        {"id": "avg", "text": "The midpoint is just an average. What's halfway between two and eight on a number line? Add them and divide by two. Ten divided by two is five."},
+        {"id": "plane", "text": "In the plane, you do it twice. Average the x's, then average the y's. Keep the x's with the x's, and the y's with the y's."},
+        {"id": "ex16", "text": "Exercise sixteen. D is at negative two H, zero, and A is at zero, two K. The midpoint H is negative two H plus zero, over two, and zero plus two K, over two. That's negative H, K."},
+        {"id": "why2", "text": "See why the book used two H and two K? Halving them gives clean answers, with no fractions.", "pause": 0.6},
+        {"id": "slope", "text": "Now slope. Slope is rise over run: how much you go up, divided by how much you go over. The formula is y two minus y one, over x two minus x one."},
+        {"id": "kinds", "text": "Uphill lines have positive slope. Downhill lines have negative slope. A horizontal line has slope zero. And a vertical line's slope is undefined, because you'd be dividing by zero."},
+        {"id": "par", "text": "Here's what slope proves. Two lines with the same slope are parallel."},
+        {"id": "perp", "text": "Two lines whose slopes multiply to negative one are perpendicular. Like two, and negative one half. Flip the fraction, and switch the sign.", "pause": 0.6},
+        {"id": "ex19", "text": "Let's use it. Exercise nineteen asks: is P Q R S a rectangle? Find all four slopes."},
+        {"id": "slopes", "text": "P Q is negative two. Q R is one half. R S is negative two. And S P is one half."},
+        {"id": "rect", "text": "Opposite sides have equal slopes, so they're parallel. And negative two times one half is negative one, so every corner is a right angle. It's a rectangle, even though it's tilted.", "pause": 0.6},
+        {"id": "recap", "text": "Quick summary. Midpoint: average the coordinates. It proves that a point is the middle. Slope: rise over run. It proves parallel and perpendicular.", "pause": 1.4}
+      ]
+    },
+    {
+      "id": "v4", "title": "Placing figures like a pro", "sub": "The 4 placement rules from your notes",
+      "beats": [
+        {"id": "intro", "text": "Half the battle in a coordinate proof is putting the shape in a smart spot. Your class notes give four rules. Let's see why each one helps.", "pause": 0.4},
+        {"id": "r1", "text": "Rule one: use the origin as a vertex, or as the center. Zero is the easiest number in math. Every zero makes your formulas shorter."},
+        {"id": "r2", "text": "Rule two: place at least one side on an axis. A side on the x-axis is horizontal, so you can measure it by just subtracting."},
+        {"id": "r3", "text": "Rule three: usually keep the figure in the first quadrant, where everything is positive. Fewer negative signs means fewer mistakes."},
+        {"id": "r4", "text": "Rule four: use coordinates that make the computations as simple as possible.", "pause": 0.5},
+        {"id": "bad", "text": "Here's a square placed badly, floating out in space. Its corners have messy coordinates."},
+        {"id": "good", "text": "Now slide it to the origin, with two sides on the axes. Zero, zero. A, zero. A, A. And zero, A. So much better.", "pause": 0.5},
+        {"id": "right", "text": "A right triangle? Put the right angle at the origin, with one leg on each axis. The axes give you the right angle for free."},
+        {"id": "isos", "text": "An isosceles triangle? Center the base on the origin, like your notes: P at negative two A, zero. R at two A, zero. And Q at zero, A, right on the y-axis. The symmetry does half the work."},
+        {"id": "twoh", "text": "And when the problem involves midpoints, use two H and two K instead of H and K. Then every midpoint divides out cleanly.", "pause": 0.5},
+        {"id": "ex22", "text": "One more trick, from exercise twenty two. Put the important segments on the axes. This square's diagonals lie on the x-axis and the y-axis, so they're perpendicular without any calculation at all."},
+        {"id": "recap", "text": "So before you calculate anything, ask yourself: where can I put zeros? Smart placement makes the algebra easy.", "pause": 1.4}
+      ]
+    },
+    {
+      "id": "v5", "title": "Why letters?", "sub": "One proof for every triangle",
+      "beats": [
+        {"id": "intro", "text": "Why do coordinate proofs use letters, like H and K, instead of real numbers? Let's find out with the Explore It from your lesson.", "pause": 0.4},
+        {"id": "setup", "text": "A is at negative three, zero, and B is at three, zero. Put C anywhere on the y-axis."},
+        {"id": "c4", "text": "With C at zero, four: A C is five, and B C is five. Isosceles."},
+        {"id": "c6", "text": "Move C up to zero, six. Now both sides are about six point seven. Still equal."},
+        {"id": "cneg", "text": "Move it down, below the axis. Still equal. Every single time.", "pause": 0.5},
+        {"id": "notproof", "text": "But checking examples isn't a proof. There are infinitely many spots for C, and we can't check them all."},
+        {"id": "letc", "text": "So instead, call the point zero, C. Any point on the y-axis has an x-coordinate of zero."},
+        {"id": "ac", "text": "A C is the square root of zero minus negative three, squared, plus C minus zero, squared. That simplifies to the square root of nine plus C squared."},
+        {"id": "bc", "text": "B C is the square root of zero minus three, squared, plus C squared. That's also the square root of nine plus C squared."},
+        {"id": "all", "text": "They're equal for every value of C. That one calculation covers all of the infinitely many triangles at once. That's the power of a variable.", "pause": 0.6},
+        {"id": "equi", "text": "Bonus question from the lesson: when is it equilateral? When nine plus C squared equals thirty six. So C is plus or minus three root three. That's about five point two."},
+        {"id": "recap", "text": "So a number proves one triangle. A letter proves them all. That's why your homework uses letters like H, K, M, and N.", "pause": 1.4}
+      ]
+    },
+    {
+      "id": "v6", "title": "A full proof, start to finish", "sub": "Exercise 15, the way your teacher wants it",
+      "beats": [
+        {"id": "intro", "text": "Let's write a complete coordinate proof, step by step, using exercise fifteen.", "pause": 0.4},
+        {"id": "given", "text": "Given: the coordinates of triangle D E C and triangle B O C. Prove: triangle D E C is congruent to triangle B O C."},
+        {"id": "read", "text": "Step one: read the corners. D is H, two K. E is two H, two K. C is H, K. B is H, zero. And O is the origin."},
+        {"id": "tool", "text": "Step two: pick the tool. To prove triangles congruent, S S S is perfect, and side lengths mean the Distance Formula."},
+        {"id": "match", "text": "Step three: match the letters. D goes with B, E goes with O, and C goes with C. So compare D E with B O, D C with B C, and E C with O C.", "pause": 0.5},
+        {"id": "s1", "text": "Step four: calculate. D E is horizontal. Two H minus H is H. B O is also horizontal. H minus zero is H. Congruent."},
+        {"id": "s2", "text": "D C is vertical. Two K minus K is K. B C is vertical too. K minus zero is K. Congruent."},
+        {"id": "s3", "text": "E C is slanted, so use the formula. It's the square root of H squared plus K squared. O C is also the square root of H squared plus K squared. Congruent.", "pause": 0.5},
+        {"id": "conclude", "text": "Step five: conclude, and name your theorem. All three pairs of sides are congruent, so the triangles are congruent by the S S S Congruence Theorem.", "pause": 0.8},
+        {"id": "cpctc", "text": "Two mistakes to avoid. First: if the problem asks you to prove that angles are congruent, don't stop at the triangles. Add the last line: corresponding parts of congruent triangles are congruent."},
+        {"id": "alt", "text": "Second: when equal slopes show two lines are parallel, the alternate interior angles are congruent by the Alternate Interior Angles Theorem. The converse is the reverse direction, when you use the angles to prove the lines are parallel.", "pause": 0.6},
+        {"id": "recap", "text": "That's the whole recipe: place, label, pick a tool, calculate, and conclude. Do it a few times, and it becomes automatic.", "pause": 1.4}
+      ]
+    }
+  ]
+}

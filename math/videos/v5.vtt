@@ -1,0 +1,101 @@
+WEBVTT
+
+1
+00:00:01.300 --> 00:00:06.210
+Why do coordinate proofs use letters, like H and K, instead of real numbers?
+
+2
+00:00:06.210 --> 00:00:09.570
+Let's find out with the Explore It from your lesson.
+
+3
+00:00:10.350 --> 00:00:14.084
+A is at negative three, zero, and B is at three, zero.
+
+4
+00:00:14.084 --> 00:00:16.090
+Put C anywhere on the y-axis.
+
+5
+00:00:16.470 --> 00:00:21.387
+With C at zero, four: A C is five, and B C is five. Isosceles.
+
+6
+00:00:21.767 --> 00:00:27.348
+Move C up to zero, six. Now both sides are about six point seven. Still equal.
+
+7
+00:00:27.728 --> 00:00:30.651
+Move it down, below the axis. Still equal.
+
+8
+00:00:30.651 --> 00:00:31.904
+Every single time.
+
+9
+00:00:32.784 --> 00:00:34.891
+But checking examples isn't a proof.
+
+10
+00:00:34.891 --> 00:00:38.811
+There are infinitely many spots for C, and we can't check them all.
+
+11
+00:00:39.191 --> 00:00:41.743
+So instead, call the point zero, C.
+
+12
+00:00:41.743 --> 00:00:45.534
+Any point on the y-axis has an x-coordinate of zero.
+
+13
+00:00:45.914 --> 00:00:52.312
+A C is the square root of zero minus negative three, squared, plus C minus zero, squared.
+
+14
+00:00:52.312 --> 00:00:56.482
+That simplifies to the square root of nine plus C squared.
+
+15
+00:00:56.862 --> 00:01:01.531
+B C is the square root of zero minus three, squared, plus C squared.
+
+16
+00:01:01.531 --> 00:01:05.033
+That's also the square root of nine plus C squared.
+
+17
+00:01:05.413 --> 00:01:07.728
+They're equal for every value of C.
+
+18
+00:01:07.728 --> 00:01:12.555
+That one calculation covers all of the infinitely many triangles at once.
+
+19
+00:01:12.555 --> 00:01:14.605
+That's the power of a variable.
+
+20
+00:01:15.585 --> 00:01:17.739
+Bonus question from the lesson:
+
+21
+00:01:17.739 --> 00:01:22.395
+when is it equilateral? When nine plus C squared equals thirty six.
+
+22
+00:01:22.395 --> 00:01:25.105
+So C is plus or minus three root three.
+
+23
+00:01:25.105 --> 00:01:27.051
+That's about five point two.
+
+24
+00:01:27.431 --> 00:01:29.661
+So a number proves one triangle.
+
+25
+00:01:29.661 --> 00:01:35.516
+A letter proves them all. That's why your homework uses letters like H, K, M, and N.

@@ -1,0 +1,121 @@
+WEBVTT
+
+1
+00:00:01.300 --> 00:00:06.346
+Let's write a complete coordinate proof, step by step, using exercise fifteen.
+
+2
+00:00:07.126 --> 00:00:12.852
+Given: the coordinates of triangle D E C and triangle B O C. Prove:
+
+3
+00:00:12.852 --> 00:00:16.783
+triangle D E C is congruent to triangle B O C.
+
+4
+00:00:17.163 --> 00:00:20.822
+Step one: read the corners. D is H, two K.
+
+5
+00:00:20.822 --> 00:00:24.568
+E is two H, two K. C is H, K. B is H, zero.
+
+6
+00:00:24.568 --> 00:00:26.310
+And O is the origin.
+
+7
+00:00:26.690 --> 00:00:28.389
+Step two: pick the tool.
+
+8
+00:00:28.389 --> 00:00:34.832
+To prove triangles congruent, S S S is perfect, and side lengths mean the Distance Formula.
+
+9
+00:00:35.212 --> 00:00:37.678
+Step three: match the letters.
+
+10
+00:00:37.678 --> 00:00:41.624
+D goes with B, E goes with O, and C goes with C.
+
+11
+00:00:41.624 --> 00:00:46.227
+So compare D E with B O, D C with B C, and E C with O C.
+
+12
+00:00:47.107 --> 00:00:50.867
+Step four: calculate. D E is horizontal.
+
+13
+00:00:50.867 --> 00:00:54.910
+Two H minus H is H. B O is also horizontal.
+
+14
+00:00:54.910 --> 00:00:57.636
+H minus zero is H. Congruent.
+
+15
+00:00:58.016 --> 00:01:01.226
+D C is vertical. Two K minus K is K.
+
+16
+00:01:01.226 --> 00:01:05.685
+B C is vertical too. K minus zero is K. Congruent.
+
+17
+00:01:06.065 --> 00:01:08.549
+E C is slanted, so use the formula.
+
+18
+00:01:08.549 --> 00:01:12.026
+It's the square root of H squared plus K squared.
+
+19
+00:01:12.026 --> 00:01:16.781
+O C is also the square root of H squared plus K squared. Congruent.
+
+20
+00:01:17.661 --> 00:01:20.570
+Step five: conclude, and name your theorem.
+
+21
+00:01:20.570 --> 00:01:23.209
+All three pairs of sides are congruent,
+
+22
+00:01:23.209 --> 00:01:27.471
+so the triangles are congruent by the S S S Congruence Theorem.
+
+23
+00:01:28.651 --> 00:01:30.628
+Two mistakes to avoid. First:
+
+24
+00:01:30.628 --> 00:01:36.625
+if the problem asks you to prove that angles are congruent, don't stop at the triangles.
+
+25
+00:01:36.625 --> 00:01:41.805
+Add the last line: corresponding parts of congruent triangles are congruent.
+
+26
+00:01:42.185 --> 00:01:45.594
+Second: when equal slopes show two lines are parallel,
+
+27
+00:01:45.594 --> 00:01:50.961
+the alternate interior angles are congruent by the Alternate Interior Angles Theorem.
+
+28
+00:01:50.961 --> 00:01:56.959
+The converse is the reverse direction, when you use the angles to prove the lines are parallel.
+
+29
+00:01:57.939 --> 00:02:02.806
+That's the whole recipe: place, label, pick a tool, calculate, and conclude.
+
+30
+00:02:02.806 --> 00:02:05.623
+Do it a few times, and it becomes automatic.

@@ -1,0 +1,137 @@
+WEBVTT
+
+1
+00:00:01.300 --> 00:00:03.560
+Two more tools: midpoint and slope.
+
+2
+00:00:03.560 --> 00:00:05.950
+Let's make both of them feel obvious.
+
+3
+00:00:06.730 --> 00:00:08.885
+The midpoint is just an average.
+
+4
+00:00:08.885 --> 00:00:12.521
+What's halfway between two and eight on a number line?
+
+5
+00:00:12.521 --> 00:00:16.224
+Add them and divide by two. Ten divided by two is five.
+
+6
+00:00:16.604 --> 00:00:18.694
+In the plane, you do it twice.
+
+7
+00:00:18.694 --> 00:00:21.342
+Average the x's, then average the y's.
+
+8
+00:00:21.342 --> 00:00:24.965
+Keep the x's with the x's, and the y's with the y's.
+
+9
+00:00:25.345 --> 00:00:31.263
+Exercise sixteen. D is at negative two H, zero, and A is at zero, two K.
+
+10
+00:00:31.263 --> 00:00:38.168
+The midpoint H is negative two H plus zero, over two, and zero plus two K, over two.
+
+11
+00:00:38.168 --> 00:00:39.894
+That's negative H, K.
+
+12
+00:00:40.274 --> 00:00:42.689
+See why the book used two H and two K?
+
+13
+00:00:42.689 --> 00:00:45.993
+Halving them gives clean answers, with no fractions.
+
+14
+00:00:46.973 --> 00:00:49.739
+Now slope. Slope is rise over run:
+
+15
+00:00:49.739 --> 00:00:53.968
+how much you go up, divided by how much you go over.
+
+16
+00:00:53.968 --> 00:00:58.605
+The formula is y two minus y one, over x two minus x one.
+
+17
+00:00:58.985 --> 00:01:01.302
+Uphill lines have positive slope.
+
+18
+00:01:01.302 --> 00:01:03.760
+Downhill lines have negative slope.
+
+19
+00:01:03.760 --> 00:01:06.078
+A horizontal line has slope zero.
+
+20
+00:01:06.078 --> 00:01:11.415
+And a vertical line's slope is undefined, because you'd be dividing by zero.
+
+21
+00:01:11.795 --> 00:01:15.794
+Here's what slope proves. Two lines with the same slope are parallel.
+
+22
+00:01:16.174 --> 00:01:20.626
+Two lines whose slopes multiply to negative one are perpendicular.
+
+23
+00:01:20.626 --> 00:01:22.785
+Like two, and negative one half.
+
+24
+00:01:22.785 --> 00:01:25.416
+Flip the fraction, and switch the sign.
+
+25
+00:01:26.396 --> 00:01:29.333
+Let's use it. Exercise nineteen asks:
+
+26
+00:01:29.333 --> 00:01:32.905
+is P Q R S a rectangle? Find all four slopes.
+
+27
+00:01:33.285 --> 00:01:36.532
+P Q is negative two. Q R is one half.
+
+28
+00:01:36.532 --> 00:01:40.129
+R S is negative two. And S P is one half.
+
+29
+00:01:40.509 --> 00:01:44.032
+Opposite sides have equal slopes, so they're parallel.
+
+30
+00:01:44.032 --> 00:01:49.381
+And negative two times one half is negative one, so every corner is a right angle.
+
+31
+00:01:49.381 --> 00:01:52.121
+It's a rectangle, even though it's tilted.
+
+32
+00:01:53.101 --> 00:01:56.622
+Quick summary. Midpoint: average the coordinates.
+
+33
+00:01:56.622 --> 00:02:00.861
+It proves that a point is the middle. Slope: rise over run.
+
+34
+00:02:00.861 --> 00:02:03.520
+It proves parallel and perpendicular.
