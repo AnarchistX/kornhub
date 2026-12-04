@@ -1,0 +1,145 @@
+WEBVTT
+
+1
+00:00:01.300 --> 00:00:03.866
+Hey! Let's figure out coordinate proofs.
+
+2
+00:00:03.866 --> 00:00:06.303
+Here's the whole idea in one sentence:
+
+3
+00:00:06.303 --> 00:00:12.076
+put the shape on a grid, label the corners, and let three formulas do the arguing for you.
+
+4
+00:00:13.056 --> 00:00:17.516
+Normally, proving something about a triangle takes clever reasoning.
+
+5
+00:00:17.516 --> 00:00:20.599
+On a coordinate plane, you can just measure it.
+
+6
+00:00:20.599 --> 00:00:23.419
+Every corner gets an address: an x and a y.
+
+7
+00:00:23.799 --> 00:00:25.739
+And you only need three tools.
+
+8
+00:00:25.739 --> 00:00:29.101
+The Distance Formula measures how long a segment is.
+
+9
+00:00:29.101 --> 00:00:31.946
+The Midpoint Formula finds the exact middle.
+
+10
+00:00:31.946 --> 00:00:35.308
+And the Slope Formula tells you how steep a line is.
+
+11
+00:00:36.288 --> 00:00:38.587
+Each tool proves certain things.
+
+12
+00:00:38.587 --> 00:00:41.533
+Distance proves that sides are congruent.
+
+13
+00:00:41.533 --> 00:00:47.496
+So it's your tool for isosceles triangles, and for congruent triangles using S S S.
+
+14
+00:00:47.876 --> 00:00:53.073
+Midpoint proves that a point is exactly in the middle, or that a segment gets cut in half.
+
+15
+00:00:53.453 --> 00:00:56.167
+Slope proves parallel and perpendicular.
+
+16
+00:00:56.167 --> 00:00:58.202
+The same slope means parallel.
+
+17
+00:00:58.202 --> 00:01:04.037
+Slopes that multiply to negative one mean perpendicular, and that means a right angle.
+
+18
+00:01:05.117 --> 00:01:07.722
+Let's try one. Exercise seventeen:
+
+19
+00:01:07.722 --> 00:01:14.389
+a piece of metal is a triangle with corners at zero, zero, five, twelve, and ten, zero.
+
+20
+00:01:14.389 --> 00:01:15.998
+Prove it's isosceles.
+
+21
+00:01:16.378 --> 00:01:18.802
+Isosceles means two congruent sides.
+
+22
+00:01:18.802 --> 00:01:22.843
+Sides means lengths. And lengths means the Distance Formula.
+
+23
+00:01:23.223 --> 00:01:26.892
+A B is the square root of five squared plus twelve squared.
+
+24
+00:01:26.892 --> 00:01:31.866
+That's twenty five plus one hundred forty four, which is one hundred sixty nine.
+
+25
+00:01:31.866 --> 00:01:33.607
+The square root is thirteen.
+
+26
+00:01:33.987 --> 00:01:38.634
+B C is the square root of five squared plus negative twelve squared.
+
+27
+00:01:38.634 --> 00:01:41.094
+Same numbers, so it's also thirteen.
+
+28
+00:01:41.474 --> 00:01:44.966
+A C lies flat on the x-axis, so just subtract.
+
+29
+00:01:44.966 --> 00:01:46.636
+Ten minus zero is ten.
+
+30
+00:01:47.016 --> 00:01:51.889
+A B equals B C. Two congruent sides, so the triangle is isosceles.
+
+31
+00:01:51.889 --> 00:01:54.473
+That's a complete coordinate proof!
+
+32
+00:01:55.653 --> 00:02:01.218
+One last big idea. When the coordinates are letters, like H and K, instead of numbers,
+
+33
+00:02:01.218 --> 00:02:05.100
+your proof works for every shape of that type, not just one.
+
+34
+00:02:05.100 --> 00:02:06.912
+Your notes say it perfectly:
+
+35
+00:02:06.912 --> 00:02:12.929
+when variables are used for the coordinates, the result is true for all figures of that type.
+
+36
+00:02:13.309 --> 00:02:19.470
+So remember the recipe. Place it, label it, pick your tool, calculate, and conclude. You've got this.

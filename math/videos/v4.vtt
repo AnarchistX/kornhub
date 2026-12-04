@@ -1,0 +1,117 @@
+WEBVTT
+
+1
+00:00:01.300 --> 00:00:05.768
+Half the battle in a coordinate proof is putting the shape in a smart spot.
+
+2
+00:00:05.768 --> 00:00:07.733
+Your class notes give four rules.
+
+3
+00:00:07.733 --> 00:00:09.461
+Let's see why each one helps.
+
+4
+00:00:10.241 --> 00:00:14.298
+Rule one: use the origin as a vertex, or as the center.
+
+5
+00:00:14.298 --> 00:00:16.880
+Zero is the easiest number in math.
+
+6
+00:00:16.880 --> 00:00:19.757
+Every zero makes your formulas shorter.
+
+7
+00:00:20.137 --> 00:00:23.327
+Rule two: place at least one side on an axis.
+
+8
+00:00:23.327 --> 00:00:28.856
+A side on the x-axis is horizontal, so you can measure it by just subtracting.
+
+9
+00:00:29.236 --> 00:00:34.920
+Rule three: usually keep the figure in the first quadrant, where everything is positive.
+
+10
+00:00:34.920 --> 00:00:37.633
+Fewer negative signs means fewer mistakes.
+
+11
+00:00:38.013 --> 00:00:43.020
+Rule four: use coordinates that make the computations as simple as possible.
+
+12
+00:00:43.900 --> 00:00:47.143
+Here's a square placed badly, floating out in space.
+
+13
+00:00:47.143 --> 00:00:49.326
+Its corners have messy coordinates.
+
+14
+00:00:49.706 --> 00:00:56.940
+Now slide it to the origin, with two sides on the axes. Zero, zero. A, zero. A, A. And zero, A.
+
+15
+00:00:56.940 --> 00:00:58.082
+So much better.
+
+16
+00:00:58.962 --> 00:01:04.152
+A right triangle? Put the right angle at the origin, with one leg on each axis.
+
+17
+00:01:04.152 --> 00:01:06.977
+The axes give you the right angle for free.
+
+18
+00:01:07.357 --> 00:01:12.585
+An isosceles triangle? Center the base on the origin, like your notes:
+
+19
+00:01:12.585 --> 00:01:15.872
+P at negative two A, zero. R at two A, zero.
+
+20
+00:01:15.872 --> 00:01:18.710
+And Q at zero, A, right on the y-axis.
+
+21
+00:01:18.710 --> 00:01:21.100
+The symmetry does half the work.
+
+22
+00:01:21.480 --> 00:01:26.877
+And when the problem involves midpoints, use two H and two K instead of H and K.
+
+23
+00:01:26.877 --> 00:01:29.576
+Then every midpoint divides out cleanly.
+
+24
+00:01:30.456 --> 00:01:33.220
+One more trick, from exercise twenty two.
+
+25
+00:01:33.220 --> 00:01:35.849
+Put the important segments on the axes.
+
+26
+00:01:35.849 --> 00:01:39.692
+This square's diagonals lie on the x-axis and the y-axis,
+
+27
+00:01:39.692 --> 00:01:43.467
+so they're perpendicular without any calculation at all.
+
+28
+00:01:43.847 --> 00:01:46.926
+So before you calculate anything, ask yourself:
+
+29
+00:01:46.926 --> 00:01:50.987
+where can I put zeros? Smart placement makes the algebra easy.

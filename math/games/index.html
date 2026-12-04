@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Games &amp; Puzzles · Proof Lab</title>
+<meta name="theme-color" content="#fbf8f1">
+<link rel="icon" href="/math/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/math/apple-touch-icon.png">
+<link rel="manifest" href="/math/manifest.webmanifest">
+<link rel="stylesheet" href="/math/assets/katex/katex.min.css">
+<link rel="stylesheet" href="/math/assets/site.css">
+<link rel="stylesheet" href="/math/games/games.css">
+<script src="/math/assets/katex/katex.min.js" defer></script>
+<script src="/math/assets/core.js" defer></script>
+</head>
+<body data-page="games">
+<main id="top">
+  <section class="hero wrap">
+    <span class="kicker">The arcade</span>
+    <h1>Play to <span class="hl">lock it in</span></h1>
+    <p class="lead">Every game practices one exact skill from 5.8. Short rounds, no sign-in, best scores save on this device.</p>
+  </section>
+  <section class="wrap">
+    <div class="grid-3" id="hub"></div>
+  </section>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const G = [
+    ["which-tool", "🧰", "Which Tool?", "60 seconds. A claim pops up. Is it a Distance, Midpoint, or Slope job? Build a streak.", "The #1 skill: picking the right formula."],
+    ["proof-builder", "🧱", "Proof Builder", "Put the steps of real proofs (#15, #16, #17, Example 4…) in order. Watch for fake steps!", "Writing proofs and plans."],
+    ["spot-the-mistake", "🔍", "Spot the Mistake", "Each solution has exactly one wrong line. Find it before it costs you points on the test.", "Avoiding common traps (some from your notes!)."],
+    ["placement", "📐", "Smart Placement", "Drag and rotate shapes into the smartest spot. The meter scores you on your notes' 4 rules.", "Placing figures (#1–4, #23, #31)."],
+    ["escape-room", "🔐", "Escape Room", "Locked in the math lab after hours. Five locks, five coordinate puzzles. Get out!", "Mixed: distance, midpoint, slope."],
+    ["notes-recall", "📝", "Notes Recall", "Your class notes with the blanks emptied out. Fill them back in from memory.", "Exactly what the teacher emphasized."],
+    ["triangle-detective", "🕵️", "Triangle Detective", "Scalene or isosceles? Right or not? Use the tools to crack each case.", "Classifying with distance and slope (#9, #10, #17, #18)."],
+    ["memory-match", "🃏", "Triple Match", "Flip cards to match segments with their lengths. Famous Pythagorean triples inside.", "Fast distance + spotting 3-4-5, 5-12-13…"],
+    ["midpoint-hunt", "🎯", "Midpoint Hunt", "Tap the exact midpoint (or the missing endpoint) on the grid. Bullseye = big points.", "Midpoint as an average."],
+  ];
+  const best = M.store.get("best", {});
+  document.getElementById("hub").innerHTML = G.map(([id, e, n, d, s]) => {
+    const b = best["game:" + id];
+    return `<a class="card game-card" href="/math/games/${id}/"><span class="emoji">${e}</span><h3>${n}</h3><p class="muted mb1">${d}</p><p class="mb1" style="font-size:.9rem"><b>Skill:</b> ${s}</p><span class="best">${b == null ? "Not played yet" : (id === "memory-match" ? "Best: " + b + " moves" : id === "escape-room" ? "Best: " + Math.floor(b / 60) + ":" + String(b % 60).padStart(2, "0") : "Best: " + b)}</span></a>`;
+  }).join("") + `<a class="card game-card" href="/math/flashcards/"><span class="emoji">🗂️</span><h3>Flashcards</h3><p class="muted mb1">Formulas, rules, vocab and theorem names. Flip, then tell it if you knew it.</p><span class="best">Bonus</span></a>`;
+});
+</script>
+</body>
+</html>

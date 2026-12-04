@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Unlimited Practice · Proof Lab</title>
+<meta name="theme-color" content="#fbf8f1">
+<link rel="icon" href="/math/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/math/apple-touch-icon.png">
+<link rel="manifest" href="/math/manifest.webmanifest">
+<link rel="stylesheet" href="/math/assets/katex/katex.min.css">
+<link rel="stylesheet" href="/math/assets/site.css">
+<style>
+  .topics{display:flex;gap:8px;flex-wrap:wrap}
+  .topics button{padding:8px 12px;border:2px solid var(--line);border-radius:999px;background:var(--card);font-weight:700;cursor:pointer;font-size:.9rem;touch-action:manipulation}
+  .topics button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .prac{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+  @media (min-width:880px){.prac{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+  .ans-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .ans-row input{flex:1;min-width:150px;font-family:var(--font-mono);font-size:1.1rem}
+  .fmt-hint{font-size:.85rem;color:var(--ink-3);margin-top:6px}
+  .sol{display:none}
+  .sol.show{display:block;animation:pop .25s ease}
+</style>
+<script src="/math/assets/katex/katex.min.js" defer></script>
+<script src="/math/assets/core.js" defer></script>
+<script src="/math/practice/practice.js" defer></script>
+</head>
+<body data-page="practice">
+<main id="top">
+  <section class="hero wrap">
+    <span class="kicker">Never runs out</span>
+    <h1>Unlimited <span class="hl">practice</span></h1>
+    <p class="lead">Fresh problems every time, like the homework but with new numbers. Try it, check it, and see the full worked solution whenever you want.</p>
+  </section>
+  <section class="wrap">
+    <div class="card flat">
+      <div class="flex-between"><b>Topics</b><span class="row"><button class="btn btn-sm btn-ghost" id="allT">All</button></span></div>
+      <div class="topics mt1" id="topics"></div>
+      <div class="flex-between mt2"><b>Difficulty</b></div>
+      <div class="topics mt1" id="diff"><button data-d="1" aria-pressed="false">Warm-up</button><button data-d="2" aria-pressed="true">Homework level</button><button data-d="3" aria-pressed="false">Challenge</button></div>
+    </div>
+    <div class="hud mt2"><div class="stat"><b id="sCorrect">0</b><span>correct</span></div><div class="stat"><b id="sStreak">0</b><span>streak</span></div><div class="stat"><b id="sBest">0</b><span>best streak</span></div><div class="stat"><b id="sAcc">–</b><span>accuracy</span></div></div>
+    <div class="prac" id="prob"></div>
+  </section>
+</main>
+</body>
+</html>

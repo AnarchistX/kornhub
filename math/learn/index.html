@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Learn the Toolkit · Proof Lab</title>
+<meta name="theme-color" content="#fbf8f1">
+<link rel="icon" href="/math/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/math/apple-touch-icon.png">
+<link rel="manifest" href="/math/manifest.webmanifest">
+<link rel="stylesheet" href="/math/assets/katex/katex.min.css">
+<link rel="stylesheet" href="/math/assets/site.css">
+<style>
+  .toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+  .toc a{padding:6px 12px;border:2px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none;color:var(--ink);font-weight:700;font-size:.9rem}
+  .explorer{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+  @media (min-width:880px){.explorer{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+  .readout{font-size:1.02rem}
+  .readout .katex-display{margin:.3em 0}
+  .blank{display:inline-block;min-width:4.5em;border-bottom:2.5px solid var(--ink);text-align:center;cursor:pointer;color:transparent;background:var(--hi-bg);border-radius:4px 4px 0 0;padding:0 .3em;font-weight:700;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .blank.on{color:var(--proof-ink);background:transparent;font-family:var(--font-hand);font-size:1.35em;line-height:1}
+  .rules li{margin:.6em 0;font-size:1.08rem}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
+  .gallery .card{padding:12px}
+  .gallery h4{margin:6px 0 2px}
+  .mist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:640px){.mist{grid-template-columns:1fr}}
+  .mist .bad{background:var(--bad-bg);border:2px solid var(--bad);border-radius:12px;padding:10px 12px}
+  .mist .good{background:var(--good-bg);border:2px solid var(--good);border-radius:12px;padding:10px 12px}
+  .mist .label{font-family:var(--font-mono);font-weight:700;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px}
+  .recipe li{margin:.7em 0}
+  .slider-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .slider-row input[type=range]{flex:1;min-width:160px;accent-color:var(--proof)}
+  .simp{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .vocab dt{font-weight:700;margin-top:10px}
+  .vocab dd{margin:2px 0 0 0;color:var(--ink-2)}
+  .thm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
+</style>
+<script src="/math/assets/katex/katex.min.js" defer></script>
+<script src="/math/assets/core.js" defer></script>
+<script src="/math/learn/learn.js" defer></script>
+</head>
+<body data-page="learn">
+<main id="top">
+  <section class="hero wrap-narrow">
+    <span class="kicker">The toolkit</span>
+    <h1>Learn it <span class="hl">for real</span></h1>
+    <p class="lead">Everything from the lesson, in plain words, with things you can drag. Each section takes a few minutes.</p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#idea">Big idea</a><a href="#tools">3 tools</a><a href="#proves">What proves what</a><a href="#place">Placing figures</a><a href="#letters">Why letters</a><a href="#recipe">Proof recipe</a><a href="#theorems">Theorem names</a><a href="#roots">Simplifying √</a><a href="#mistakes">Mistakes</a><a href="#vocab">Vocab</a>
+    </nav>
+  </section>
+
+  <section class="wrap-narrow" id="idea">
+    <h2>1. The big idea</h2>
+    <p>A <b>coordinate proof</b> means you put a shape on a coordinate plane, give every corner an address <span class="tex">(x, y)</span>, and then <b>calculate</b> instead of argue. Your notes put it like this:</p>
+    <div class="note"><span class="callout-title">From your class notes</span>Place geometric <b>figures</b> in a <b>coordinate</b> plane (<b>graph</b>). When <b>variables</b> are used for the <b>coordinates</b>, the result is true for <b>all</b> figures of that type. Use formulas to prove things. You will prove things by <b>calculating</b> things like <b>slope</b>, <b>distance</b>, and <b>midpoints</b>.</div>
+    <p>So every coordinate proof is the same 5 moves: <b>place → label → pick a tool → calculate → conclude</b>. The rest of this page teaches each move.</p>
+  </section>
+
+  <section class="wrap" id="tools">
+    <div class="wrap-narrow" style="width:auto;max-width:780px">
+      <h2>2. Your three tools</h2>
+      <p class="muted">Drag the points (or tap one and use arrow keys). The formula fills itself in.</p>
+    </div>
+    <h3 class="c-dist">Distance: how long is a segment?</h3>
+    <div class="explorer">
+      <div><div id="distPlane"></div></div>
+      <div class="card readout"><div class="formula dist"><span class="texd">d=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}</span></div><div id="distOut"></div>
+        <div class="tip"><span class="callout-title">It's just Pythagoras</span>The dashed legs are the change in x (across) and the change in y (up). Square them, add them, take the square root.</div>
+        <div class="note"><span class="callout-title">Shortcut for flat segments</span>Horizontal or vertical? Just subtract the coordinates that change: <span class="tex">OV=|h-0|=h</span>. That's how your book does Example 4.</div></div>
+    </div>
+    <h3 class="c-mid mt3">Midpoint: where's the exact middle?</h3>
+    <div class="explorer">
+      <div><div id="midPlane"></div></div>
+      <div class="card readout"><div class="formula mid"><span class="texd">\text{Midpt}=\left(\frac{x_1+x_2}{2},\ \frac{y_1+y_2}{2}\right)</span></div><div id="midOut"></div>
+        <div class="tip"><span class="callout-title">It's an average</span>Add the two x's and divide by 2. Add the two y's and divide by 2. <b>x's stay with x's, y's stay with y's.</b></div></div>
+    </div>
+    <h3 class="c-slope mt3">Slope: how steep, and which way?</h3>
+    <div class="explorer">
+      <div><div id="slopePlane"></div></div>
+      <div class="card readout"><div class="formula slope"><span class="texd">m=\frac{y_2-y_1}{x_2-x_1}=\frac{\text{rise}}{\text{run}}</span></div><div id="slopeOut"></div>
+        <div class="tip"><span class="callout-title">Read it like a hill</span>Uphill = positive. Downhill = negative. Flat = 0. Straight up and down = <b>undefined</b> (you'd divide by 0).</div></div>
+    </div>
+    <h3 class="c-proof mt3">Parallel or perpendicular? (two segments)</h3>
+    <div class="explorer">
+      <div><div id="ppPlane"></div></div>
+      <div class="card readout"><div id="ppOut"></div>
+        <div class="tip"><span class="callout-title">The two rules</span><b>Parallel:</b> same slope. <b>Perpendicular:</b> slopes multiply to <span class="tex">-1</span> ("flip the fraction and switch the sign": <span class="tex">2</span> and <span class="tex">-\tfrac12</span>).</div>
+        <div class="row"><button class="btn btn-sm" id="ppPar">Show me parallel</button><button class="btn btn-sm" id="ppPerp">Show me perpendicular</button></div></div>
+    </div>
+  </section>
+
+  <section class="wrap-narrow" id="proves">
+    <h2>3. What does each tool prove?</h2>
+    <p>Before you calculate anything, read what the problem wants, then grab the matching tool.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>If you need to show…</th><th>Use</th><th>Because…</th></tr></thead>
+      <tbody>
+        <tr><td>sides are congruent · isosceles · scalene · SSS</td><td><span class="chip dist">Distance</span></td><td>congruent = same length</td></tr>
+        <tr><td>a point is the midpoint · a segment is bisected</td><td><span class="chip mid">Midpoint</span></td><td>the midpoint is the average</td></tr>
+        <tr><td>lines are parallel</td><td><span class="chip slope">Slope</span></td><td>parallel lines have equal slopes</td></tr>
+        <tr><td>perpendicular · right angle · right triangle</td><td><span class="chip slope">Slope</span></td><td>slopes multiply to −1 (or horizontal meets vertical)</td></tr>
+        <tr><td>rectangle · parallelogram</td><td><span class="chip slope">Slope</span> <span class="chip dist">Distance</span></td><td>∥ opposite sides; right angles; equal lengths</td></tr>
+        <tr><td>angles are congruent</td><td><span class="chip proof">Proof</span></td><td>congruent triangles → corresponding parts; or ∥ lines → Alternate Interior Angles Theorem</td></tr>
+      </tbody></table></div>
+    <p class="mt2"><a class="btn btn-sm btn-hi" href="/math/games/which-tool/">Practice this: play “Which Tool?” →</a></p>
+  </section>
+
+  <section class="wrap-narrow" id="place">
+    <h2>4. Placing figures (your notes' 4 rules)</h2>
+    <p class="muted">Tap each blank to check yourself. Say the word first, then tap!</p>
+    <ol class="rules">
+      <li>Use the <span class="blank">origin</span> as a <span class="blank">vertex</span> or <span class="blank">center</span>.</li>
+      <li>Place at least one <span class="blank">side</span> of the polygon on an <span class="blank">axis</span>.</li>
+      <li>Usually keep the <span class="blank">figure</span> within the <span class="blank">first quadrant</span>.</li>
+      <li>Use <span class="blank">coordinates</span> that make <span class="blank">computations</span> as <span class="blank">simple</span> as possible.</li>
+    </ol>
+    <div class="row"><button class="btn btn-sm" id="revealAll">Reveal all</button><button class="btn btn-sm btn-ghost" id="hideAll">Hide all</button></div>
+    <h3 class="mt3">Smart placements to remember</h3>
+    <div class="gallery" id="gallery"></div>
+    <div class="note mt2"><span class="callout-title">Pro move: use 2h and 2k when midpoints are involved</span>The midpoint of <span class="tex">(0,0)</span> and <span class="tex">(2h,0)</span> is <span class="tex">(h,0)</span>. Clean! With <span class="tex">(h,0)</span> you'd get <span class="tex">\left(\frac{h}{2},0\right)</span>, which is fractions everywhere. That's why #16 uses <span class="tex">D(-2h,0)</span> and <span class="tex">A(0,2k)</span>.</div>
+    <p><a class="btn btn-sm btn-hi" href="/math/games/placement/">Practice this: play “Smart Placement” →</a></p>
+  </section>
+
+  <section class="wrap-narrow" id="letters">
+    <h2>5. Why letters instead of numbers?</h2>
+    <p>Numbers prove something about <b>one</b> triangle. Letters prove it about <b>every</b> triangle of that type. Slide <span class="tex">h</span> and <span class="tex">k</span>: the triangle changes, but <span class="tex">ON</span> always equals <span class="tex">MN</span>. That's exercise #11.</p>
+    <div id="letterPlane"></div>
+    <div class="slider-row"><label for="hS"><b>h</b></label><input type="range" id="hS" min="1" max="4" step="0.1" value="3"><label for="kS"><b>k</b></label><input type="range" id="kS" min="1" max="5" step="0.1" value="3.6"></div>
+    <div class="card readout" id="letterOut"></div>
+  </section>
+
+  <section class="wrap-narrow" id="recipe">
+    <h2>6. The proof recipe</h2>
+    <ol class="recipe">
+      <li><b>Place &amp; label.</b> Use the 4 rules. Write every vertex as <span class="tex">(x,y)</span>.</li>
+      <li><b>Read the goal.</b> What exactly are you proving? Circle it.</li>
+      <li><b>Pick the tool</b> (table above). Congruent triangles → usually SSS with the Distance Formula.</li>
+      <li><b>Calculate</b>, showing the formula with the numbers or letters plugged in. Match letters carefully: in <span class="tex">\triangle DEC\cong\triangle BOC</span>, <span class="tex">D\leftrightarrow B</span>, <span class="tex">E\leftrightarrow O</span>, <span class="tex">C\leftrightarrow C</span>.</li>
+      <li><b>Conclude</b> in a sentence and <b>name the definition or theorem</b>: “so the triangle is isosceles by definition,” “…by the SSS Congruence Theorem.” If the goal was an angle, add: “corresponding parts of congruent triangles are congruent.”</li>
+    </ol>
+    <div class="card" style="background:var(--proof-bg)"><span class="callout-title">Sentence starters (copy these!)</span>
+      <p class="mb1"><b>Plan:</b> “Use the ___ Formula to find ___ and ___. Show that ___ = ___. Then ___ by the ___.”</p>
+      <p class="mb1"><b>Lengths:</b> “___ = ___ and ___ = ___, so ___ ≅ ___.”</p>
+      <p class="mb1"><b>Slopes:</b> “The slope of ___ is ___ and the slope of ___ is ___. They're equal, so ___ ∥ ___.”</p>
+      <p class="mb0"><b>Finish:</b> “So △___ ≅ △___ by the SSS Congruence Theorem.”</p></div>
+  </section>
+
+  <section class="wrap-narrow" id="theorems">
+    <h2>7. Theorem names you'll need</h2>
+    <div class="thm">
+      <div class="card"><b>SSS, SAS, ASA, AAS, HL</b><br><span class="muted">The congruence theorems. Every one includes at least one side. AAA is <b>not</b> on the list (#29).</span></div>
+      <div class="card"><b>Corresponding parts of congruent triangles are congruent</b><br><span class="muted">Use it <i>after</i> you prove triangles congruent, to get a matching angle or side.</span></div>
+      <div class="card"><b>Alternate Interior Angles Theorem</b><br><span class="muted">Parallel lines → alternate interior angles are congruent (#33, Example 4).</span></div>
+      <div class="card"><b>Alternate Interior Angles Converse</b><br><span class="muted">The reverse: congruent alternate interior angles → the lines are parallel.</span></div>
+      <div class="card"><b>Vertical Angles Congruence Theorem</b><br><span class="muted">Angles opposite each other at an X are congruent (#32).</span></div>
+      <div class="card"><b>Reflexive Property of Segment Congruence</b><br><span class="muted">A shared side is congruent to itself: <span class="tex">\overline{OU}\cong\overline{OU}</span>.</span></div>
+      <div class="card"><b>Base Angles Theorem</b><br><span class="muted">Two congruent sides → the angles opposite them are congruent (#28).</span></div>
+      <div class="card"><b>Definition of isosceles / scalene</b><br><span class="muted">Isosceles: at least two congruent sides. Scalene: no congruent sides.</span></div>
+    </div>
+    <div class="warn mt2"><span class="callout-title">Theorem vs. converse (from your notes)</span>If you <b>know the lines are parallel</b> (same slope) and conclude the <b>angles are congruent</b>, that's the <b>Alternate Interior Angles Theorem</b>, not the converse. The converse is when you use congruent angles to prove the lines parallel.</div>
+  </section>
+
+  <section class="wrap-narrow" id="roots">
+    <h2>8. Simplifying square roots</h2>
+    <p>Pull out perfect squares: <span class="tex">\sqrt{3400}=\sqrt{100\cdot34}=10\sqrt{34}</span> (#6). With letters, <span class="tex">\sqrt{k^2}=k</span>, so <span class="tex">\sqrt{2k^2}=k\sqrt2</span> and <span class="tex">\sqrt{8k^2}=\sqrt{4\cdot2\cdot k^2}=2k\sqrt2</span> (#12).</p>
+    <div class="card"><div class="simp"><label for="simpIn"><b>Try one:</b> √</label><input id="simpIn" type="number" inputmode="numeric" min="1" max="100000" value="72" style="width:120px"><button class="btn btn-sm" id="simpBtn">Simplify</button></div><div id="simpOut" class="mt1"></div></div>
+    <p class="muted mt1">Perfect squares to know: 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169.</p>
+  </section>
+
+  <section class="wrap-narrow" id="mistakes">
+    <h2>9. Mistakes to avoid</h2>
+    <p class="muted">The first three come straight from your class notes. They're super common, so fixing them is the fastest way to pick up points.</p>
+    <div id="mistakeList"></div>
+    <p class="mt2"><a class="btn btn-sm btn-hi" href="/math/games/spot-the-mistake/">Practice this: play “Spot the Mistake” →</a></p>
+  </section>
+
+  <section class="wrap-narrow" id="vocab">
+    <h2>10. Vocabulary</h2>
+    <dl class="vocab">
+      <dt>Coordinate proof</dt><dd>A proof where you place a figure in a coordinate plane and use coordinates (and formulas) to prove things.</dd>
+      <dt>Vertex (plural: vertices)</dt><dd>A corner of a polygon.</dd>
+      <dt>Origin</dt><dd>The point <span class="tex">(0,0)</span>, where the axes cross.</dd>
+      <dt>Congruent (≅)</dt><dd>Same size and shape. Congruent segments have equal lengths.</dd>
+      <dt>Isosceles triangle</dt><dd>At least two congruent sides.</dd>
+      <dt>Scalene triangle</dt><dd>No congruent sides.</dd>
+      <dt>Equilateral triangle</dt><dd>All three sides congruent.</dd>
+      <dt>Right triangle</dt><dd>Has a right angle (two sides perpendicular). The side across from it is the hypotenuse; the other two are legs.</dd>
+      <dt>Midpoint</dt><dd>The point that divides a segment into two congruent segments.</dd>
+      <dt>Bisect</dt><dd>To cut into two congruent parts.</dd>
+      <dt>Parallel (∥) / Perpendicular (⟂)</dt><dd>Never meet (same slope) / meet at a right angle (slopes multiply to −1).</dd>
+      <dt>Plan for proof</dt><dd>A sentence (or a few) describing how you'll prove it: which formulas, on which segments, and which theorem finishes it.</dd>
+    </dl>
+    <p class="mt2"><a class="btn btn-sm btn-hi" href="/math/flashcards/">Drill these: flashcards →</a></p>
+  </section>
+</main>
+</body>
+</html>
